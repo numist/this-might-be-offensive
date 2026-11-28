@@ -156,6 +156,19 @@
 		</div>
 	</div>
 
+	<div class="heading">thumbnails:</div>
+	<div class="bluebox">
+		<?php
+			$smallThumbs = me()->getPref("thumbnail_size") == "small";
+		?>
+		<form action="/offensive/setPref.php" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="p" value="thumbnail_size"/>
+			<label><input type="radio" name="v" value="large"<?= $smallThumbs ? "" : " checked" ?>/> bigger</label>
+			<label><input type="radio" name="v" value="small"<?= $smallThumbs ? " checked" : "" ?>/> smaller</label>
+			<input type="submit" value="save"/>
+		</form>
+	</div>
+
 	<div class="heading">votes in threads:</div>
 	<div class="bluebox">
 		<p>comments that are only a vote pile up. collapse runs of them into one row of totals with the "collapse votes" link at the top of a thread, or here.</p>
