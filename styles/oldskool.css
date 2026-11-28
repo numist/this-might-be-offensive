@@ -86,6 +86,17 @@ label {
 	font-size:11px;
 }
 
+/* a radio inside its label sits on the label's 11px text, not above it */
+label:has(> input[type="radio"]) {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+
+	> input {
+		margin: 0;
+	}
+}
+
 /* a form of label/input pairs as direct children: labels in one column, inputs
    lined up in the next.  a read-only value can take an input's place as an
    <output>.  anything else (a <p>, a status line) spans both, and
