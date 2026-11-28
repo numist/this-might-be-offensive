@@ -36,6 +36,27 @@
 			header("Location: ".Link::content("settings"));
 			exit;
 		}
+
+		// the image list's view and thumbnail size are two prefs, set by one
+		// set of radios
+		$imageLists = array(
+			"text" => array("", null),
+			"large" => array("thumbs", "large"),
+			"small" => array("thumbs", "small"));
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("image_list", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected an image list change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			if(array_key_exists($_POST['image_list'], $imageLists)) {
+				list($index, $size) = $imageLists[$_POST['image_list']];
+				me()->setPref("index", $index);
+				// text keeps the thumbnail size for the next time thumbnails are picked
+				if($size !== null) me()->setPref("thumbnail_size", $size);
+			}
+			header("Location: ".Link::content("settings"));
+			exit;
+		}
 		
 		if(array_key_exists("submit", $_POST)) {
 			// check for post for keys
@@ -156,15 +177,18 @@
 		</div>
 	</div>
 
-	<div class="heading">thumbnails:</div>
+	<div class="heading">image list:</div>
 	<div class="bluebox">
 		<?php
-			$smallThumbs = me()->getPref("thumbnail_size") == "small";
+			// the view the images tab opens in, which is whichever was used last
+			$imageList = me()->getPref("index") != "thumbs" ? "text"
+			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
 		?>
-		<form action="/offensive/setPref.php" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
-			<input type="hidden" name="p" value="thumbnail_size"/>
-			<label><input type="radio" name="v" value="large"<?= $smallThumbs ? "" : " checked" ?>/> bigger</label>
-			<label><input type="radio" name="v" value="small"<?= $smallThumbs ? " checked" : "" ?>/> smaller</label>
+		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
+			<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
+			<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
 			<input type="submit" value="save"/>
 		</form>
 	</div>
