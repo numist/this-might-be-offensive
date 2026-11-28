@@ -26,6 +26,8 @@ $prefnames = array(
 	"collapse_votes",
 	// how many consecutive comments without text it takes for collapse_votes to collapse them
 	"collapse_votes_min",
+	// size of the thumbnails in thumbnail views, "large" or "small"
+	"thumbnail_size",
 	
 	// pickup id for images
 	"ipickup",
@@ -66,7 +68,8 @@ $prefdefaults = array(
 	"hover_link_previews" => "1",
 	"remark_previews" => "1",
 	"collapse_votes" => "1",
-	"collapse_votes_min" => "5"
+	"collapse_votes_min" => "5",
+	"thumbnail_size" => "large"
 );
 
 ?>

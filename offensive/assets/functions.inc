@@ -230,6 +230,13 @@ function time_ago($timestamp) {
 }
 
 
+// the data attribute that makes a .grid_thumbs box show smaller thumbnails,
+// more to a row (the thumbnail_size pref). styles/grid.css draws it.
+function thumbnailSizeAttr()
+{
+	return me() && me()->getPref("thumbnail_size") == "small" ? ' data-thumbnail-size="small"' : "";
+}
+
 // how many consecutive comments without text "collapse votes" collapses
 // (the collapse_votes_min pref, set on the settings page). at least 1.
 function collapseVotesMin()

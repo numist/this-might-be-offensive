@@ -45,7 +45,7 @@
 <div class="contentbox">
 	<div class="heading"><?= $them->htmlUsername() ?>'<?= substr($them->username(), -1) == "s" ? "" : "s" ?> contributions to society.</div>
 	<?php tabs(); ?>
-	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>">
+	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 <?php
 		if(me()->squelched($them)) {
 			?><p>You've squelched <?= $them->htmlUsername() ?>.</p><?php

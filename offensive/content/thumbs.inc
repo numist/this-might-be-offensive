@@ -141,9 +141,16 @@
 		<div id="grid-container">
 			<div id="commands">
 				<div class="floatleft"><?php PickupLink::emit(); ?></div>
-				<div class="floatright"><a href="<?= Link::content("main").query_string("c", "&") ?>">text view</a></div>
+				<div class="floatright"><?php
+					if(me()->getPref("thumbnail_size") == "small") { ?>
+						<a href="<?= Link::setPref("thumbnail_size", "large") ?>">bigger thumbnails</a><?php
+					} else { ?>
+						<a href="<?= Link::setPref("thumbnail_size", "small") ?>">smaller thumbnails</a><?php
+					} ?>
+					· <a href="<?= Link::content("main").query_string("c", "&") ?>">text view</a>
+				</div>
 			</div>
-			<div class="grid_thumbs" id="thumbnails">
+			<div class="grid_thumbs" id="thumbnails"<?= thumbnailSizeAttr() ?>>
 				<ul>
 				<?php
 					$result = core_getuploads($args);
