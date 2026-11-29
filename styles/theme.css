@@ -181,7 +181,7 @@ textarea {
 /* a > quote in a comment (Comment::blockquotes), set off by a rule like an
 	inline link preview. not the quote inside a preview of a linked comment. */
 .entry blockquote:not([popover] *) {
-	margin: var(--spacing-xs) 0;
+	margin: var(--spacing) 0;
 	padding-left: var(--spacing);
 	border-left: 2px solid var(--color-brand-medium);
 }
