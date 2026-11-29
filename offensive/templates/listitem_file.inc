@@ -20,12 +20,7 @@ if(isset($css) && substr($css, 0, 1) != " ") {
 ?>
 <li data-fileid="<?= $upload->id() ?>">
   <div class="col<?= $row_class ?>">
-    <a
-      href="<?= Link::upload($upload) ?>"
-      title="uploaded by <?= htmlEscape($upload->uploader()->username()) ?>"
-    >
-      <?= $upload->htmlFilename() ?>
-    </a>
+    <a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename() ?></a>
     <?php if(!file_exists($upload->file())) { echo "(expired)"; } ?>
   </div>
   <div class="col<?= $row_class ?>">
@@ -35,4 +30,5 @@ if(isset($css) && substr($css, 0, 1) != " ") {
       >
     </span>
   </div>
+  <time datetime="<?= $upload->timestamp() ?>">uploaded by <?= htmlEscape($upload->uploader()->username()) ?> <?= time_ago($upload->timestamp()) ?> ago</time>
 </li>
