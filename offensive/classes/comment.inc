@@ -178,7 +178,7 @@ class Comment {
 			return "<div class='squelched'>[ squelched ]</div>";
 		}
 
-		$comment = htmlEscape($comment);
+		$comment = self::blockquotes(htmlEscape($comment));
 
 		// URLS from tmbo domains should all point to the one the user is currently using
 		$p = array("/http[s]?:\\/\\/([a-zA-z0-9]*\\.)*themaxx\\.com/i",
@@ -210,6 +210,66 @@ class Comment {
 		return $comment;
 	}
 	
+	/* lines starting with > (as in email and markdown) become a blockquote,
+	 * >> a quote within it. $comment is already escaped, so > is &gt;. a
+	 * line that starts with an emoticon such as >_< or >.< isn't a quote.
+	 *
+	 * each blockquote comes out on one line with <br />s inside, and the
+	 * blank lines around it go, since its margin sets it apart: nl2br would
+	 * otherwise add a line after it, and b/ truncates a comment by lines.
+	 */
+	private static function blockquotes($comment) {
+		if(strpos($comment, "&gt;") === false) return $comment;
+
+		// a quote line: its depth, and its text without the >s
+		$quote = function($line) {
+			if(!preg_match('/^[ \t]*((?:&gt;[ \t]*)+)(.*)$/', $line, $m)) return false;
+			if(!preg_match('/\s$/', $m[1]) &&
+			   preg_match('/^(?:[_.,:;^=()|*~-]|&lt;|&#39;)/', $m[2])) return false;
+			return array(substr_count($m[1], "&gt;"), rtrim($m[2]));
+		};
+
+		$lines = preg_split('/\r\n|\r|\n/', $comment);
+		$out = array();
+		for($i = 0; $i < count($lines); $i++) {
+			$run = array();
+			for($j = $i; $j < count($lines) && ($q = $quote($lines[$j])) !== false; $j++) {
+				$run[] = $q;
+			}
+			// a > on its own is a blank line inside a quote, not a quote
+			while(count($run) && $run[0][1] === "") array_shift($run);
+			if(count($run) == 0) {
+				$out[] = $lines[$i];
+				continue;
+			}
+			while($run[count($run) - 1][1] === "") array_pop($run);
+
+			$html = "";
+			$depth = 0;
+			$text = false;
+			foreach($run as $q) {
+				// a blank line stays at the depth it's in
+				if($q[1] === "") $q[0] = $depth;
+				if($depth == $q[0] && $text) $html .= "<br />";
+				for(; $depth < $q[0]; $depth++) $html .= "<blockquote>";
+				for(; $depth > $q[0]; $depth--) $html .= "</blockquote>";
+				$html .= $q[1];
+				$text = true;
+			}
+			$html .= str_repeat("</blockquote>", $depth);
+
+			while(count($out) && trim($out[count($out) - 1]) === "") array_pop($out);
+			if(count($out)) $html = array_pop($out).$html;
+			for(; $j < count($lines) && trim($lines[$j]) === ""; $j++);
+			if($j < count($lines) && $quote($lines[$j]) === false) {
+				$html .= $lines[$j++];
+			}
+			$out[] = $html;
+			$i = $j - 1;
+		}
+		return implode("\n", $out);
+	}
+
 	public function upload() {
 		if(!array_key_exists("upload", $this->data)) {
 			if(array_key_exists("fileid", $this->data)) {
