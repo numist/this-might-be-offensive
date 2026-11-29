@@ -100,19 +100,16 @@
 	<div class="bluebox">
 		<div id="grid-container">
 			<div id="commands">
-				<div class="floatleft">
-					<?php PickupLink::emit(); ?>
-				</div>
-				<div class="floatright">&nbsp;</div>
+				<div><?php PickupLink::emit(); ?></div>
 			</div>
 			<div class="grid" id="main">
-				<ul>
-	<?php
-				$result = core_getuploads($args);
-				foreach( $result as $upload ) {
-					$css = (isset($css) && strpos($css, "odd_row") !== false) ? "even_row" : "odd_row";
-					require("offensive/templates/listitem_file.inc");
-	 			} ?>
+				<ul class="imagelist">
+				<?php
+					$result = core_getuploads($args);
+					foreach( $result as $upload ) {
+						require("offensive/templates/listitem_file.inc");
+					}
+				?>
 				</ul>
 			</div>
 			<div id="bottom">

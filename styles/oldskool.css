@@ -278,6 +278,13 @@ form.fieldform > [type="submit"] {
 			text-align: right;
 		}
 
+		/* who uploaded it and when, on a line of its own like the
+		   discussions list's "commented" line */
+		> time {
+			grid-column: 1 / -1;
+			color: var(--color-brand-medium);
+		}
+
 		@media (width < 800px) {
 			/* .commentlabel {
 				display: none;
