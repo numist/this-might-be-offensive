@@ -188,6 +188,7 @@ class Comment {
 		$r = "https://".$_SERVER['HTTP_HOST'];
 		$comment = preg_replace( $p, $r, $comment );
 
+		$comment = self::emphasis($comment);
 
 		// linkify all bare URLs
 		$comment = " ".$comment." ";
@@ -387,6 +388,39 @@ class Comment {
 		}
 
 		return $ret;
+	}
+
+	/* markdown-style **bold**, __bold__, *italic* and _italic_ in
+	 * htmlEscape()d comment text. stricter than markdown so that snake_case,
+	 * 2*3*4, f*ck, ^_^, ¯\_(ツ)_/¯ and "* item" lists stay as typed: a marker
+	 * only opens after the start of a line, whitespace, an opening bracket or
+	 * quote, or a tag, and only closes before the end of a line, whitespace,
+	 * punctuation, or a tag. emphasis never spans a line or a tag other than
+	 * its own, and never touches a url. */
+	private static function emphasis($text) {
+		$urls = array();
+		$text = preg_replace_callback('/http[s]?:\/\/[^\s<>]+/i', function($m) use (&$urls) {
+			$urls[] = $m[0];
+			return "\x01".(count($urls) - 1)."\x01";
+		}, $text);
+
+		$open = '(?<=^|[\s(\[{>*_]|&quot;|&#39;)';
+		$close = '(?=$|[\s.,!?:;)\]}<*_\/-]|&)';
+		foreach(array('\*', '_') as $c) {
+			// bold first, so ***both*** nests as <strong><em>
+			$text = preg_replace('/'.$open.'(?<!'.$c.')'.$c.$c.'(?!\s|'.$c.$c.')([^\n<]*?)(?<!\s)'.$c.$c.'(?!'.$c.')'.$close.'/m',
+			                     '<strong>$1</strong>', $text);
+		}
+		foreach(array('\*', '_') as $c) {
+			// a nested span inside italic must be whole, or the tags would cross
+			$inner = '(?:[^\n<]|<(strong|em)>[^\n<]*<\/\2>)';
+			$text = preg_replace('/'.$open.'(?<!'.$c.')'.$c.'(?!\s|'.$c.')('.$inner.'*?)(?<!\s)'.$c.'(?!'.$c.')'.$close.'/m',
+			                     '<em>$1</em>', $text);
+		}
+
+		return preg_replace_callback('/\x01(\d+)\x01/', function($m) use ($urls) {
+			return $urls[$m[1]];
+		}, $text);
 	}
 }
 
