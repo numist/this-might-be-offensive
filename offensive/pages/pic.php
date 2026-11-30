@@ -239,7 +239,7 @@
 				<div id="instruction_link"><a href="#">?</a></div>
 			<?php } ?>
 			<?php if($context) { ?>
-				<div>browsing <?= $context->describe() ?>. <a href="<?= Link::upload($upload) ?>">back to the main feed</a></div>
+				<div>browsing <?= $context->describe() ?>. <a href="<?= Link::upload($upload) ?>"><?= $context->backLabel() ?></a></div>
 			<?php } else { ?>
 				<div>consciousness doesn't really exist. it's just another one of our ideas.</div>
 			<?php } ?>

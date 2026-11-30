@@ -5,7 +5,8 @@ require_once("offensive/assets/contributions.inc");
 require_once("offensive/assets/hof.inc");
 
 // a pic page opened from a list other than the main feed (a user's
-// contributions, the yearbook, the hall of fame) steps through that list instead: newer/older, the arrow
+// contributions, the yearbook, the hall of fame, images by latest
+// comment) steps through that list instead: newer/older, the arrow
 // keys and swiping all follow its links. the list is named in the URL
 // (&ctx=...), so a link can be shared and back works, and nothing is kept
 // in the session. browsing a list doesn't move the pickup link, which
@@ -25,6 +26,9 @@ abstract class PicContext {
 		}
 		if($ctx === "hof") {
 			return HofContext::fromRequest($upload);
+		}
+		if($ctx === "commented") {
+			return CommentedContext::fromRequest($upload);
 		}
 		return null;
 	}
@@ -47,6 +51,11 @@ abstract class PicContext {
 	// the neighbor shown above (before) or below (after) $upload in the
 	// list, or false at either end.
 	abstract protected function neighbor($before);
+
+	// the link from the header back to the main feed.
+	function backLabel() {
+		return "back to the main feed";
+	}
 
 	// whether viewing an upload in this list moves the pickup link.
 	function movesPickup() {
@@ -409,6 +418,80 @@ function hofContextQuery($view, $year) {
 	if($year) return "&ctx=hof&y=".(int)$year;
 	if($view == "today" || $view == "years") return "&ctx=hof&t=$view";
 	return "&ctx=hof";
+}
+
+// ?c=main (or ?c=thumbs) with &sort=commented_desc: images by their
+// newest comment with text (a vote alone doesn't count), as
+// core_getuploads() lists them. images without one aren't in it.
+//
+// a comment moves its image to the top of this list, so a link carries
+// where the image was when the link was made (&at=, its newest comment
+// then): commenting on it and coming back keeps prev/next where they were
+// rather than jumping to the top.
+class CommentedContext extends PicContext {
+	private $at;
+
+	static function fromRequest($upload) {
+		if($upload->type() != "image") {
+			return null;
+		}
+		$at = isset($_REQUEST['at']) && is_string($_REQUEST['at'])
+		      && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $_REQUEST['at'])
+		      ? $_REQUEST['at'] : $upload->last_comment();
+		if(!$at) {
+			return null;
+		}
+		return new CommentedContext($upload, $at);
+	}
+
+	function __construct($upload, $at) {
+		parent::__construct($upload);
+		$this->at = $at;
+	}
+
+	function query() {
+		return commentedContextQuery($this->at);
+	}
+
+	// each upload in the list at its own place.
+	function link($upload) {
+		return Link::upload($upload).commentedContextQuery($upload->last_comment());
+	}
+
+	// the list in the view the viewer last used, like the main feed's index.
+	function listLink() {
+		return Link::content(me()->getPref("index") == "thumbs" ? "thumbs" : "main")."&sort=commented_desc";
+	}
+
+	function describe() {
+		return '<a href="'.$this->listLink().'">images</a>, by latest comment';
+	}
+
+	function labels() {
+		return array("prev", "next");
+	}
+
+	// the main feed is these same images, in date order.
+	function backLabel() {
+		return "back to chronological";
+	}
+
+	// core_getuploads()'s commented_desc and its index. this upload is left
+	// out, since it may have moved up past $at since.
+	protected function neighbor($before) {
+		$id = (int)$this->upload->id();
+		$cols = array("ca.last_comment", "ca.id");
+		$values = array("'".sqlEscape($this->at)."'", "(SELECT id FROM offensive_count_cache WHERE threadid = $id)");
+		$hints = array("offensive_count_cache ca" => "USE KEY (ca_last_comment)",
+		               "users u" => "USE KEY (PRIMARY)");
+		return $this->keyset("AND up.type = 'image' AND up.id <> $id", $cols, $values, $before, $hints);
+	}
+}
+
+// what a pic page link carries to browse images by latest comment, from
+// an upload whose newest comment was posted at $at.
+function commentedContextQuery($at) {
+	return "&ctx=commented&at=".rawurlencode($at);
 }
 
 ?>
