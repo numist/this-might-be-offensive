@@ -458,8 +458,13 @@ class User {
 
 		$sql = "UPDATE offensive_subscriptions SET commentid = NULL WHERE userid={$this->id()} and fileid={$upload->id()}";
 		$result = tmbo_query( $sql );
+		$cleared = mysqli_affected_rows($link);
 
-		if(mysqli_affected_rows($link) < 1) {
+		// mentions are read the same way
+		tmbo_query("DELETE FROM offensive_mentions WHERE userid={$this->id()} AND fileid={$upload->id()}");
+		$cleared += mysqli_affected_rows($link);
+
+		if($cleared < 1) {
 			return false;
 		}
 

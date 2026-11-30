@@ -574,6 +574,9 @@
 		}
 
 		$ret = new Comment($commentid);
+		if($comment) {
+			$ret->recordMentions();
+		}
 		publishChange("comment", $ret->channels(), $ret->api_data(true));
 		return $ret;
 	}
@@ -731,9 +734,20 @@
 		}
 		$userid = me()->id();
 
+		/* one row per thread with unread subscribed comments or unread
+		 * mentions, linking to whichever unread comment is oldest. */
+		$unread = "SELECT fileid, MIN(commentid) AS commentid,
+		                  MAX(mention) AS unread_mention, MIN(mention) = 0 AS unread_subscribed
+		           FROM (SELECT fileid, commentid, 0 AS mention FROM offensive_subscriptions
+		                 WHERE userid = $userid AND commentid IS NOT NULL
+		                 UNION ALL
+		                 SELECT fileid, commentid, 1 AS mention FROM offensive_mentions
+		                 WHERE userid = $userid) un
+		           GROUP BY fileid";
+		$sql = str_replace("SELECT com.*,", "SELECT com.*, sub.unread_mention, sub.unread_subscribed,", $sql);
 		$sql = str_replace("FROM offensive_comments com", 
-		                   "FROM offensive_subscriptions sub, offensive_comments com", $sql);
-		$sql .= " AND sub.userid = $userid AND up.id = sub.fileid AND sub.commentid = com.id ORDER BY ";
+		                   "FROM ($unread) sub, offensive_comments com", $sql);
+		$sql .= " AND up.id = sub.fileid AND sub.commentid = com.id ORDER BY ";
 
 		switch($sort) {
 			case "comment_desc":
@@ -761,9 +775,10 @@
 
 		while($row = mysqli_fetch_assoc($result)) {
 			$comment = new Comment($row);
-			if(!$comment->upload()->squelched()) {
-				$ret[] = $comment;
-			}
+			if($comment->upload()->squelched()) continue;
+			// mentioned by someone the viewer squelched after the fact
+			if(!$row["unread_subscribed"] && $comment->squelched()) continue;
+			$ret[] = $comment;
 		}
 
 		return $ret;

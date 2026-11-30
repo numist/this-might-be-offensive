@@ -218,6 +218,22 @@ CREATE TABLE `offensive_squelch` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `offensive_mentions`
+--
+
+DROP TABLE IF EXISTS `offensive_mentions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `offensive_mentions` (
+  `userid` int(11) NOT NULL,
+  `fileid` int(11) NOT NULL,
+  `commentid` int(11) NOT NULL,
+  PRIMARY KEY (`userid`,`commentid`),
+  KEY `userid_fileid` (`userid`,`fileid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `offensive_subscriptions`
 --
 

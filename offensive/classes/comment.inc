@@ -267,6 +267,48 @@ class Comment {
 		return $ret;
 	}
 
+	/* adds this comment's mentions to the unread lists of the users it
+	 * mentions. a mention inside a quote is someone else's, so it doesn't
+	 * count, nor do mentions of the commenter or of anyone who has squelched
+	 * them, and only the first few users count, so one comment can't fill
+	 * everyone's unread list. */
+	public function recordMentions() {
+		$text = $this->getCommentRow("comment");
+		if(strpos($text, "@") === false) return;
+
+		// blockquotes() nests them, so this takes each outermost one whole
+		$text = preg_replace('/<blockquote>(?:[^<]|<(?!\/?blockquote>)|(?R))*<\/blockquote>/', "\n",
+		                     self::blockquotes(htmlEscape($text)));
+
+		$commenter = $this->commenter();
+		$users = array();
+		foreach(self::mentions($text) as $m) {
+			$user = $m['user'];
+			if($user->id() == $commenter->id() || $user->squelched($commenter)) continue;
+			$users[$user->id()] = $user;
+		}
+		$users = array_slice($users, 0, 10, true);
+		if(count($users) == 0) return;
+
+		$fileid = $this->upload()->id();
+		$rows = array();
+		foreach($users as $id => $user) {
+			$rows[] = "($id, $fileid, {$this->id()})";
+		}
+		tmbo_query("INSERT IGNORE INTO offensive_mentions (userid, fileid, commentid)
+		            VALUES ".implode(",", $rows));
+
+		foreach($users as $id => $user) {
+			publishChange("subscription", array("/private/users/$id"), $this->api_data());
+		}
+	}
+
+	// is this one of the viewer's unread mentions? only for comments from
+	// core_unreadcomments(), which sets unread_mention.
+	public function unreadMention() {
+		return !empty($this->data["unread_mention"]);
+	}
+
 	// lowercase username => User, or false for no such user. memoized per
 	// request so a page of comments looks each name up once.
 	private static $usernames = array();
@@ -446,6 +488,10 @@ class Comment {
 			$ret["tiar"] = $this->tiar();
 		}
 		
+		if($this->unreadMention()) {
+			$ret["mention"] = true;
+		}
+
 		$text = $this->text();
 		if($text) {
 			// This dance is to fix old encoding issues (issue #89)
