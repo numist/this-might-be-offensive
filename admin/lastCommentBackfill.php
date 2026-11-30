@@ -32,24 +32,35 @@ function query($sql) {
 	return $result;
 }
 
-$row = mysqli_fetch_row(query("SELECT MAX(threadid) FROM offensive_count_cache"));
-$max = (int)$row[0];
+$row = mysqli_fetch_row(query("SELECT COUNT(*) FROM offensive_count_cache"));
+$total = (int)$row[0];
+$done = 0;
 $filled = 0;
-for($from = 0; $from <= $max; $from += BATCH) {
-	$to = $from + BATCH;
+$last = -1;
+// BATCH rows of the count cache at a time, by threadid. not by id range:
+// stray rows with huge threadids would leave billions of empty ranges.
+while(true) {
+	$row = mysqli_fetch_row(query("SELECT MAX(threadid), COUNT(*) FROM
+	                               (SELECT threadid FROM offensive_count_cache
+	                                WHERE threadid > $last ORDER BY threadid LIMIT ".BATCH.") batch"));
+	if(!$row[1]) break;
+	$from = $last + 1;
+	$to = (int)$row[0];
 	// timestamp is ON UPDATE CURRENT_TIMESTAMP and is what "latest
 	// activity" sorts by, so it has to be kept as it is.
 	// a comment's timestamp never changes once it's posted (comments aren't
 	// edited), so MAX(timestamp) is when the newest one was posted.
 	query("UPDATE offensive_count_cache ca
 	       JOIN (SELECT fileid, MAX(timestamp) AS newest FROM offensive_comments
-	             WHERE fileid >= $from AND fileid < $to AND comment <> ''
+	             WHERE fileid >= $from AND fileid <= $to AND comment <> ''
 	             GROUP BY fileid) c ON c.fileid = ca.threadid
 	       SET ca.last_comment = c.newest,
 	           ca.timestamp = ca.timestamp
 	       WHERE ca.last_comment IS NULL");
 	$filled += mysqli_affected_rows($link);
-	echo "\r$to / $max, $filled filled";
+	$done += (int)$row[1];
+	$last = $to;
+	echo "\r$done / $total uploads, $filled filled";
 }
 echo "\n";
 ?>
