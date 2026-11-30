@@ -144,7 +144,7 @@ class Upload {
 		if(!array_key_exists($element, $this->data)) {
 			// get information we need from the database.
 			$sql = "SELECT good AS goods, bad AS bads, tmbo AS tmbos, repost AS tiars, comments,
-			        timestamp AS last_active
+			        timestamp AS last_active, last_comment
 			        FROM offensive_count_cache WHERE threadid = ".$this->data["id"];
 			$result = tmbo_query($sql);
         	
@@ -194,6 +194,13 @@ class Upload {
 		return ($last_active == null ? $this->timestamp() : $last_active);
 	}
 	
+	/*
+	 * when the newest comment with text was posted, or null if there is none.
+	 */
+	public function last_comment() {
+		return $this->getCacheRow("last_comment");
+	}
+
 	/*
 	 * username of the most recent commenter, or null if there are no comments.
 	 * list queries (uploadsql()) prefetch this; otherwise it costs one query.

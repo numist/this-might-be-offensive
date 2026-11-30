@@ -20,7 +20,7 @@ if(isset($css) && substr($css, 0, 1) != " ") {
 ?>
 <li data-fileid="<?= $upload->id() ?>">
   <div class="col<?= $row_class ?>">
-    <a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename() ?></a>
+    <a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"><?= $upload->htmlFilename() ?></a>
     <?php if(!file_exists($upload->file())) { echo "(expired)"; } ?>
   </div>
   <div class="col<?= $row_class ?>">

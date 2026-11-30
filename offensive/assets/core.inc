@@ -22,6 +22,7 @@
 			             ca.repost as tiars,
 			             ca.comments,
 			             ca.timestamp as last_active,
+			             ca.last_comment,
 			             IF(up.type = 'topic',
 			                (SELECT lu.username FROM offensive_comments lc, users lu
 			                 WHERE lc.fileid = up.id AND lu.userid = lc.userid
@@ -56,14 +57,17 @@
 		$tmbo = $tmbo ? 1 : 0;
 		$comment = $comment ? 1 : 0;
 	
-		$sql = "INSERT INTO offensive_count_cache ( threadid, good, bad, repost, tmbo, comments )
-					VALUES ( $fileid, $good, $bad, $repost, $tmbo, $comment )
+		// last_comment is the newest comment with text: a vote alone doesn't move it
+		$last = $comment ? "NOW()" : "NULL";
+		$sql = "INSERT INTO offensive_count_cache ( threadid, good, bad, repost, tmbo, comments, last_comment )
+					VALUES ( $fileid, $good, $bad, $repost, $tmbo, $comment, $last )
 					ON DUPLICATE KEY UPDATE
 							good = good + $good,
 							bad = bad + $bad,
 							repost = repost + $repost,
 							tmbo = tmbo + $tmbo,
-							comments = comments + $comment";
+							comments = comments + $comment,
+							last_comment = IFNULL($last, last_comment)";
 		tmbo_query( $sql );
 	}
 
@@ -86,7 +90,7 @@
 		$before = check_arg("before", "date",    $args, false);
 		$max =    check_arg("max",    "integer", $args, false);
 		$since =  check_arg("since",  "integer", $args, false);
-		$sort =   check_arg("sort",   "string",  $args, false, array("date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc"));
+		$sort =   check_arg("sort",   "string",  $args, false, array("date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc", "commented_desc"));
 		$limit =  check_arg("limit",  "limit",   $args, false);
 		$p =      check_arg("p",      "integer", $args, false);
 		$nsfw =   check_arg("nsfw",   "integer", $args, false, array(0,1));
@@ -180,6 +184,11 @@
 			case "activity_desc":
 				$sql .= " ORDER BY ca.timestamp DESC, ca.id DESC";
 				$sql = str_replace("offensive_count_cache ca", "offensive_count_cache ca USE KEY (ca_timestamp)", $sql);
+				break;
+			// by the newest comment with text. uploads with none are left out.
+			case "commented_desc":
+				$sql .= " AND ca.last_comment IS NOT NULL ORDER BY ca.last_comment DESC, ca.id DESC";
+				$sql = str_replace("offensive_count_cache ca", "offensive_count_cache ca USE KEY (ca_last_comment)", $sql);
 				break;
 			default:
 				throw new Exception("unsupported/impossible sort order: $sort", 400);

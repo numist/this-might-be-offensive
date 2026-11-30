@@ -184,7 +184,7 @@
 	 * @param before date optional Get uploads older than this.
 	 * @param max integer optional Get uploads before this fileid, inclusive.
 	 * @param since integer optional Get uploads since this fileid, inclusive.
-	 * @param sort string optional {"date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc"} Default:"date_desc" Result sorting. Sort by vote does not consider [-].
+	 * @param sort string optional {"date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc", "commented_desc"} Default:"date_desc" Result sorting. Sort by vote does not consider [-]. commented_desc is by the newest comment with text, and leaves out uploads without one.
 	 * @param limit limit optional Default and maximum is 200.
 	 * @param nsfw integer optional {"0", "1"} Set to 0, suppresses posts that are not safe for work. Set to 1, only returns results that are not safe for work.
 	 * @param tmbo integer optional {"0", "1"} Set to 0, suppresses posts that might be offensive. Set to 1, only returns results that might be offensive.

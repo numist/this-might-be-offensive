@@ -5,6 +5,7 @@
 	require_once( 'offensive/assets/tabs.inc' );
 	require_once("offensive/assets/classes.inc");
 	require_once("offensive/assets/core.inc");
+	require_once("offensive/assets/picContext.inc");
 
 	function start() {
 		mustLogIn();
@@ -111,6 +112,8 @@
 		if(!array_key_exists("type", $args)) {
 			$args["type"] = "image";
 		}
+		// newest first, or by latest comment (core_getuploads() checks it)
+		$sort = isset($args["sort"]) && is_string($args["sort"]) ? $args["sort"] : "date_desc";
 		if($args["type"] == "topic") {
 			trigger_error("topics do not have thumbnails", E_USER_ERROR);
 		}
@@ -141,6 +144,10 @@
 		<div id="grid-container">
 			<div id="commands">
 				<div class="floatleft"><?php PickupLink::emit(); ?></div>
+				<div>sort by:
+					<?= $sort == "date_desc" ? "<strong>newest</strong>" : '<a href="'.Link::content("thumbs").query_string("c p sort", "&").'">newest</a>' ?>
+					· <?= $sort == "commented_desc" ? "<strong>latest comment</strong>" : '<a href="'.Link::content("thumbs").query_string("c p sort", "&").'&sort=commented_desc">latest comment</a>' ?>
+				</div>
 				<div class="floatright"><?php
 					if(me()->getPref("thumbnail_size") == "small") { ?>
 						<a href="<?= Link::setPref("thumbnail_size", "large") ?>">bigger thumbnails</a><?php
@@ -157,6 +164,8 @@
 					$output = 0;
 	
 					foreach( $result as $upload ) {
+						// by latest comment, the pic page steps through this list
+						$ctxQuery = $sort == "commented_desc" ? commentedContextQuery($upload->last_comment()) : "";
 						require("offensive/templates/thumbitem_file.inc");
 					} ?>
 				</ul>
