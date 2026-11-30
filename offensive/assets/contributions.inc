@@ -34,18 +34,7 @@ function contributionsContextQuery($usrid, $sort, $thumbs = false) {
 function contributionsSortLinks($usrid, $sort, $thumbs) {
 ?>
 	<div id="commands">
-		<div>view:
-<?php
-	foreach(array("list" => false, "thumbnails" => true) as $label => $view) {
-		echo $view ? " · " : "";
-		if($view == $thumbs) {
-			?><strong><?= $label ?></strong><?php
-		} else {
-			?><a href="<?= contributionsLink($usrid, $sort, $view) ?>"><?= $label ?></a><?php
-		}
-	}
-?>
-		</div>
+		<div><?= viewLinks(contributionsLink($usrid, $sort), contributionsLink($usrid, $sort, true), $thumbs ? thumbnailSize() : "list") ?></div>
 		<div>sort by:
 <?php
 	$first = true;

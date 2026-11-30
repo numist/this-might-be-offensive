@@ -144,7 +144,7 @@
 	<div id="grid-container">
 		<div id="commands">
 			<div><?php PickupLink::emit(); ?></div>
-			<div>view: <strong>list</strong> · <a href="<?= Link::content("thumbs").query_string("c p", "&") ?>">thumbnails</a></div>
+			<div><?= viewLinks("", Link::content("thumbs").query_string("c p size", "&"), "list") ?></div>
 			<div>sort by:
 				<?= $sort == "date_desc" ? "<strong>newest</strong>" : '<a href="'.Link::content("main").query_string("c p sort", "&").'">newest</a>' ?>
 				· <?= $sort == "commented_desc" ? "<strong>latest comment</strong>" : '<a href="'.Link::content("main").query_string("c p sort", "&").'&sort=commented_desc">latest comment</a>' ?>
