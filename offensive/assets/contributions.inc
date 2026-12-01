@@ -30,10 +30,23 @@ function contributionsContextQuery($usrid, $sort, $thumbs = false) {
 	return "&ctx=contributions&userid=".(int)$usrid.($sort === "" ? "" : "&sort=$sort").($thumbs ? "&view=thumbs" : "");
 }
 
-// the "sort by" and "view" lines.
+// the "view" and "sort by" controls, laid out like the image list's.
 function contributionsSortLinks($usrid, $sort, $thumbs) {
 ?>
-	<p>sort by:
+	<div id="commands">
+		<div>view:
+<?php
+	foreach(array("list" => false, "thumbnails" => true) as $label => $view) {
+		echo $view ? " · " : "";
+		if($view == $thumbs) {
+			?><strong><?= $label ?></strong><?php
+		} else {
+			?><a href="<?= contributionsLink($usrid, $sort, $view) ?>"><?= $label ?></a><?php
+		}
+	}
+?>
+		</div>
+		<div>sort by:
 <?php
 	$first = true;
 	foreach(contributionsSorts() as $key => $label) {
@@ -46,18 +59,8 @@ function contributionsSortLinks($usrid, $sort, $thumbs) {
 		}
 	}
 ?>
-	<br>view:
-<?php
-	foreach(array("list" => false, "thumbnails" => true) as $label => $view) {
-		echo $view ? " · " : "";
-		if($view == $thumbs) {
-			?><strong><?= $label ?></strong><?php
-		} else {
-			?><a href="<?= contributionsLink($usrid, $sort, $view) ?>"><?= $label ?></a><?php
-		}
-	}
-?>
-	</p>
+		</div>
+	</div>
 <?php
 }
 

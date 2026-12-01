@@ -7,17 +7,11 @@
   gap: 4px;
   margin-bottom: var(--spacing, 10px);
 
-  /* on a phone the controls above a list each get a full-width row, in
-     the order pickup link, view, sort. findfile's pager comes after its
-     list, so it keeps its single row */
+  /* on a phone the controls above a list each get a full-width row.
+     findfile's pager comes after its list, so it keeps its single row */
   @media (width < 800px) {
     &:not(:last-child) {
       flex-direction: column;
-
-      /* the image lists put sort second, between pickup and view */
-      > :nth-child(2):not(:last-child) {
-        order: 1;
-      }
     }
   }
 }
