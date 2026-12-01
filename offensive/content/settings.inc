@@ -11,6 +11,8 @@
 
 	require_once("offensive/assets/passwordChange.inc");
 
+	require_once("offensive/assets/mentionNotify.inc");
+
 	function start()
 	{
 		global $key_options;
@@ -34,6 +36,16 @@
 		if($result) {
 			$_SESSION['email_change_result'] = $result->message;
 			header("Location: ".Link::content("settings"));
+			exit;
+		}
+
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("mention_notify", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected a mention notification change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			mentionNotifySetEmail(me()->id(), !empty($_POST['mention_email']));
+			header("Location: ".Link::content("settings")."#mentions");
 			exit;
 		}
 
@@ -208,6 +220,21 @@
 				<a href="<?= Link::setPref("collapse_votes", 1) ?>">turn collapsing on</a>
 			<?php } ?>
 		</div>
+	</div>
+
+	<div class="heading" id="mentions">mention notifications:</div>
+	<div class="bluebox">
+		<?php
+			$mentionNotify = mentionNotifySettings(me()->id());
+			$canEmail = isValidEmailFormat(me()->email());
+		?>
+		<p>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</p>
+		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<input type="hidden" name="mention_notify" value="1"/>
+			<label><input type="checkbox" name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me<?= $canEmail ? " at ".htmlEscape(me()->email()) : " (add an email address below first)" ?></label>
+			<input type="submit" value="save"/>
+		</form>
 	</div>
 
 	<div class="heading">email address:</div>
