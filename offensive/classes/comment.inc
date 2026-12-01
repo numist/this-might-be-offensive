@@ -188,6 +188,16 @@ class Comment {
 		$r = "https://".$_SERVER['HTTP_HOST'];
 		$comment = preg_replace( $p, $r, $comment );
 
+		// mentions become placeholders until the end, so emphasis can't
+		// break up a name like @gravy_boat_ and linkify leaves them alone
+		$mentions = array();
+		foreach(array_reverse(self::mentions($comment)) as $m) {
+			$mentions[] = '<a href="'.htmlEscape(Link::user($m['user'])).'">'
+			            .substr($comment, $m['offset'], $m['length']).'</a>';
+			$comment = substr_replace($comment, "\x02".(count($mentions) - 1)."\x02",
+			                          $m['offset'], $m['length']);
+		}
+
 		$comment = self::emphasis($comment);
 
 		// linkify all bare URLs
@@ -202,6 +212,10 @@ class Comment {
 		}, $comment );
 		$comment = trim($comment);
 
+		$comment = preg_replace_callback('/\x02(\d+)\x02/', function($m) use ($mentions) {
+			return $mentions[$m[1]];
+		}, $comment);
+
 		$comment = nl2br($comment);
 
 		if($this->blocked()) {
@@ -211,6 +225,69 @@ class Comment {
 		return $comment;
 	}
 	
+	/* @username mentions of existing users in raw or htmlEscape()d text, as
+	 * array('offset', 'length', 'user') in order, offset and length in bytes
+	 * and covering the @. an @ right after a letter, digit, ., -, / or @
+	 * doesn't start one, so me@example.com isn't a mention, and nothing
+	 * inside a url is, so x.com/@someone isn't either. names may end in .,
+	 * - or _, so @ray. at the end of a sentence is "ray." if that user exists
+	 * and "ray" otherwise. */
+	public static function mentions($text) {
+		// same length, so offsets in $masked are offsets in $text
+		$masked = preg_replace_callback('/http[s]?:\/\/[^\s<>]+/i', function($m) {
+			return str_repeat("\x01", strlen($m[0]));
+		}, $text);
+		if(!preg_match_all('/(?<![a-z0-9.@\/-])@([a-z0-9_.-]+)/i', $masked, $found,
+		                   PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+			return array();
+		}
+		// a pathological comment shouldn't turn into a huge query
+		$found = array_slice($found, 0, 50);
+
+		// every name each match could be, longest first
+		$names = array();
+		foreach($found as $i => $m) {
+			$names[$i] = array();
+			for($name = $m[1][0]; $name !== ""; $name = substr($name, 0, -1)) {
+				$names[$i][] = $name;
+				if(!preg_match('/[._-]$/', $name)) break;
+			}
+		}
+		self::lookUpUsernames(array_merge(...$names));
+
+		$ret = array();
+		foreach($found as $i => $m) {
+			foreach($names[$i] as $name) {
+				$user = self::$usernames[strtolower($name)];
+				if(!$user) continue;
+				$ret[] = array('offset' => $m[0][1], 'length' => strlen($name) + 1, 'user' => $user);
+				break;
+			}
+		}
+		return $ret;
+	}
+
+	// lowercase username => User, or false for no such user. memoized per
+	// request so a page of comments looks each name up once.
+	private static $usernames = array();
+
+	private static function lookUpUsernames($names) {
+		$missing = array();
+		foreach($names as $name) {
+			$key = strtolower($name);
+			if(array_key_exists($key, self::$usernames)) continue;
+			self::$usernames[$key] = false;
+			$missing[] = "'".sqlEscape($name)."'";
+		}
+		if(count($missing) == 0) return;
+
+		$result = tmbo_query("SELECT userid, username FROM users
+		                      WHERE username IN (".implode(",", $missing).")");
+		while($row = mysqli_fetch_assoc($result)) {
+			self::$usernames[strtolower($row['username'])] = new User($row);
+		}
+	}
+
 	/* lines starting with > (as in email and markdown) become a blockquote,
 	 * >> a quote within it. $comment is already escaped, so > is &gt;. a
 	 * line that starts with an emoticon such as >_< or >.< isn't a quote.
