@@ -143,18 +143,11 @@
 	<div class="bluebox">
 		<div id="grid-container">
 			<div id="commands">
-				<div class="floatleft"><?php PickupLink::emit(); ?></div>
+				<div><?php PickupLink::emit(); ?></div>
+				<div><?= viewLinks(Link::content("main").query_string("c p size", "&"), Link::content("thumbs").query_string("c p size", "&"), thumbnailSize()) ?></div>
 				<div>sort by:
 					<?= $sort == "date_desc" ? "<strong>newest</strong>" : '<a href="'.Link::content("thumbs").query_string("c p sort", "&").'">newest</a>' ?>
 					· <?= $sort == "commented_desc" ? "<strong>latest comment</strong>" : '<a href="'.Link::content("thumbs").query_string("c p sort", "&").'&sort=commented_desc">latest comment</a>' ?>
-				</div>
-				<div class="floatright"><?php
-					if(me()->getPref("thumbnail_size") == "small") { ?>
-						<a href="<?= Link::setPref("thumbnail_size", "large") ?>">bigger thumbnails</a><?php
-					} else { ?>
-						<a href="<?= Link::setPref("thumbnail_size", "small") ?>">smaller thumbnails</a><?php
-					} ?>
-					· <a href="<?= Link::content("main").query_string("c", "&") ?>">text view</a>
 				</div>
 			</div>
 			<div class="grid_thumbs" id="thumbnails"<?= thumbnailSizeAttr() ?>>

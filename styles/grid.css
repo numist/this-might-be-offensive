@@ -4,20 +4,26 @@
   overflow: hidden;
   display: flex;
   justify-content: space-between;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 4px var(--spacing-lg);
   margin-bottom: var(--spacing, 10px);
 
-  /* on a phone the controls above a list each get a full-width row, in
-     the order pickup link, view, sort. findfile's pager comes after its
-     list, so it keeps its single row */
+  /* each control stays on one line, and a control that doesn't fit moves
+     to the next row instead of breaking up */
+  > * {
+    white-space: nowrap;
+  }
+
+  /* on a phone the controls above a list each get a full-width row and
+     wrap within it. findfile's pager comes after its list, so it keeps its
+     single row */
   @media (width < 800px) {
     &:not(:last-child) {
       flex-direction: column;
+    }
 
-      /* the image lists put sort second, between pickup and view */
-      > :nth-child(2):not(:last-child) {
-        order: 1;
-      }
+    > * {
+      white-space: normal;
     }
   }
 }
