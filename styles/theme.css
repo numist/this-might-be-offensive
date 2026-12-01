@@ -120,6 +120,16 @@ textarea {
 	}
 }
 
+/* safari pays for every sticky element on every frame, so with one per
+	comment, typing in a long thread lags. while a comment box has focus none
+	are sticky. top, not bottom: it beats the bottom offsets, which would move
+	a relative line, without outranking them. relative, not static, so the
+	::before below stays inside the line. */
+:root:has(textarea:focus) .comment_meta {
+	position: relative;
+	top: 0;
+}
+
 /* while the author line is stuck, a soft shadow along its top edge separates
 	it from the comment text sliding under it. the ::before spans the .entry's
 	10px side padding too. browsers without scroll-state queries (firefox and
