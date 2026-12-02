@@ -305,6 +305,7 @@ function yearbookContextQuery($sort) {
 class HofContext extends PicContext {
 	private $view;
 	private $year;
+	private $thumbs;
 
 	static function fromRequest($upload) {
 		if($upload->type() != "image" || $upload->uploader()->id() == 1138) {
@@ -331,7 +332,7 @@ class HofContext extends PicContext {
 		} else {
 			$view = "hof";
 		}
-		return new HofContext($upload, $view, $year);
+		return new HofContext($upload, $view, $year, isset($_REQUEST['view']) && $_REQUEST['view'] === "thumbs");
 	}
 
 	// where an upload is in the by year view's list, or false.
@@ -344,14 +345,15 @@ class HofContext extends PicContext {
 		return false;
 	}
 
-	function __construct($upload, $view, $year) {
+	function __construct($upload, $view, $year, $thumbs) {
 		parent::__construct($upload);
 		$this->view = $view;
 		$this->year = $year;
+		$this->thumbs = $thumbs;
 	}
 
 	function query() {
-		return hofContextQuery($this->view, $this->year);
+		return hofContextQuery($this->view, $this->year, $this->thumbs);
 	}
 
 	function listLink() {
@@ -414,10 +416,12 @@ class HofContext extends PicContext {
 
 // what a pic page link carries to browse a hall of fame view: "hof" (all
 // time), "today", "years", or a year with $year.
-function hofContextQuery($view, $year) {
-	if($year) return "&ctx=hof&y=".(int)$year;
-	if($view == "today" || $view == "years") return "&ctx=hof&t=$view";
-	return "&ctx=hof";
+// $thumbs only takes the index link back to the thumbnail view.
+function hofContextQuery($view, $year, $thumbs = false) {
+	$thumbs = $thumbs ? "&view=thumbs" : "";
+	if($year) return "&ctx=hof&y=".(int)$year.$thumbs;
+	if($view == "today" || $view == "years") return "&ctx=hof&t=$view".$thumbs;
+	return "&ctx=hof".$thumbs;
 }
 
 // ?c=main (or ?c=thumbs) with &sort=commented_desc: images by their

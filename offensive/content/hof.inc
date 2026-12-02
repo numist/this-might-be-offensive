@@ -19,6 +19,27 @@
 		CSS::add("/styles/grid.css");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
+
+	function head_post_js() {
+		?>
+		<script type="text/javascript">
+			// the viewer's thumbnail filters (tmbolib.js), on this page and on
+			// the ones lazyload_bottom.js adds to it
+			document.addEventListener("DOMContentLoaded", function() {
+				hideFilteredThumbnails();
+				document.querySelectorAll("#hof .grid_thumbs > ul").forEach(function(list) {
+					new MutationObserver(hideFilteredThumbnails).observe(list, { childList: true });
+				});
+			});
+		</script>
+		<?php
+	}
+
+	// whether the thumbnail view was asked for (&view=thumbs), like a
+	// user's contributions. not remembered.
+	function hofThumbs() {
+		return isset($_REQUEST['view']) && $_REQUEST['view'] === "thumbs";
+	}
 	// a year to show on its own, from ?y=, or false for the other views.
 	function hofYear() {
 		if(!isset($_REQUEST['y']) || !is_intger($_REQUEST['y'])) {
@@ -38,15 +59,27 @@
 
 	// a ranked list of uploads, given as rank => Upload in rank order.
 	// $ctxQuery goes on each pic page link, so the pic page steps
-	// through this list.
-	function hofList($ranked, $start, $ctxQuery) {
+	// through this list. with $thumbs, it's thumbnails like the images
+	// tab's, in rank order, without the rank numbers.
+	function hofList($ranked, $start, $ctxQuery, $thumbs) {
+		if($thumbs) {
+?>
+				<div class="grid_thumbs"<?= thumbnailSizeAttr() ?>>
+				<ul>
+<?php
+		} else {
 ?>
 				<ol start="<?= $start ?>">
 <?php
+		}
 		foreach($ranked as $rank => $upload) {
 			// cellophane doesn't want her images in the hof;
 			// this is a quick hack to omit them.
 			if( $upload->uploader()->id() == 1138 ) {
+				continue;
+			}
+			if($thumbs) {
+				require("offensive/templates/thumbitem_file.inc");
 				continue;
 			}
 			// every row says its rank, so a gap left by a hidden upload doesn't
@@ -62,9 +95,16 @@
 					</li>
 <?php
 		}
+		if($thumbs) {
+?>
+				</ul>
+				</div>
+<?php
+		} else {
 ?>
 				</ol>
 <?php
+		}
 	}
 
 	function body() {
@@ -72,28 +112,35 @@
 		$year = hofYear();
 		$view = $year ? 'years' : (isset( $_REQUEST['t'] ) ? sqlEscape( $_REQUEST['t'] ) : 'hof');
 		$what = $year ? "of $year" : ($view == 'years' ? "of each year" : "of all time");
+		$thumbs = hofThumbs();
+		// the subtabs and year links keep the view
+		$keep = $thumbs ? "&view=thumbs" : "";
+		$here = Link::content("hof").query_string("c p view size", "&");
 ?>
 <div class="contentbox">
 	<div class="heading">hall of fame: the coolest files <?= $what ?> (according to you).</div>
 	<?php tabs(); ?>
 
 	<div class="tabs subtabs">
-		<div class="<?= ($view == 'hof' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>">all time</a></div>
-		<div class="<?= ($view == 'today' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=today">past 24 hours</a></div>
-		<div class="<?= ($view == 'years' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=years">by year</a></div>
+		<div class="<?= ($view == 'hof' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof").$keep ?>">all time</a></div>
+		<div class="<?= ($view == 'today' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=today<?= $keep ?>">past 24 hours</a></div>
+		<div class="<?= ($view == 'years' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=years<?= $keep ?>">by year</a></div>
 	</div>
 
 
 	<div class="bluebox">
 		<div id="grid-container">
+			<div id="commands">
+				<div><?= viewLinks($here, $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?></div>
+			</div>
 			<div class="grid" id="hof">
 <?php
 		if($view == 'years' && !$year) {
 			foreach(hofYears(10) as $y => $ranked) {
 ?>
-				<h3><a href="<?= Link::content("hof") ?>&y=<?= $y ?>"><?= $y ?></a></h3>
+				<h3><a href="<?= Link::content("hof") ?>&y=<?= $y ?><?= $keep ?>"><?= $y ?></a></h3>
 <?php
-				hofList($ranked, 1, hofContextQuery("years", false));
+				hofList($ranked, 1, hofContextQuery("years", false, $thumbs), $thumbs);
 			}
 ?>
 			</div>
@@ -133,9 +180,9 @@
 			// reads top to bottom. an empty span holds the side with no year.
 ?>
 				<nav>
-					<?= $year < (int)date("Y") ? '<a href="'.Link::content("hof").'&y='.($year + 1).'" rel="next">« '.($year + 1).'</a>' : '<span></span>' ?>
+					<?= $year < (int)date("Y") ? '<a href="'.Link::content("hof").'&y='.($year + 1).$keep.'" rel="next">« '.($year + 1).'</a>' : '<span></span>' ?>
 					<h3><?= $year ?></h3>
-					<?= $year > hofFirstYear() ? '<a href="'.Link::content("hof").'&y='.($year - 1).'" rel="prev">'.($year - 1).' »</a>' : '<span></span>' ?>
+					<?= $year > hofFirstYear() ? '<a href="'.Link::content("hof").'&y='.($year - 1).$keep.'" rel="prev">'.($year - 1).' »</a>' : '<span></span>' ?>
 				</nav>
 <?php
 		}
@@ -146,7 +193,7 @@
 		foreach(core_getuploads($args) as $i => $upload) {
 			$ranked[$first + $i] = $upload;
 		}
-		hofList($ranked, $first, hofContextQuery($view, $year));
+		hofList($ranked, $first, hofContextQuery($view, $year, $thumbs), $thumbs);
 ?>
 			</div>
 				<div id="bottom">
