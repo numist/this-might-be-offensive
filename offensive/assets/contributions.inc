@@ -3,7 +3,8 @@
 // a user's uploads, as listed on their profile (the newest few) and on
 // ?c=contributions (all of them, a page at a time): newest first with a
 // heading per year, by votes, or by votes within each year, as a list or,
-// on ?c=contributions with &view=thumbs, as thumbnails.
+// on ?c=contributions, as thumbnails when the viewer picked those for the
+// images tab (listViewThumbs()).
 
 // the sorts, as ?sort= value => label.
 function contributionsSorts() {
@@ -16,7 +17,8 @@ function contributionsSort() {
 	       && array_key_exists($_REQUEST['sort'], contributionsSorts()) ? $_REQUEST['sort'] : "";
 }
 
-// whether the thumbnail view was asked for.
+// whether a link asked for the thumbnail view. the page itself follows
+// listViewThumbs(); this tells the pic page which view to link back to.
 function contributionsThumbs() {
 	return isset($_REQUEST['view']) && $_REQUEST['view'] === "thumbs";
 }
@@ -34,7 +36,7 @@ function contributionsContextQuery($usrid, $sort, $thumbs = false) {
 function contributionsSortLinks($usrid, $sort, $thumbs) {
 ?>
 	<div id="commands">
-		<div><?= viewLinks(contributionsLink($usrid, $sort), contributionsLink($usrid, $sort, true), $thumbs ? thumbnailSize() : "list") ?></div>
+		<div><?= viewLinks(contributionsLink($usrid, $sort)."&view=list", contributionsLink($usrid, $sort, true), $thumbs ? thumbnailSize() : "list") ?></div>
 		<div>sort by:
 <?php
 	$first = true;

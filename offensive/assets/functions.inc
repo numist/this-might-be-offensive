@@ -269,6 +269,24 @@ function viewLinks($listHref, $thumbsHref, $current)
 	return "view: ".implode(" · ", $links);
 }
 
+// whether a list of images shows thumbnails. the images tab, the hall of
+// fame, the yearbook and a user's contributions share one choice, the index pref: &view=thumbs or
+// &view=list picks one and remembers it, and without &view= the list shows
+// the one last picked.
+function listViewThumbs()
+{
+	$view = isset($_GET["view"]) ? $_GET["view"] : null;
+	if($view === "thumbs" || $view === "list") {
+		// the images tab's list view is "" (main.inc), not "main"
+		$index = $view === "thumbs" ? "thumbs" : "";
+		if(me()->getPref("index") != $index) {
+			me()->setPref("index", $index);
+		}
+		return $view === "thumbs";
+	}
+	return me()->getPref("index") == "thumbs";
+}
+
 // how many consecutive comments without text "collapse votes" collapses
 // (the collapse_votes_min pref, set on the settings page). at least 1.
 function collapseVotesMin()

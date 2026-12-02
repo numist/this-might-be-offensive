@@ -38,7 +38,7 @@
 		global $them;
 		$usrid = $them->id();
 		$sort = contributionsSort();
-		$thumbs = contributionsThumbs();
+		$thumbs = listViewThumbs();
 		$numPerPage = 100;
 		$page = isset($_REQUEST['p']) && is_intger($_REQUEST['p']) ? max(0, (int)$_REQUEST['p']) : 0;
 ?>

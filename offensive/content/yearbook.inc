@@ -49,9 +49,8 @@
 	}
 
 	// the photos as the images tab shows uploads: thumbnails with their
-	// titles (whose photo it is) under them by default, or as a list with
-	// &view=list. the sort is remembered; the view isn't, like a user's
-	// contributions.
+	// titles (whose photo it is) under them, or a list, whichever the
+	// images tab shows (listViewThumbs()). the sort is remembered too.
 	function yearbook() {
 		// the sorts offered. core_getyearbook() and the pic page also take
 		// uname_desc and date_asc
@@ -75,7 +74,7 @@
 			me()->setPref("sortorder_yearbook", $sort);
 		}
 
-		$list = isset($_REQUEST["view"]) && $_REQUEST["view"] === "list";
+		$list = !listViewThumbs();
 		$page = isset($_REQUEST["p"]) && is_intger($_REQUEST["p"]) ? (int)$_REQUEST["p"] : 0;
 
 		$result = core_getyearbook(array("sort" => $sort, "limit" => "100", "p" => $page));
@@ -84,7 +83,7 @@
 		<div id="grid-container">
 			<div id="commands">
 				<div><?php PickupLink::emit() ?></div>
-				<div><?= viewLinks(yearbookLink($sort, true), yearbookLink($sort), $list ? "list" : thumbnailSize()) ?></div>
+				<div><?= viewLinks(yearbookLink($sort, true), yearbookLink($sort)."&view=thumbs", $list ? "list" : thumbnailSize()) ?></div>
 				<div>sort by:
 <?php
 		$first = true;
