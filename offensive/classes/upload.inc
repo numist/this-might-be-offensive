@@ -738,7 +738,9 @@ class Upload {
 	 * keeps the small one. made the first time they're asked for, but only a
 	 * few per page view, because each one decodes the full-size upload;
 	 * thumb() stands in for the rest until a later view, so old uploads get
-	 * theirs only if someone looks.
+	 * theirs only if someone looks, or from admin/largeThumbBackfill.php.
+	 * a new upload gets its own as it's posted, when api_data() renders it
+	 * for the realtime feed.
 	 */
 	const LARGE_THUMB_WIDTH = 600;
 	const LARGE_THUMB_HEIGHT = 450;
@@ -750,7 +752,14 @@ class Upload {
 		return "thumbs/th".$this->id()."-".self::LARGE_THUMB_WIDTH.".jpg";
 	}
 
-	public function largeThumb() {
+	// whether the large thumbnail has been made
+	public function hasLargeThumb() {
+		return file_exists($this->basePath().$this->largeThumbName());
+	}
+
+	// $always makes it even past the per-request limit, for
+	// admin/largeThumbBackfill.php
+	public function largeThumb($always = false) {
 		if($this->type() != "image" && $this->type() != "avatar") return '';
 
 		$retname = $this->basePath().$this->largeThumbName();
@@ -758,7 +767,7 @@ class Upload {
 			return $retname;
 		}
 
-		if(self::$largeThumbsMade >= self::LARGE_THUMBS_PER_REQUEST) {
+		if(!$always && self::$largeThumbsMade >= self::LARGE_THUMBS_PER_REQUEST) {
 			return '';
 		}
 
