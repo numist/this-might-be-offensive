@@ -49,9 +49,12 @@ body {
 	max-width: 100%;
 	/* fit the screen, but never shrink narrower than --min-image-width (or
 	   the image's own width): a tall image runs on down the page instead of
-	   becoming a sliver. the size comes from pic.php; without it, the image
-	   just fits */
-	--min-image-width: 50vw;
+	   becoming a sliver. a fixed width rather than a share of the screen, so
+	   an image that reads fine when it fits isn't held wider on a wide
+	   monitor. 360px is about a phone's width, so a long phone screenshot
+	   still reads at roughly its own text size. the size comes from pic.php;
+	   without it, the image just fits */
+	--min-image-width: 360px;
 	max-height: max(
 		calc(100vh - 105px),
 		min(var(--min-image-width), var(--image-width, 0px)) * var(--image-ratio, 0)
