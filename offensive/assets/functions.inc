@@ -270,7 +270,7 @@ function viewLinks($listHref, $thumbsHref, $current)
 }
 
 // whether a list of images shows thumbnails. the images tab, the hall of
-// fame and the yearbook share one choice, the index pref: &view=thumbs or
+// fame, the yearbook and a user's contributions share one choice, the index pref: &view=thumbs or
 // &view=list picks one and remembers it, and without &view= the list shows
 // the one last picked.
 function listViewThumbs()
