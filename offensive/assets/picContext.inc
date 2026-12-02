@@ -224,8 +224,8 @@ class ContributionsContext extends PicContext {
 	}
 }
 
-// ?c=yearbook&sort=<sort>: each user's newest yearbook photo from the
-// last year, as core_getyearbook() lists them, a few hundred at most.
+// ?c=yearbook&sort=<sort>: the newest yearbook photo of each user seen in
+// the last year or in memoriam, as core_getyearbook() lists them, a few hundred at most.
 class YearbookContext extends PicContext {
 	private $sort;
 	private $list;
@@ -315,7 +315,7 @@ class YearbookContext extends PicContext {
 		          AND up.id = (SELECT MAX(newest.id) FROM offensive_uploads newest
 		                       WHERE newest.type = 'avatar' AND newest.userid = up.userid)
 		          AND u.account_status != 'locked'
-		          AND up.timestamp > DATE_SUB(NOW(), INTERVAL 12 MONTH)";
+		          AND (u.timestamp > DATE_SUB(NOW(), INTERVAL 12 MONTH) OR u.account_status = 'memoriam')";
 		return $this->keyset($where, array($col), array($value), $before, array(), $ascending);
 	}
 }

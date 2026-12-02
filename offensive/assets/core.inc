@@ -287,8 +287,11 @@
 			return new Upload(mysqli_fetch_assoc($result));
 		}
 		
-		// double check date sub
-		$sql .= " AND u.account_status != 'locked' AND up.timestamp > DATE_SUB(NOW(), INTERVAL 12 MONTH)";
+		// the people who've been around in the last year (users.timestamp is
+		// when they last visited), however old their photo, like the map.
+		// those in memoriam stay
+		$sql .= " AND u.account_status != 'locked'
+		          AND (u.timestamp > DATE_SUB(NOW(), INTERVAL 12 MONTH) OR u.account_status = 'memoriam')";
 		
 		switch($sort) {
 			case "date_desc":
