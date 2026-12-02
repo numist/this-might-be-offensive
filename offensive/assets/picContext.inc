@@ -228,6 +228,7 @@ class ContributionsContext extends PicContext {
 // last year, as core_getyearbook() lists them, a few hundred at most.
 class YearbookContext extends PicContext {
 	private $sort;
+	private $list;
 
 	// sort => array(column, ascending, description)
 	private static function sorts() {
@@ -247,20 +248,22 @@ class YearbookContext extends PicContext {
 		if(!array_key_exists($sort, self::sorts())) {
 			return null;
 		}
-		return new YearbookContext($upload, $sort);
+		$list = isset($_REQUEST['view']) && $_REQUEST['view'] === "list";
+		return new YearbookContext($upload, $sort, $list);
 	}
 
-	function __construct($upload, $sort) {
+	function __construct($upload, $sort, $list) {
 		parent::__construct($upload);
 		$this->sort = $sort;
+		$this->list = $list;
 	}
 
 	function query() {
-		return yearbookContextQuery($this->sort);
+		return yearbookContextQuery($this->sort, $this->list);
 	}
 
 	function listLink() {
-		return Link::content("yearbook")."&sort=".$this->sort;
+		return yearbookLink($this->sort, $this->list);
 	}
 
 	function describe() {
@@ -294,9 +297,15 @@ class YearbookContext extends PicContext {
 	}
 }
 
-// what a pic page link carries to browse the yearbook in $sort.
-function yearbookContextQuery($sort) {
-	return "&ctx=yearbook&sort=".rawurlencode($sort);
+// what a pic page link carries to browse the yearbook in $sort. $list
+// only takes the index link back to the list view.
+function yearbookContextQuery($sort, $list = false) {
+	return "&ctx=yearbook&sort=".rawurlencode($sort).($list ? "&view=list" : "");
+}
+
+// the yearbook in $sort, as thumbnails or with $list as a list.
+function yearbookLink($sort, $list = false) {
+	return Link::content("yearbook")."&sort=".rawurlencode($sort).($list ? "&view=list" : "");
 }
 
 // the hall of fame's views: all time, the past 24 hours, the top 10 of

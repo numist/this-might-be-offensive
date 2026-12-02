@@ -731,7 +731,7 @@ class Upload {
 	}
 	
 	/*
-	 * the images tab's thumbnails: scaled to fit the grid's column (about
+	 * the images tab's and the yearbook's thumbnails: scaled to fit the grid's column (about
 	 * 280px wide on desktop, the screen's width on a phone), so they're made
 	 * big enough for sharp screens, as JPEG (some browsers still can't show
 	 * WebP), in a file of their own so every other page that shows thumb()
@@ -751,7 +751,7 @@ class Upload {
 	}
 
 	public function largeThumb() {
-		if($this->type() != "image") return '';
+		if($this->type() != "image" && $this->type() != "avatar") return '';
 
 		$retname = $this->basePath().$this->largeThumbName();
 		if(file_exists($retname)) {
@@ -778,8 +778,14 @@ class Upload {
 			$image->setFirstIterator();
 			// the file keeps its EXIF Orientation tag; the thumbnail won't
 			$image->autoOrient();
-			$image->setGravity(imagick::GRAVITY_CENTER);
-			$image->cropThumbnailImage(self::LARGE_THUMB_WIDTH, self::LARGE_THUMB_HEIGHT);
+			if($this->type() == "avatar") {
+				// a yearbook photo is mostly someone's head: cropping a
+				// portrait to 4:3 would cut it off, so it's fitted instead
+				$image->thumbnailImage(self::LARGE_THUMB_WIDTH, self::LARGE_THUMB_HEIGHT, true);
+			} else {
+				$image->setGravity(imagick::GRAVITY_CENTER);
+				$image->cropThumbnailImage(self::LARGE_THUMB_WIDTH, self::LARGE_THUMB_HEIGHT);
+			}
 			$image->setImagePage(0, 0, 0, 0);
 			$image->stripImage();
 			// JPEG has no transparency: put a transparent PNG or GIF on white
