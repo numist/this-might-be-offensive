@@ -17,10 +17,13 @@ if(isset($css) && substr($css, 0, 1) != " ") {
 	$row_class = "";
 }
 
+// a yearbook photo's title is whose it is; its filename means nothing
+$avatar = $upload->type() == "avatar";
+
 ?>
 <li data-fileid="<?= $upload->id() ?>">
   <div class="col<?= $row_class ?>">
-    <a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"><?= $upload->htmlFilename() ?></a>
+    <a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"><?= $avatar ? htmlEscape($upload->uploader()->username()) : $upload->htmlFilename() ?></a>
     <?php if(!file_exists($upload->file())) { echo "(expired)"; } ?>
   </div>
   <div class="col<?= $row_class ?>">
@@ -30,5 +33,5 @@ if(isset($css) && substr($css, 0, 1) != " ") {
       >
     </span>
   </div>
-  <time datetime="<?= $upload->timestamp() ?>">uploaded by <?= htmlEscape($upload->uploader()->username()) ?> <?= time_ago($upload->timestamp()) ?> ago</time>
+  <time datetime="<?= $upload->timestamp() ?>">uploaded <?= $avatar ? "" : "by ".htmlEscape($upload->uploader()->username())." " ?><?= time_ago($upload->timestamp()) ?> ago</time>
 </li>

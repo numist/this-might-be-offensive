@@ -139,33 +139,14 @@
     }
 }
 
+/* thumbnails with their titles under them: the images tab, a user's
+   contributions and the yearbook */
 .grid_thumbs {
     ul {
         list-style-type: none;
         margin: 0;
         padding: 0;
         display: grid;
-        gap: 10px 5px;
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-        justify-items: center;
-
-        li {
-            overflow: hidden;
-        }
-    }
-
-    .thumbcontainer {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5em;
-        align-items: center;
-    }
-}
-
-/* uploads, unlike yearbook photos, have their titles under the thumbnails */
-.grid_thumbs:not(#yearbook) {
-    ul {
-        justify-items: stretch;
         /* two per row: the large thumbnails scale to fit the column */
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--spacing-lg);
@@ -186,7 +167,15 @@
         }
     }
 
+    li {
+        overflow: hidden;
+    }
+
     .thumbcontainer {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+        align-items: center;
         position: relative;
         /* so the counts can find the thumbnail's bottom edge: the thumbnail
            is as wide as this box and 4:3, so it's 75cqi tall */
