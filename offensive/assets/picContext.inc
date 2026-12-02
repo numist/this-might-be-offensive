@@ -241,7 +241,7 @@ class YearbookContext extends PicContext {
 	}
 
 	static function fromRequest($upload) {
-		if($upload->type() != "avatar") {
+		if(!self::holds($upload)) {
 			return null;
 		}
 		$sort = isset($_REQUEST['sort']) && is_string($_REQUEST['sort']) ? $_REQUEST['sort'] : "";
@@ -250,6 +250,29 @@ class YearbookContext extends PicContext {
 		}
 		$list = isset($_REQUEST['view']) && $_REQUEST['view'] === "list";
 		return new YearbookContext($upload, $sort, $list);
+	}
+
+	// whether $upload is in the yearbook: its uploader's newest photo, from
+	// the last year, of an account that isn't locked. a profile links its
+	// photo into the yearbook whether or not it's still there.
+	private static function holds($upload) {
+		if($upload->type() != "avatar") {
+			return false;
+		}
+		$user = $upload->uploader();
+		$newest = $user->yearbook();
+		return $newest && $newest->id() == $upload->id()
+		       && $user->status() != "locked"
+		       && strtotime($upload->timestamp()) > strtotime("-12 months");
+	}
+
+	// the viewer's yearbook sort, as ?c=yearbook remembers it.
+	static function viewerSort() {
+		$sort = me()->getPref("sortorder_yearbook");
+		if($sort == "date") {
+			$sort = "date_desc";
+		}
+		return array_key_exists($sort, self::sorts()) ? $sort : "uname_asc";
 	}
 
 	function __construct($upload, $sort, $list) {

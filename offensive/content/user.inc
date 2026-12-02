@@ -4,6 +4,7 @@
 	require_once( 'offensive/assets/functions.inc' );
 	require_once( 'offensive/assets/core.inc' );
 	require_once( 'offensive/assets/contributions.inc' );
+	require_once( 'offensive/assets/picContext.inc' );
 	require_once( 'admin/mysqlConnectionInfo.inc' );
 	if(!isset($link) || !$link) $link = openDbConnection();
 	
@@ -158,7 +159,7 @@
 									if($photo != '') {
 								?>
 									<figure class="yearbook-photo">
-										<a href="<?= Link::upload($avatar) ?>"><img src="<?= htmlEscape($photo) ?>"
+										<a href="<?= Link::upload($avatar).yearbookContextQuery(YearbookContext::viewerSort()) ?>"><img src="<?= htmlEscape($photo) ?>"
 											width="<?= Upload::PROFILE_PHOTO_SIZE / 2 ?>" height="<?= Upload::PROFILE_PHOTO_SIZE / 2 ?>"
 											alt="<?= htmlEscape($name) ?>'s yearbook photo"></a>
 										<figcaption><?= $name ?> is gorgeous.</figcaption>
@@ -166,7 +167,7 @@
 								<?php
 									} else {
 								?>
-									<p><a href="<?= Link::upload($avatar) ?>"><?= $name ?> is gorgeous.</a></p>
+									<p><a href="<?= Link::upload($avatar).yearbookContextQuery(YearbookContext::viewerSort()) ?>"><?= $name ?> is gorgeous.</a></p>
 								<?php
 									}
 								?>
