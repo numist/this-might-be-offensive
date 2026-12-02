@@ -69,7 +69,9 @@
             }
         }
 
-        li {
+        /* the list view's rows. the thumbnail view's are in a
+           .grid_thumbs box */
+        > ol > li {
             align-items: baseline;
 
             /* the rank. the rows are grid boxes, not list items, and
