@@ -331,9 +331,9 @@ function yearbookLink($sort, $list = false) {
 	return Link::content("yearbook")."&sort=".rawurlencode($sort).($list ? "&view=list" : "");
 }
 
-// the hall of fame's views: all time, the past 24 hours, the top 10 of
-// each year, or one year (?c=hof, &t=today, &t=years, &y=<year>), in the
-// same order. like the lists, it leaves out cellophane's images.
+// the hall of fame's views: all time, the top 10 of each year, or one
+// year (?c=hof, &t=years, &y=<year>), in the same order. an old link to the
+// past 24 hours (&t=today) browses all time. like the lists, it leaves out cellophane's images.
 class HofContext extends PicContext {
 	private $view;
 	private $year;
@@ -349,11 +349,6 @@ class HofContext extends PicContext {
 			$year = (int)$_REQUEST['y'];
 			$view = "year";
 			if($year != (int)substr($upload->timestamp(), 0, 4)) {
-				return null;
-			}
-		} else if($t === "today") {
-			$view = "today";
-			if(strtotime($upload->timestamp()) <= time() - 60 * 60 * 24) {
 				return null;
 			}
 		} else if($t === "years") {
@@ -393,7 +388,7 @@ class HofContext extends PicContext {
 	}
 
 	function describe() {
-		$what = array("hof" => "all time", "today" => "past 24 hours", "years" => "by year", "year" => (string)$this->year);
+		$what = array("hof" => "all time", "years" => "by year", "year" => (string)$this->year);
 		return '<a href="'.$this->listLink().'">the hall of fame</a>, '.$what[$this->view];
 	}
 
@@ -431,15 +426,11 @@ class HofContext extends PicContext {
 			$hints = array("offensive_uploads up" => "USE KEY (status_type_id)",
 			               "offensive_count_cache ca" => "USE KEY (good)");
 		} else {
-			// a day or a year: sorting its images is cheaper than walking
-			// every image by votes to find the next one in it
+			// a year: sorting its images is cheaper than walking every
+			// image by votes to find the next one in it
 			$hints = array("offensive_uploads up" => "USE KEY (t_t_id)");
-			if($this->view == "today") {
-				$where .= " AND up.timestamp > '".date("Y-m-d H:i:s", time() - 60 * 60 * 24)."'";
-			} else {
-				$where .= " AND up.timestamp > '".($this->year - 1)."-12-31 23:59:59'
-				            AND up.timestamp < '".($this->year + 1)."-01-01 00:00:00'";
-			}
+			$where .= " AND up.timestamp > '".($this->year - 1)."-12-31 23:59:59'
+			            AND up.timestamp < '".($this->year + 1)."-01-01 00:00:00'";
 		}
 		$hints["users u"] = "USE KEY (PRIMARY)";
 		return $this->keyset($where, $cols, $values, $before, $hints);
@@ -447,12 +438,12 @@ class HofContext extends PicContext {
 }
 
 // what a pic page link carries to browse a hall of fame view: "hof" (all
-// time), "today", "years", or a year with $year.
+// time), "years", or a year with $year.
 // $thumbs only takes the index link back to the thumbnail view.
 function hofContextQuery($view, $year, $thumbs = false) {
 	$thumbs = $thumbs ? "&view=thumbs" : "";
 	if($year) return "&ctx=hof&y=".(int)$year.$thumbs;
-	if($view == "today" || $view == "years") return "&ctx=hof&t=$view".$thumbs;
+	if($view == "years") return "&ctx=hof&t=years".$thumbs;
 	return "&ctx=hof".$thumbs;
 }
 
