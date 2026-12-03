@@ -9,3 +9,7 @@ THEMAXX=/var/www/html
 
 # Delete old quarantine files (older than 2 days)
 3 1 * * * www-data $THEMAXX/offensive/deleteOldFiles.pl 2 quarantine > /dev/null 2>&1
+
+# Mention notifications (admin/mentionNotify.php; see DEPLOYING). This image has
+# no MTA, so mail() fails here and the job logs that and retries.
+*/10 * * * * www-data php $THEMAXX/admin/mentionNotify.php $THEMAXX > /dev/null 2>&1

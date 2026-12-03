@@ -482,3 +482,47 @@ after 10 seconds.
 
 Keep offensive/data/comments.db* until you're sure you won't roll back, though the
 old code can't read it on PHP 8 anyway.
+
+
+###############################################################################
+MENTION NOTIFICATIONS
+###############################################################################
+
+Users can ask, on the settings page, to hear about new @mentions while they're
+away. admin/mentionNotify.php sends them from cron, never while a comment is
+being posted. A user gets at most one notification a day: the first mention
+after a quiet day goes out on the next run, and later ones wait until the day is
+up and go out together. Mentions read on the site first are never sent. The
+rules and the email text are in offensive/assets/mentionNotify.inc.
+
+Setting it up, once. Run the migration, which adds an empty table:
+
+    mysql -u <user> -p <database> < admin/database/2026-12-01.sql
+
+then deploy the code, and add the job to ONE host's crontab, as the user that owns
+the checkout. Sandbox and prod share the database, so one host covers both. A
+second copy can't send anything twice (each send is claimed with a conditional
+UPDATE first), but it would mail from that host's mail setup:
+
+    */10 * * * * nice php $HOME/sites/tmbo/admin/mentionNotify.php $HOME/sites/tmbo 2>&1 | logger -t tmbo-mentions
+
+Read it with `journalctl -t tmbo-mentions`. A run that sends anything logs how
+many it sent. A run where mail() fails logs the user id and tries again next run.
+
+Email goes out through PHP's mail(), the same way password resets and email
+changes do, so it needs nothing new on the host. Whether it arrives is another
+matter. Mail from a VPS address with no SPF record for thismight.be, and no DKIM
+signature, is likely to land in spam, at Gmail especially. Check before relying on
+it: send a reset to a Gmail address and use "Show original", which reports
+SPF and DKIM pass or fail. The emails carry List-Unsubscribe and
+List-Unsubscribe-Post headers, which Gmail and Yahoo expect from anyone sending
+regularly, and a link that turns them off without logging in
+(offensive/mentionUnsubscribe.php).
+
+Turning it off. Take the line out of the crontab. Nothing else sends, and the
+settings page keeps saving choices for when it comes back.
+
+Backing it out completely. Take the line out of the crontab, roll the code back,
+then drop the table, which only holds these settings:
+
+    DROP TABLE offensive_mention_notify;
