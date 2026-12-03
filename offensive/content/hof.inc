@@ -105,7 +105,9 @@
 	function body() {
 
 		$year = hofYear();
-		$view = $year ? 'years' : (isset( $_REQUEST['t'] ) ? sqlEscape( $_REQUEST['t'] ) : 'hof');
+		// all time unless it's by year. an old link to the past 24 hours
+		// (&t=today) gets all time too
+		$view = $year || (isset($_REQUEST['t']) && $_REQUEST['t'] === 'years') ? 'years' : 'hof';
 		$what = $year ? "of $year" : ($view == 'years' ? "of each year" : "of all time");
 		$thumbs = listViewThumbs();
 		$here = Link::content("hof").query_string("c p view size", "&");
@@ -116,7 +118,6 @@
 
 	<div class="tabs subtabs">
 		<div class="<?= ($view == 'hof' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>">all time</a></div>
-		<div class="<?= ($view == 'today' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=today">past 24 hours</a></div>
 		<div class="<?= ($view == 'years' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=years">by year</a></div>
 	</div>
 
@@ -154,9 +155,6 @@
 		}
 		if(!array_key_exists("limit", $args)) {
 			$args["limit"] = "100";
-		}
-		if($view == "today") {
-			$args["after"] = time() - (60 * 60 * 24);
 		}
 		if($year) {
 			// strings, not unix times: they're compared in the connection's
