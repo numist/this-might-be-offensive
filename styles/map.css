@@ -1,0 +1,59 @@
+/* the maxxer world map, ?c=map (offensive/content/map.inc,
+   offensive/js/maxxermap.js) */
+
+#map {
+	aspect-ratio: 16 / 10;
+	/* about the basemap's water, so tiles still loading don't flash */
+	background: #80deea;
+	font: inherit;
+
+	/* leaflet colors links its own teal; use ours, popups included */
+	a {
+		color: var(--color-link);
+	}
+}
+
+@media (width < 800px) {
+	#map {
+		aspect-ratio: 1;
+	}
+}
+
+#sidebar {
+	padding: var(--spacing-xs);
+}
+
+/* the add/edit link, drawn like leaflet's zoom buttons */
+#map_edit {
+	padding: var(--spacing-xs) var(--spacing-sm);
+	border: 2px solid rgb(0 0 0 / 0.2);
+	border-radius: 4px;
+	background: white;
+	background-clip: padding-box;
+}
+
+/* pins and clusters: plain CSS dots instead of image icons */
+.mappin,
+.mapcluster {
+	box-sizing: border-box;
+	border: 2px solid white;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+.mappin {
+	background: var(--color-link);
+
+	&.self {
+		background: var(--orange);
+	}
+}
+
+.mapcluster {
+	display: grid;
+	place-items: center;
+	background: var(--color-brand);
+	color: white;
+	font-weight: bold;
+	font-size: 12px;
+}
