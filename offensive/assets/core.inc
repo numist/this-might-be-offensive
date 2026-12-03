@@ -22,11 +22,15 @@
 			             ca.repost as tiars,
 			             ca.comments,
 			             ca.timestamp as last_active,
+			             ca.last_comment,
 			             IF(up.type = 'topic',
 			                (SELECT lu.username FROM offensive_comments lc, users lu
 			                 WHERE lc.fileid = up.id AND lu.userid = lc.userid
 			                 ORDER BY lc.id DESC LIMIT 1),
 			                NULL) as last_commenter,
+			             IF(up.type = 'topic',
+			                (SELECT MAX(lc.id) FROM offensive_comments lc WHERE lc.fileid = up.id),
+			                NULL) as last_comment_id,
 			             u.username as user_username,
 			             u.account_status as user_account_status
 		        FROM offensive_uploads up, offensive_count_cache ca, users u
@@ -53,14 +57,17 @@
 		$tmbo = $tmbo ? 1 : 0;
 		$comment = $comment ? 1 : 0;
 	
-		$sql = "INSERT INTO offensive_count_cache ( threadid, good, bad, repost, tmbo, comments )
-					VALUES ( $fileid, $good, $bad, $repost, $tmbo, $comment )
+		// last_comment is the newest comment with text: a vote alone doesn't move it
+		$last = $comment ? "NOW()" : "NULL";
+		$sql = "INSERT INTO offensive_count_cache ( threadid, good, bad, repost, tmbo, comments, last_comment )
+					VALUES ( $fileid, $good, $bad, $repost, $tmbo, $comment, $last )
 					ON DUPLICATE KEY UPDATE
 							good = good + $good,
 							bad = bad + $bad,
 							repost = repost + $repost,
 							tmbo = tmbo + $tmbo,
-							comments = comments + $comment";
+							comments = comments + $comment,
+							last_comment = IFNULL($last, last_comment)";
 		tmbo_query( $sql );
 	}
 
@@ -83,7 +90,7 @@
 		$before = check_arg("before", "date",    $args, false);
 		$max =    check_arg("max",    "integer", $args, false);
 		$since =  check_arg("since",  "integer", $args, false);
-		$sort =   check_arg("sort",   "string",  $args, false, array("date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc"));
+		$sort =   check_arg("sort",   "string",  $args, false, array("date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc", "commented_desc"));
 		$limit =  check_arg("limit",  "limit",   $args, false);
 		$p =      check_arg("p",      "integer", $args, false);
 		$nsfw =   check_arg("nsfw",   "integer", $args, false, array(0,1));
@@ -177,6 +184,11 @@
 			case "activity_desc":
 				$sql .= " ORDER BY ca.timestamp DESC, ca.id DESC";
 				$sql = str_replace("offensive_count_cache ca", "offensive_count_cache ca USE KEY (ca_timestamp)", $sql);
+				break;
+			// by the newest comment with text. uploads with none are left out.
+			case "commented_desc":
+				$sql .= " AND ca.last_comment IS NOT NULL ORDER BY ca.last_comment DESC, ca.id DESC";
+				$sql = str_replace("offensive_count_cache ca", "offensive_count_cache ca USE KEY (ca_last_comment)", $sql);
 				break;
 			default:
 				throw new Exception("unsupported/impossible sort order: $sort", 400);
@@ -275,8 +287,11 @@
 			return new Upload(mysqli_fetch_assoc($result));
 		}
 		
-		// double check date sub
-		$sql .= " AND u.account_status != 'locked' AND up.timestamp > DATE_SUB(NOW(), INTERVAL 12 MONTH)";
+		// the people who've been around in the last year (users.timestamp is
+		// when they last visited), however old their photo, like the map.
+		// those in memoriam stay
+		$sql .= " AND u.account_status != 'locked'
+		          AND (u.timestamp > DATE_SUB(NOW(), INTERVAL 12 MONTH) OR u.account_status = 'memoriam')";
 		
 		switch($sort) {
 			case "date_desc":
@@ -562,6 +577,9 @@
 		}
 
 		$ret = new Comment($commentid);
+		if($comment) {
+			$ret->recordMentions();
+		}
 		publishChange("comment", $ret->channels(), $ret->api_data(true));
 		return $ret;
 	}
@@ -719,9 +737,20 @@
 		}
 		$userid = me()->id();
 
+		/* one row per thread with unread subscribed comments or unread
+		 * mentions, linking to whichever unread comment is oldest. */
+		$unread = "SELECT fileid, MIN(commentid) AS commentid,
+		                  MAX(mention) AS unread_mention, MIN(mention) = 0 AS unread_subscribed
+		           FROM (SELECT fileid, commentid, 0 AS mention FROM offensive_subscriptions
+		                 WHERE userid = $userid AND commentid IS NOT NULL
+		                 UNION ALL
+		                 SELECT fileid, commentid, 1 AS mention FROM offensive_mentions
+		                 WHERE userid = $userid) un
+		           GROUP BY fileid";
+		$sql = str_replace("SELECT com.*,", "SELECT com.*, sub.unread_mention, sub.unread_subscribed,", $sql);
 		$sql = str_replace("FROM offensive_comments com", 
-		                   "FROM offensive_subscriptions sub, offensive_comments com", $sql);
-		$sql .= " AND sub.userid = $userid AND up.id = sub.fileid AND sub.commentid = com.id ORDER BY ";
+		                   "FROM ($unread) sub, offensive_comments com", $sql);
+		$sql .= " AND up.id = sub.fileid AND sub.commentid = com.id ORDER BY ";
 
 		switch($sort) {
 			case "comment_desc":
@@ -749,9 +778,10 @@
 
 		while($row = mysqli_fetch_assoc($result)) {
 			$comment = new Comment($row);
-			if(!$comment->upload()->squelched()) {
-				$ret[] = $comment;
-			}
+			if($comment->upload()->squelched()) continue;
+			// mentioned by someone the viewer squelched after the fact
+			if(!$row["unread_subscribed"] && $comment->squelched()) continue;
+			$ret[] = $comment;
 		}
 
 		return $ret;

@@ -191,11 +191,13 @@ CREATE TABLE `offensive_count_cache` (
   `comments` int(10) unsigned NOT NULL DEFAULT '0',
   `timestamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `repost` int(10) unsigned NOT NULL DEFAULT '0',
+  `last_comment` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `threadid_2` (`threadid`),
   KEY `good` (`good`),
   KEY `ca_timestamp` (`timestamp`),
-  KEY `ca_comments` (`comments`)
+  KEY `ca_comments` (`comments`),
+  KEY `ca_last_comment` (`last_comment`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -212,6 +214,38 @@ CREATE TABLE `offensive_squelch` (
   `squelched` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `userid` (`userid`,`squelched`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `offensive_mentions`
+--
+
+DROP TABLE IF EXISTS `offensive_mentions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `offensive_mentions` (
+  `userid` int(11) NOT NULL,
+  `fileid` int(11) NOT NULL,
+  `commentid` int(11) NOT NULL,
+  PRIMARY KEY (`userid`,`commentid`),
+  KEY `userid_fileid` (`userid`,`fileid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `offensive_mention_notify`
+--
+
+DROP TABLE IF EXISTS `offensive_mention_notify`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `offensive_mention_notify` (
+  `userid` int(11) NOT NULL,
+  `email` tinyint(1) NOT NULL DEFAULT 0,
+  `last_commentid` int(11) NOT NULL DEFAULT 0,
+  `last_sent` datetime DEFAULT NULL,
+  PRIMARY KEY (`userid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

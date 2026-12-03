@@ -20,6 +20,14 @@ $prefnames = array(
 	"thumbnails_in_comments",
 	// indicates if the user wants link previews in comments to show on hover
 	"hover_link_previews",
+	// indicates if the user wants the start of each comment in a profile's recent remarks
+	"remark_previews",
+	// indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
+	"collapse_votes",
+	// how many consecutive comments without text it takes for collapse_votes to collapse them
+	"collapse_votes_min",
+	// size of the thumbnails in thumbnail views, "large" or "small"
+	"thumbnail_size",
 	
 	// pickup id for images
 	"ipickup",
@@ -57,7 +65,11 @@ $prefdefaults = array(
 	"index" => "main",
 	"sortorder_discussions" => "date_desc",
 	"thumbnails_in_comments" => "1",
-	"hover_link_previews" => "1"
+	"hover_link_previews" => "1",
+	"remark_previews" => "1",
+	"collapse_votes" => "1",
+	"collapse_votes_min" => "5",
+	"thumbnail_size" => "large"
 );
 
 ?>

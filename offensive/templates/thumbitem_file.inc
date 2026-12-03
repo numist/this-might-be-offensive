@@ -13,7 +13,7 @@ if(!defined("TMBO") || !isset($upload)) {
 <li data-fileid="<?= $upload->id() ?>">
   <div class="thumbcontainer">
 		<div>
-			<a href="<?= Link::upload($upload) ?>"
+			<a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"
 				title="uploaded by <?= htmlEscape($upload->uploader()->username()) ?>">
 				<img name="th<?= $upload->id()?>"
 						 class="<?php
@@ -21,7 +21,13 @@ if(!defined("TMBO") || !isset($upload)) {
 						 if ($upload->is_tmbo()) echo "tmbo ";
 						 if ($upload->is_bad()) echo "bad ";
 						 ?>"
-						 src="<?= $upload->thumbURL() ?>">
+						 src="<?= $upload->largeThumbURL() ?>"
+						 alt="">
+				<?php if($upload->type() == "avatar") { /* a yearbook photo's title is whose it is */ ?>
+				<span><?= htmlEscape($upload->uploader()->username()) ?></span>
+				<?php } else { ?>
+				<span title="<?= htmlEscape($upload->filename()) ?>"><?= $upload->htmlFilename() ?></span>
+				<?php } ?>
 			</a>
 		</div>
 		<div>

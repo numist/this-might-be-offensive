@@ -15,7 +15,10 @@
 	--color-brand-light-alt: oklch(from var(--color-brand) 0.80 c h);
 	--color-brand-light: oklch(from var(--color-brand) 0.86 c h);
 	--color-link: oklch(from var(--color-brand) 0.35 0.15 h);
-	--color-link-visited: oklch(from var(--color-link) 0.55 calc(c * 0.5) h); /* might need to tweak this. it's hard to find a balance between readability and differentiation from unvisited links. */
+	/* dark enough for 4.5:1 on both row stripes. that leaves too little room
+		to tell it from --color-link by lightness alone, so list titles also
+		fade the underline once visited (oldskool.css) */
+	--color-link-visited: oklch(from var(--color-link) 0.42 calc(c * 0.25) h);
 
 	/* maybe trying to derive the palette from a single color isn't a good idea. */
 	--orange: #ff6600;
@@ -44,6 +47,7 @@
 
 	--link-accent: var(--orange);
 	--text-muted: #9999cc;
+	--text-disabled: #cccccc;
 
 	font-size: 10px;
 	line-height: 1.5;
@@ -75,7 +79,22 @@ textarea {
 	pic page shows the same markup and that page doesn't load oldskool.css. */
 .comment_meta {
 	display: flex;
-	justify-content: space-between;
+	/* a comment taller than the screen keeps its author in view: the line
+		sticks to the bottom of the viewport (or the quick comment window)
+		until the top of the comment scrolls past. the background, from the
+		striped .entry, keeps the text behind it from showing through. */
+	position: sticky;
+	bottom: 0;
+	background: inherit;
+	/* a little more background below the line while it's stuck, without
+		moving it when it isn't. only below: a negative top margin would pull
+		the line's background up over the descenders of the comment's last
+		line. above, the line's own half-leading keeps the text sliding under
+		it clear. */
+	padding-block-end: 6px;
+	margin-block-end: -6px;
+	/* lets the line ask whether it's stuck (below) */
+	container-type: scroll-state;
 	align-items: baseline;
 	flex-wrap: wrap;
 	gap: 0 8px;
@@ -85,6 +104,8 @@ textarea {
 		the link's underline. absolutely positioned elements don't get it. */
 		position: relative;
 		padding-left: 1em;
+		/* lets a 50 character username wrap instead of pushing past the edge */
+		min-width: 0;
 
 		&::before {
 			content: "\00bb";
@@ -92,6 +113,87 @@ textarea {
 			left: 0;
 		}
 	}
+
+	/* the time stays on the right, also when it wraps to its own line */
+	& > a:last-child {
+		margin-left: auto;
+	}
+}
+
+/* safari pays for every sticky element on every frame, so with one per
+	comment, typing in a long thread lags. while a comment box has focus none
+	are sticky. top, not bottom: it beats the bottom offsets, which would move
+	a relative line, without outranking them. relative, not static, so the
+	::before below stays inside the line. */
+:root:has(textarea:focus) .comment_meta {
+	position: relative;
+	top: 0;
+}
+
+/* while the author line is stuck, a soft shadow along its top edge separates
+	it from the comment text sliding under it. the ::before spans the .entry's
+	10px side padding too. browsers without scroll-state queries (firefox and
+	safari, as of 2026) show the stuck line without it. */
+.comment_meta::before {
+	content: "";
+	position: absolute;
+	inset: 0 -10px;
+	pointer-events: none;
+}
+
+@container scroll-state(stuck: bottom) {
+	.comment_meta::before {
+		box-shadow: 0 -4px 6px -4px rgb(0 0 51 / 0.4);
+	}
+}
+
+/* the vote and tmbo/repost flags, between the username and the time. on
+	phones every label shrinks to a symbol, [ this is good ] to [+], so a
+	thread reads the same all the way down. the symbols carry the full text
+	as alt text for screen readers (the first content line is for browsers
+	without alt text). */
+.comment_votes {
+	font-weight: bold;
+	font-size: 0.875em;
+	white-space: nowrap;
+
+	& .vote {
+		font-size: inherit;
+	}
+
+	@media (width < 800px) {
+		& .vote > span {
+			display: none;
+		}
+
+		& .good::before {
+			content: "[+]";
+			content: "[+]" / "this is good";
+		}
+
+		& .bad::before {
+			content: "[\2212]";
+			content: "[\2212]" / "this is bad";
+		}
+
+		& .tmbo::before {
+			content: "[\00d7]";
+			content: "[\00d7]" / "this might be offensive";
+		}
+
+		& .tiar::before {
+			content: "[repost]";
+			content: "[repost]" / "this is a repost";
+		}
+	}
+}
+
+/* a > quote in a comment (Comment::blockquotes), set off by a rule like an
+	inline link preview. not the quote inside a preview of a linked comment. */
+.entry blockquote:not([popover] *) {
+	margin: var(--spacing) 0;
+	padding-left: var(--spacing);
+	border-left: 2px solid var(--color-brand-medium);
 }
 
 /* link previews (LinkPreview): a button before the link opens the preview as
@@ -99,6 +201,18 @@ textarea {
 	the page, so neither moves anything. with "show link previews" checked
 	(tmbolib.js keeps the choice per device) every preview is shown inline. */
 .comment_body {
+	/* a long link that doesn't fit on the line would wrap to the next one
+	   and leave its button behind. the break between them is controlled by
+	   the span they share, so that span doesn't wrap, and the link and its
+	   preview inside it still do. */
+	span:has(> [popovertarget]) {
+		white-space: nowrap;
+
+		> * {
+			white-space: normal;
+		}
+	}
+
 	/* the icon stays quiet until it's wanted */
 	[popovertarget] {
 		min-width: 24px;
@@ -297,15 +411,122 @@ textarea {
 #commentList > div:has(> label input[name="link_previews"]) {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: space-between;
 	align-items: center;
 	column-gap: var(--spacing);
+
+	/* the toggles go to the right, together */
+	> b {
+		margin-inline-end: auto;
+	}
+}
+
+/* "collapse votes": each long enough run of comments with no text, only a
+	vote or a tmbo/repost flag, shows as one row of totals (comments.inc)
+	written like the counts in the lists. the choice is a pref (tmbolib.js
+	saves it), and so is how long a run has to be (settings.inc). a
+	vote linked to directly still shows, and the stripes skip whatever is
+	hidden. */
+#commentList > div.entry {
+	display: none;
+}
+
+:root:has(input[name="collapse_votes"]:checked) #commentList {
+	/* rules above and below, so it doesn't read as a comment */
+	> div.entry {
+		display: block;
+		color: var(--color-brand-medium);
+		border-block: 1px solid var(--color-brand-medium);
+		font-weight: bold;
+		font-size: 0.875em;
+
+		/* the totals open the list of votes, like a link preview's button */
+		> button {
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			font: inherit;
+			cursor: pointer;
+
+			> span:last-child {
+				text-decoration: underline dotted;
+			}
+
+			&:is(:hover, :focus-visible),
+			&:has(+ :popover-open) {
+				color: var(--color-link);
+			}
+		}
+
+		/* in line with the usernames */
+		.goods {
+			margin-inline-start: 0;
+		}
+
+		/* the list of votes, drawn like a link preview's card. where anchor
+			positioning is supported it opens under the totals, otherwise in
+			the middle of the screen. */
+		[popover] {
+			width: max-content;
+			max-width: min(32rem, 80vw);
+			/* a long run scrolls instead of covering the screen */
+			max-height: 60vh;
+			overflow-y: auto;
+			margin: 0;
+			padding: var(--spacing-sm);
+			list-style: none;
+			background: var(--bg-content);
+			border: 1px solid var(--color-brand-medium);
+			box-shadow: 0 2px 8px rgb(0 0 51 / 0.3);
+			font-weight: normal;
+			font-size: 1.1rem;
+
+			@supports (anchor-name: --a) {
+				position-anchor: auto;
+				inset: auto;
+				top: anchor(bottom);
+				left: anchor(left);
+				position-try-fallbacks: flip-block;
+			}
+
+			@supports not (anchor-name: --a) {
+				margin: auto;
+			}
+
+			.userLink {
+				position: relative;
+				padding-left: 1em;
+
+				&::before {
+					content: "\00bb";
+					position: absolute;
+					left: 0;
+				}
+			}
+
+			.comment_votes {
+				text-decoration: none;
+			}
+		}
+	}
+
+	> article[data-collapsible]:not(:target) {
+		display: none;
+	}
+
+	> .entry {
+		background: var(--bg-content);
+	}
+
+	> .entry:nth-child(odd of :not(article[data-collapsible]:not(:target))) {
+		background: var(--color-brand-light-alt);
+	}
 }
 
 /* a toggle in the tmbo style: link-like text that says what clicking it will
 	do.  the checkbox stays for keyboards and screen readers (its aria-label
 	names it, and checked says whether previews are showing) but isn't drawn. */
-label:has(> input[name="link_previews"]) {
+label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
 	color: var(--color-link);
 	font-weight: normal;
 	text-decoration: underline;

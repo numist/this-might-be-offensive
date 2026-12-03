@@ -7,6 +7,7 @@
 	require_once("offensive/assets/classes.inc");
 	require_once("offensive/assets/core.inc");
 	require_once("offensive/classes/assets.inc");
+	require_once("offensive/assets/picContext.inc");
 
 	mustLogIn();
 	time_start($ptime);
@@ -38,11 +39,14 @@
 		exit;
 	}
 
+	// the list being browsed, or null for the main feed
+	$context = PicContext::fromRequest($upload);
+
 	###########################################################################
-	// update pickuplinks
+	// update pickuplinks, which only the main feed and the yearbook move
 	global $autoplay;
 
-	$autoplay = PickupLink::update($upload);
+	$autoplay = !$context || $context->movesPickup() ? PickupLink::update($upload) : false;
 
 	if(array_key_exists('loop', $_REQUEST)) {
 		$autoplay = true;
@@ -216,7 +220,7 @@
 					if (comment.tmbo) {
 						var tmbo_span = stats_row.find('#count_tmbo');
 						if (tmbo_span.length == 0) {
-							stats_row.find("#count_bad").after(' x<span id="count_tmbo" style="color:var(--state-warning)">0</span>');
+							stats_row.find("#count_bad").after('<span id="count_tmbo" class="tmbos">0</span>');
 							tmbo_span = stats_row.find('#count_tmbo');
 						}
 						var tmbo_count = parseInt(tmbo_span.text()) + 1;
@@ -229,12 +233,16 @@
 		</script>
 	</head>
 	<body id="pic">
-		<!-- message -->
-		<div id="pic_header">
+		<!-- message, or the list being browsed and a way back to the main feed -->
+		<div id="pic_header"<?= $context ? " data-context" : "" ?>>
 			<?php if(count($prefs) == 0) { ?>
 				<div id="instruction_link"><a href="#">?</a></div>
 			<?php } ?>
-			<div>consciousness doesn't really exist. it's just another one of our ideas.</div>
+			<?php if($context) { ?>
+				<div>browsing <?= $context->describe() ?>. <a href="<?= Link::upload($upload) ?>"><?= $context->backLabel() ?></a></div>
+			<?php } else { ?>
+				<div>consciousness doesn't really exist. it's just another one of our ideas.</div>
+			<?php } ?>
 		</div>
 		<?php if(count($prefs) == 0) { ?>
 			<div id="instructions">
@@ -288,9 +296,9 @@
 		</div>
 
 		<div id="content">
-			<div id="heading" style="white-space:nowrap;" class="scrollcontainer">
-				<div class="scroll-hint"><div class="scroll-hint-icon">→</div></div>
-				&nbsp;&nbsp;<span id="navigation_controls">
+			<div id="heading" style="white-space:nowrap;">
+				<div class="scroll-hint"><div class="scroll-hint-icon">↓</div></div>
+				<span id="navigation_controls">
 				<?php
 				/*
 				* navigation buttons, prev index next are dependant on type
@@ -308,18 +316,33 @@
 						break;
 				}
 
-				if($upload->next_filtered()) {
-					$style = ($upload->next_filtered()->is_nsfw() || $upload->next_filtered()->is_tmbo() ? 'class="warning_link"' : "") ?>
-					<a id="next" <?= $style ?> <?= preload_attr($upload->next_filtered()) ?> href="<?= Link::upload($upload->next_filtered()) ?>" title="<?= htmlEscape($upload->next_filtered()->filename()) ?>">newer</a>
+				$indexLink = Link::content($index);
+
+				// "next" is the one before this in the list (newer, in the
+				// main feed), "previous" the one after it
+				if($context) {
+					$next = $context->before();
+					$previous = $context->after();
+					list($nextLabel, $previousLabel) = $context->labels();
+					$indexLink = $context->listLink();
+				} else {
+					$next = $upload->next_filtered();
+					$previous = $upload->prev_filtered();
+					list($nextLabel, $previousLabel) = array("newer", "older");
+				}
+
+				if($next) {
+					$style = ($next->is_nsfw() || $next->is_tmbo() ? 'class="warning_link"' : "") ?>
+					<a id="next" <?= $style ?> <?= preload_attr($next) ?> href="<?= $context ? $context->link($next) : Link::upload($next) ?>" title="<?= htmlEscape($next->filename()) ?>"><?= $nextLabel ?></a>
 				<?php } else { ?>
-					<a href="<?= Link::content($index) ?>" id="next" style="visibility:hidden">newer</a>
+					<a href="<?= $indexLink ?>" id="next" style="visibility:hidden"><?= $nextLabel ?></a>
 				<?php } ?>
-				. <a id="index" href="<?= Link::content($index) ?>">index</a> .
-				<?php if($upload->prev_filtered()) {
-					$style = ($upload->prev_filtered()->is_nsfw() || $upload->prev_filtered()->is_tmbo() ? 'class="warning_link"' : "") ?>
-					<a id="previous" <?= $style ?> <?= preload_attr($upload->prev_filtered()) ?> href="<?= Link::upload($upload->prev_filtered()) ?>" title="<?= htmlEscape($upload->prev_filtered()->filename()) ?>">older</a>
+				<span><a id="index" href="<?= $indexLink ?>">index</a></span>
+				<?php if($previous) {
+					$style = ($previous->is_nsfw() || $previous->is_tmbo() ? 'class="warning_link"' : "") ?>
+					<a id="previous" <?= $style ?> <?= preload_attr($previous) ?> href="<?= $context ? $context->link($previous) : Link::upload($previous) ?>" title="<?= htmlEscape($previous->filename()) ?>"><?= $previousLabel ?></a>
 				<?php } else { ?>
-					<a id="previous" href="<?= Link::content($index) ?>" style="visibility:hidden">older</a>
+					<a id="previous" href="<?= $indexLink ?>" style="visibility:hidden"><?= $previousLabel ?></a>
 				<?php } ?>
 				</span>
 
@@ -327,22 +350,22 @@
 					comment block
 				-->
 				<span id="voting_stats">
-					<a style="margin-left:48px;"
-					id="comments"
-					href="<?= Link::thread($upload) ?>">comments</a>
-					(<span id="count_comment"><?= $upload->comments() ?></span>c
-					+<span id="count_good"><?= $upload->goods() ?></span>
-					-<span id="count_bad"><?= $upload->bads() ?></span><?php
-					if($upload->tmbos() > 0) { ?>
-						x<span id="count_tmbo"><?= $upload->tmbos() ?></span>
-					<?php } ?>)
+					<a id="comments"
+					href="<?= $context ? $context->threadLink($upload) : Link::thread($upload) ?>"><span
+					id="count_comment" class="comments"><?= $upload->comments() ?></span><span
+					class="commentlabel">comments</span><span
+					id="count_good" class="goods"><?= $upload->goods() ?></span><span
+					id="count_bad" class="bads"><?= $upload->bads() ?></span><?php
+					if($upload->tmbos() > 0) { ?><span
+						id="count_tmbo" class="tmbos"><?= $upload->tmbos() ?></span><?php
+					} ?></a>
 					<span id="quicklink">&nbsp;(<a id="quickcomment" href="#">quick</a>)</span>
 				</span>
 
 				<!--
 					voting block
 				-->
-				<span id="voting_controls" style="margin-left:40px;">
+				<span id="voting_controls">
 					<?php
 					if($upload->canVote()) {
 						// TODO: clean up
@@ -356,15 +379,24 @@
 
 					?>
 					<span id="votelinks" class="<?= $class ?>">
-						vote: <a name="<?= $upload->id() ?>" id="good" class="votelink" <?= $good_href ?>>[ this is good ]</a> .
+						<span>vote:</span> <a name="<?= $upload->id() ?>" id="good" class="votelink" <?= $good_href ?>>[ this is good ]</a>
 						<a name="<?= $upload->id() ?>" id="bad" class="votelink" <?= $bad_href ?>>[ this is bad ]</a>
 					</span>
 				</span>
 
 				<!--
+					on phones the rest of the bar collapses into this menu; on
+					desktop the menu is laid out inline, and its copy of quick is
+					hidden.
+				-->
+				<button id="picMenuButton" popovertarget="picMenu" popovertargetaction="toggle">more</button>
+				<div id="picMenu" popover>
+				<a href="#qc_dialog">quick comment</a>
+
+				<!--
 					subscribe block
 				-->
-				<span id="subscribe" style="margin-left:48px;">
+				<span id="subscribe">
 					<?php
 					if($upload->subscribed()) { ?>
 						<a class="subscribe_toggle" id="unsubscribeLink" href="/offensive/subscribe.php?un=1&fileid=<?= $id ?>" title="take this file off my 'unread comments' watch list.">unsubscribe</a>
@@ -377,31 +409,29 @@
 					filter block
 				-->
 				<span id="filter_controls">
-					<span style="margin-left:48px;">filters:</span>
+					<span>filters:</span>
 					<span style="margin-left:5px;"><?php
 							if(me()->getPref("hide_nsfw") == 1) { ?>
-									<a href="<?= Link::setPref("hide_nsfw", "") ?>">nsfw(on)</a>
+									<a href="<?= Link::setPref("hide_nsfw", "") ?>" data-checked>nsfw<span>(on)</span></a>
 							<?php } else { ?>
-									<a href="<?= Link::setPref("hide_nsfw", 1) ?>">nsfw(off)</a>
+									<a href="<?= Link::setPref("hide_nsfw", 1) ?>">nsfw<span>(off)</span></a>
 							<?php } ?>
 					</span>
 			
 					<span style="margin-left:5px;"><?php
 							if(me()->getPref("hide_tmbo") == 1) { ?>
-											<a href="<?= Link::setPref("hide_tmbo", "") ?>">tmbo(on)</a>
+											<a href="<?= Link::setPref("hide_tmbo", "") ?>" data-checked>tmbo<span>(on)</span></a>
 							<?php } else { ?>
-											<a href="<?= Link::setPref("hide_tmbo", 1) ?>">tmbo(off)</a>
+											<a href="<?= Link::setPref("hide_tmbo", 1) ?>">tmbo<span>(off)</span></a>
 							<?php } ?>
 					</span>
 				</span>
+				</div>
 			</div>
-
-			<br />
 
 			<!--
 				filename/size block
 			-->
-			<br />
 			<?php if($upload->is_nsfw() || $upload->is_tmbo()) { ?>
 			  <span class="warning_tags">
 			  <?php
@@ -503,7 +533,7 @@
 
 					<?php if(!array_key_exists('loop', $_REQUEST)) { ?>
 						<div style="text-align:right; max-width:500px">
-							<a style="color:var(--bg-admin); text-decoration:underline" href="<?= Link::upload($upload) ?>&loop">loop</a>
+							<a style="color:var(--bg-admin); text-decoration:underline" href="<?= $context ? $context->link($upload) : Link::upload($upload) ?>&loop">loop</a>
 						</div>
 					<?php } ?>
 					<?php
@@ -530,8 +560,13 @@
 				} else { ?>
 					<div class="<?php echo $upload->is_nsfw() == 1 ? 'nsfw' : 'image' ?> u<?= $upload->uploader()->id() ?>">
 						<?php if($upload->file() != "") {
-							$dimensions = $upload->dimensions(); ?>
-							<a id="imageLink" href="<?= $upload->URL() ?>"><img src="<?= $upload->URL() ?>" style="border:none" id="image"
+							$dimensions = $upload->dimensions();
+							// the image's own size, for pic.css to keep a tall image from shrinking to a sliver
+							$size = "";
+							if(is_int($dimensions[0]) && is_int($dimensions[1]) && $dimensions[0] > 0) {
+								$size = " --image-width: ".$dimensions[0]."px; --image-ratio: ".round($dimensions[1] / $dimensions[0], 4).";";
+							} ?>
+							<a id="imageLink" href="<?= $upload->URL() ?>"><img src="<?= $upload->URL() ?>" style="border:none;<?= $size ?>" id="image"
 								 max-width="<?= $dimensions[0] ?>px" max-height="<?= $dimensions[1] ?>px"/></a>
 						<?php } else { ?>
 							<div style="padding:128px;">[ got nothin' for ya ]</div>

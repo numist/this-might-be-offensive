@@ -8,6 +8,8 @@
 	require_once('offensive/assets/functions.inc');
 	require_once("offensive/assets/classes.inc");
 	require_once("offensive/assets/core.inc");
+	require_once("offensive/assets/hof.inc");
+	require_once("offensive/assets/picContext.inc");
 
 	function start() {
 		mustLogIn();
@@ -17,24 +19,132 @@
 		CSS::add("/styles/grid.css");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
+
+	function head_post_js() {
+		?>
+		<script type="text/javascript">
+			// the viewer's thumbnail filters (tmbolib.js), on this page and on
+			// the ones lazyload_bottom.js adds to it
+			document.addEventListener("DOMContentLoaded", function() {
+				hideFilteredThumbnails();
+				document.querySelectorAll("#hof .grid_thumbs > ul").forEach(function(list) {
+					new MutationObserver(hideFilteredThumbnails).observe(list, { childList: true });
+				});
+			});
+		</script>
+		<?php
+	}
+
+	// a year to show on its own, from ?y=, or false for the other views.
+	function hofYear() {
+		if(!isset($_REQUEST['y']) || !is_intger($_REQUEST['y'])) {
+			return false;
+		}
+		$year = (int)$_REQUEST['y'];
+		return $year >= 1997 && $year <= (int)date("Y") ? $year : false;
+	}
+
+	// the first year with any images, so the per-year view knows where to stop.
+	// t_t_id starts with type and timestamp, so this reads one index entry.
+	function hofFirstYear() {
+		$result = tmbo_query("SELECT YEAR(MIN(timestamp)) AS yr FROM offensive_uploads WHERE type = 'image'");
+		$row = mysqli_fetch_assoc($result);
+		return $row && $row['yr'] ? (int)$row['yr'] : (int)date("Y");
+	}
+
+	// a ranked list of uploads, given as rank => Upload in rank order.
+	// $ctxQuery goes on each pic page link, so the pic page steps
+	// through this list. with $thumbs, it's thumbnails like the images
+	// tab's, in rank order, without the rank numbers.
+	function hofList($ranked, $start, $ctxQuery, $thumbs) {
+		if($thumbs) {
+?>
+				<div class="grid_thumbs"<?= thumbnailSizeAttr() ?>>
+				<ul>
+<?php
+		} else {
+?>
+				<ol start="<?= $start ?>">
+<?php
+		}
+		foreach($ranked as $rank => $upload) {
+			// cellophane doesn't want her images in the hof;
+			// this is a quick hack to omit them.
+			if( $upload->uploader()->id() == 1138 ) {
+				continue;
+			}
+			if($thumbs) {
+				require("offensive/templates/thumbitem_file.inc");
+				continue;
+			}
+			// every row says its rank, so a gap left by a hidden upload doesn't
+			// renumber the rest. grid.css shows it from the value attribute.
+?>
+					<li data-fileid="<?= $upload->id() ?>" value="<?= $rank ?>">
+						<div><a href="<?= Link::upload($upload).$ctxQuery ?>"><?= $upload->htmlFilename() ?></a></div>
+						<div class="score"><a href="<?= Link::thread($upload) ?>" title="<?= $upload->timestamp() ?>"><?= $upload->commentLabel(false) ?><span class="goods"><?= $upload->goods() ?></span></a></div>
+						<div>
+							<?= htmlEscape($upload->uploader()->username()) ?>
+							<time datetime="<?= $upload->timestamp() ?>"><?= time_ago($upload->timestamp()) ?> ago</time>
+						</div>
+					</li>
+<?php
+		}
+		if($thumbs) {
+?>
+				</ul>
+				</div>
+<?php
+		} else {
+?>
+				</ol>
+<?php
+		}
+	}
+
 	function body() {
 
-		$view = isset( $_REQUEST['t'] ) ? sqlEscape( $_REQUEST['t'] ) : 'hof';	
+		$year = hofYear();
+		// all time unless it's by year. an old link to the past 24 hours
+		// (&t=today) gets all time too
+		$view = $year || (isset($_REQUEST['t']) && $_REQUEST['t'] === 'years') ? 'years' : 'hof';
+		$what = $year ? "of $year" : ($view == 'years' ? "of each year" : "of all time");
+		$thumbs = listViewThumbs();
+		$here = Link::content("hof").query_string("c p view size", "&");
 ?>
 <div class="contentbox">
-	<div class="heading">hall of fame: the coolest files of all time (according to you).</div>
+	<div class="heading">hall of fame: the coolest files <?= $what ?> (according to you).</div>
 	<?php tabs(); ?>
 
 	<div class="tabs subtabs">
 		<div class="<?= ($view == 'hof' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>">all time</a></div>
-		<div class="<?= ($view == 'today' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=today">past 24 hours</a></div>
+		<div class="<?= ($view == 'years' ? 'tabon' : 'taboff') ?>"><a href="<?= Link::content("hof") ?>&t=years">by year</a></div>
 	</div>
 
 
 	<div class="bluebox">
 		<div id="grid-container">
+			<div id="commands">
+				<div><?= viewLinks($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?></div>
+			</div>
 			<div class="grid" id="hof">
 <?php
+		if($view == 'years' && !$year) {
+			foreach(hofYears(10) as $y => $ranked) {
+?>
+				<h3><a href="<?= Link::content("hof") ?>&y=<?= $y ?>"><?= $y ?></a></h3>
+<?php
+				hofList($ranked, 1, hofContextQuery("years", false, $thumbs), $thumbs);
+			}
+?>
+			</div>
+		</div>
+	</div>
+</div>
+<?php
+			return;
+		}
+
 		$numPerPage = 100;
 		$page = isset($_REQUEST['p']) && is_intger($_REQUEST['p']) ?
 			    $_REQUEST['p'] : 0;
@@ -46,46 +156,36 @@
 		if(!array_key_exists("limit", $args)) {
 			$args["limit"] = "100";
 		}
-		if($view == "today") {
-			$args["after"] = time() - (60 * 60 * 24);
+		if($year) {
+			// strings, not unix times: they're compared in the connection's
+			// time zone, the same one YEAR() uses on the by-year view.
+			$args["after"] = ($year - 1)."-12-31 23:59:59";
+			$args["before"] = ($year + 1)."-01-01 00:00:00";
 		}
 		if(!array_key_exists("type", $args)) {
 			$args["type"] = "image";
 		}
 
-		$result = core_getuploads($args);
-		// the list numbers the rows, starting from this page's first rank.
-		// the rows are grid boxes, not list items, so browsers don't apply
-		// start and value to them; the inline counter styles do that.
-		$count = $page * $numPerPage;
-		$skipped = false;
+		if($year) {
+			// newer year on the left, older on the right, like the by-year list
+			// reads top to bottom. an empty span holds the side with no year.
 ?>
-				<ol start="<?= $count + 1 ?>" style="counter-reset: list-item <?= $count ?>">
-<?php
-		foreach($result as $upload) {
-			++$count;
-			// cellophane doesn't want her images in the hof;
-			// this is a quick hack to omit them. the next row says its
-			// rank, so the list doesn't renumber around the gap.
-			if( $upload->uploader()->id() == 1138 ) {
-				$skipped = true;
-				continue;
-			}
-			$value = $skipped ? ' value="'.$count.'" style="counter-set: list-item '.$count.'"' : "";
-			$skipped = false;
-?>
-					<li data-fileid="<?= $upload->id() ?>"<?= $value ?>>
-						<div><a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename() ?></a></div>
-						<div class="score"><a href="<?= Link::thread($upload) ?>" title="<?= $upload->timestamp() ?>"><?= $upload->commentLabel(false) ?><span class="goods"><?= $upload->goods() ?></span></a></div>
-						<div>
-							<?= htmlEscape($upload->uploader()->username()) ?>
-							<time datetime="<?= $upload->timestamp() ?>"><?= time_ago($upload->timestamp()) ?> ago</time>
-						</div>
-					</li>
+				<nav>
+					<?= $year < (int)date("Y") ? '<a href="'.Link::content("hof").'&y='.($year + 1).'" rel="next">« '.($year + 1).'</a>' : '<span></span>' ?>
+					<h3><?= $year ?></h3>
+					<?= $year > hofFirstYear() ? '<a href="'.Link::content("hof").'&y='.($year - 1).'" rel="prev">'.($year - 1).' »</a>' : '<span></span>' ?>
+				</nav>
 <?php
 		}
+
+		// the list numbers the rows, starting from this page's first rank.
+		$first = $page * $numPerPage + 1;
+		$ranked = array();
+		foreach(core_getuploads($args) as $i => $upload) {
+			$ranked[$first + $i] = $upload;
+		}
+		hofList($ranked, $first, hofContextQuery($view, $year, $thumbs), $thumbs);
 ?>
-				</ol>
 			</div>
 				<div id="bottom">
 					<?php

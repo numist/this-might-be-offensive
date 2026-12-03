@@ -230,4 +230,69 @@ function time_ago($timestamp) {
 }
 
 
+// the thumbnail views' size, "large" or "small" (the thumbnail_size pref).
+// the view links add &size=, which saves the pref, so the choice sticks.
+function thumbnailSize()
+{
+	if(!me()) return "large";
+	$size = isset($_GET["size"]) ? $_GET["size"] : null;
+	if($size === "small" || $size === "large") {
+		if(me()->getPref("thumbnail_size") != $size) {
+			me()->setPref("thumbnail_size", $size);
+		}
+		return $size;
+	}
+	return me()->getPref("thumbnail_size") == "small" ? "small" : "large";
+}
+
+// the data attribute that makes a .grid_thumbs box show smaller thumbnails,
+// more to a row. styles/grid.css draws it.
+function thumbnailSizeAttr()
+{
+	return thumbnailSize() == "small" ? ' data-thumbnail-size="small"' : "";
+}
+
+// the "view:" control above a list: the list, or its thumbnails at either
+// size. $current is "list", "large" or "small".
+function viewLinks($listHref, $thumbsHref, $current)
+{
+	$views = array("list" => "list", "large" => "large thumbnails", "small" => "small thumbnails");
+	$links = array();
+	foreach($views as $view => $label) {
+		if($view == $current) {
+			$links[] = "<strong>$label</strong>";
+		} else {
+			$href = $view == "list" ? $listHref : $thumbsHref."&size=".$view;
+			$links[] = '<a href="'.htmlEscape($href).'">'.$label.'</a>';
+		}
+	}
+	return "view: ".implode(" · ", $links);
+}
+
+// whether a list of images shows thumbnails. the images tab, the hall of
+// fame, the yearbook and a user's contributions share one choice, the index pref: &view=thumbs or
+// &view=list picks one and remembers it, and without &view= the list shows
+// the one last picked.
+function listViewThumbs()
+{
+	$view = isset($_GET["view"]) ? $_GET["view"] : null;
+	if($view === "thumbs" || $view === "list") {
+		// the images tab's list view is "" (main.inc), not "main"
+		$index = $view === "thumbs" ? "thumbs" : "";
+		if(me()->getPref("index") != $index) {
+			me()->setPref("index", $index);
+		}
+		return $view === "thumbs";
+	}
+	return me()->getPref("index") == "thumbs";
+}
+
+// how many consecutive comments without text "collapse votes" collapses
+// (the collapse_votes_min pref, set on the settings page). at least 1.
+function collapseVotesMin()
+{
+	$min = me()->getPref("collapse_votes_min");
+	return is_intger($min) && $min >= 1 ? (int)$min : 5;
+}
+
 ?>

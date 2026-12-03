@@ -1,5 +1,10 @@
-#comments_link {
-	padding-left:24px;
+/* the counts are drawn like the lists' (see .comments in theme.css), so no underline */
+#comments {
+	text-decoration: none;
+
+	.comments {
+		--bubble-fill: white; /* body#pic's background */
+	}
 }
 
 #content {
@@ -42,7 +47,36 @@ body {
 #image {
 	/* 100%, not 100vw: #content's 8px margin would push the page 8px wider than the screen */
 	max-width: 100%;
-	max-height: calc(100vh - 105px);
+	/* fit the screen, but never shrink narrower than --min-image-width (or
+	   the image's own width): a tall image runs on down the page instead of
+	   becoming a sliver. a fixed width rather than a share of the screen, so
+	   an image that reads fine when it fits isn't held wider on a wide
+	   monitor. 360px is about a phone's width, so a long phone screenshot
+	   still reads at roughly its own text size. the size comes from pic.php;
+	   without it, the image just fits */
+	--min-image-width: 360px;
+	max-height: max(
+		calc(100vh - 105px),
+		min(var(--min-image-width), var(--image-width, 0px)) * var(--image-ratio, 0)
+	);
+
+	/* a phone is narrow enough that anything less than its full width is a sliver */
+	@media (width < 800px) {
+		--min-image-width: 100vw;
+	}
+}
+
+/* browsing a list instead of the main feed: the colors swap so it stands
+   out, and the line wraps rather than cut off the way back */
+#pic_header[data-context] {
+	background: var(--link-accent);
+	color: var(--bg-heading);
+	white-space: normal;
+	padding: 1rem 2rem;
+}
+
+#pic_header[data-context] a {
+	color: inherit;
 }
 
 #instruction_link {
@@ -225,88 +259,294 @@ audio {
 			top: auto;
 			background: var(--color-brand-dark);
 			color: var(--color-brand-light);
-			overflow-x: auto;
+			/* the bar fits without scrolling now, and the counts hang
+				above it */
+			overflow: visible;
 			padding: var(--spacing);
 
-			a {
+			/* the counts float above the bar, on the page, so they keep
+				their desktop colors */
+			a:not(#comments) {
 				color: var(--color-brand-light);
 			}
-		}
-	}
 
-}
-
-.scrollcontainer {
-    container-type: scroll-state;
-	position: relative;
-
-	--initialDelay: 1s;
-	--bounceDelay: var(--initialDelay);
-	--numBounces: 4;
-	--bounceDuration: 0.25s;
-
-	--doubleBounces: calc(var(--numBounces) * 2);
-	--bounceIterations: calc(var(--doubleBounces) - mod(calc(var(--doubleBounces) - 1), 2)); /* double the number of bounces, floored to odd */
-
-	--fadeDuration: 0.5s;
-	--fadeOutDelay: calc(var(--initialDelay) + var(--fadeDuration) + var(--bounceDuration) * (var(--bounceIterations) - 1));
-
-	.scroll-hint {
-		opacity: 0;
-		position: absolute;
-		right: 0;
-		top: 50%;
-        transform: translateY(-50%);
-		pointer-events: none;
-		font-weight: bold;
-		font-size: 12px;
-
-		@container (scroll-state(scrollable: right)) and (not scroll-state(scrollable: left)) {
-			animation: var(--fadeDuration) ease-in-out var(--initialDelay) 1 forwards fadeIn,
-				var(--fadeDuration) ease-in-out var(--fadeOutDelay) 1 reverse forwards fadeIn;
+			#votelinks.off, #votelinks.off a {
+				color: var(--color-brand-medium);
 			}
-		
-		@supports not (container-type: scroll-state) {
-			animation: var(--fadeDuration) ease-in-out var(--initialDelay) 1 forwards fadeIn,
-				var(--fadeDuration) ease-in-out var(--fadeOutDelay) 1 reverse forwards fadeIn;
+		}
+
+		/* quick lives in the menu on phones, and the vote links speak for
+			themselves without their label */
+		#quicklink, #votelinks > span {
+			display: none;
+		}
+
+		#heading {
+			anchor-name: --picBar;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--spacing-sm);
+			/* no right padding: the more button sits flush with the edge */
+			padding: 0 0 0 var(--spacing-sm);
+		}
+
+		/* the counts sit centered on the page just above the bar. the
+			fixed bar is their containing block; anchoring them to it instead
+			left them clipped by the bar's overflow in iOS Safari. */
+		#heading #voting_stats {
+			position: absolute;
+			bottom: 100%;
+			left: 50%;
+			translate: -50% 0;
+			margin-bottom: var(--spacing-sm);
+			padding: var(--spacing-xs) var(--spacing-sm);
+			/* a white backing, so the counts stay readable over the image as it scrolls by */
+			background: rgb(255 255 255 / 70%);
+			border-radius: 3px;
+		}
+
+		#navigation_controls, #votelinks {
+			display: flex;
+			gap: var(--spacing-sm);
+		}
+
+		/* same look as the phone tabs' menu buttons (main_nav.css) */
+		#picMenuButton {
+			display: flex;
+			gap: var(--spacing-sm);
+			align-items: center;
+			position: sticky;
+			right: 0;
+			appearance: none;
+			border: none;
+			/* sets the bar's height, like the tabs' buttons, and sits flush
+				with its bottom and right edges so the orange underline lines
+				up with theirs */
+			padding: var(--spacing-lg) var(--spacing);
+			border-bottom: 2px solid orange;
+			background: var(--color-brand-dark);
+			color: var(--color-brand-light);
+			font: inherit;
+			font-weight: bold;
+
+			&::after {
+				content: '';
+				border: 4px solid transparent;
+				border-bottom-color: currentColor;
+				border-top-width: 0;
+			}
+		}
+
+		#picMenu {
+			position-anchor: --picMenuButton;
+			position: fixed;
+			inset: auto;
+			/* above the whole bar, so it doesn't cover the counts row */
+			bottom: anchor(--picBar top);
+			right: anchor(right);
+			margin: 0 0 var(--spacing-sm) 0;
+			padding: var(--spacing-xs) 0;
+			background: var(--color-brand-light);
+			color: var(--color-brand-dark);
+			font-weight: bold;
+			white-space: nowrap;
+			box-shadow: 0px 2px 4px var(--color-brand-medium);
+			border: none;
+			border-radius: 3px;
+
+			> * {
+				display: block;
+				padding-inline: var(--spacing-lg);
+				padding-block: var(--spacing-xs);
+			}
+
+			/* #heading's link color rule is more specific than a plain
+				"a" here */
+			a:not(#comments) {
+				color: var(--color-brand-dark);
+				text-decoration: none;
+			}
+
+			/* filters read as checkboxes here instead of "(on)"/"(off)";
+				data-checked marks a filter that's on */
+			#filter_controls a {
+				span {
+					display: none;
+				}
+
+				&::before {
+					content: "\2610  ";
+				}
+
+				&[data-checked]::before {
+					content: "\2611  ";
+				}
+			}
 		}
 	}
 
-	.scroll-hint-icon {
-		background: var(--color-brand-light);
-		color: var(--color-brand-dark);
-		padding: 12px;
-		border-radius: 4px;
+}
 
-		@container (scroll-state(scrollable: right)) and (not scroll-state(scrollable: left)) {
-			animation: var(--bounceDuration) ease-in var(--bounceDelay) var(--bounceIterations) alternate forwards bounce;
+#picMenuButton {
+	anchor-name: --picMenuButton;
+	display: none;
+}
+
+/* desktop: the menu's contents sit inline in the bar, as they always have */
+@media (width >= 800px) {
+	#heading {
+		margin-bottom: 1em;
+	}
+
+	/* the bar's old leading &nbsp;&nbsp;, kept out of the markup so it
+		isn't a flex item on phones */
+	#navigation_controls::before {
+		content: "\a0\a0";
+	}
+
+	/* phones space these groups with a gap instead */
+	#navigation_controls > span::before {
+		content: ". ";
+	}
+
+	#navigation_controls > span::after {
+		content: " .";
+	}
+
+	/* inline-block keeps the link's underline off the separator, and
+		it takes the bar's text color rather than the link's */
+	#bad::before {
+		content: ". ";
+		display: inline-block;
+		white-space: pre;
+	}
+
+	#votelinks.on #bad::before {
+		color: black;
+	}
+
+	#picMenu {
+		display: contents;
+		color: inherit;
+
+		> a {
+			display: none;
+		}
+	}
+
+	#comments, #subscribe, #filter_controls > :first-child {
+		margin-left: 48px;
+	}
+
+	#voting_controls {
+		margin-left: 40px;
+	}
+}
+
+/* phones: a tall image runs on down the page under the bar, so an arrow
+	above the bar bounces a few times to say there is more below. it is all
+	scroll-driven: --pic-image is the view timeline of the image's
+	container, and the arrow exists only while that is still entering the
+	screen (taller than it, top not yet scrolled past), so an image that fits never shows one.
+	it fades out as soon as the page scrolls, and on its own after a few
+	seconds. browsers without scroll-driven animations never show it */
+#heading .scroll-hint {
+	display: none;
+}
+
+@supports (animation-timeline: view()) {
+	body {
+		timeline-scope: --pic-image;
+	}
+
+	/* #content rather than #image: an image that hasn't loaded yet has no
+		size, which leaves its timeline inactive and the arrow showing */
+	#content {
+		view-timeline: --pic-image block;
+	}
+
+	@media (width < 800px) {
+		#heading .scroll-hint {
+			display: block;
+			position: absolute;
+			bottom: 100%;
+			right: var(--spacing-sm);
+			margin-bottom: var(--spacing-sm);
+			pointer-events: none;
+			font-weight: bold;
+			font-size: 12px;
+			animation: scroll-hint-tall linear both, scroll-hint-scrolled linear both;
+			animation-timeline: --pic-image, scroll(root);
+			animation-range: entry, 0 2em;
 		}
 
-		@supports not (container-type: scroll-state) {
-			animation: var(--bounceDuration) ease-in var(--bounceDelay) var(--bounceIterations) alternate forwards bounce;
+		.scroll-hint-icon {
+			background: var(--color-brand-light);
+			color: var(--color-brand-dark);
+			/* sized like the counts beside it */
+			padding: var(--spacing-xs) var(--spacing-sm);
+			border-radius: 3px;
+			opacity: 0;
+			/* becoming displayed (once the image has loaded and turned out
+				tall) is what starts this. one animation, not several, so every
+				browser runs the steps in the same order */
+			animation: 5s linear 0.5s both scroll-hint-bounce;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation-name: scroll-hint-appear;
+			}
 		}
 	}
 }
 
-
-
-@keyframes bounce {
-	from {
-		transform: translateX(-5px);
+/* shown while the image is entering (not past it): see above */
+@keyframes scroll-hint-tall {
+	from, 99.9% {
+		display: block;
 	}
 	to {
-		transform: translateX(0);
+		display: none;
 	}
 }
 
-@keyframes fadeIn {
+@keyframes scroll-hint-scrolled {
 	from {
-		opacity: 0;
-		right: -50px;
-	}
-	to {
 		opacity: 1;
-		right: 0px;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+/* fade in, bounce four times well after that, hold, fade out. each
+	bounce is 0.5s, eased up and back down */
+@keyframes scroll-hint-bounce {
+	0% {
+		opacity: 0;
+	}
+	6%, 90% {
+		opacity: 1;
+	}
+	10%, 20%, 30%, 40%, 50% {
+		translate: 0 0;
+		animation-timing-function: ease-out;
+	}
+	15%, 25%, 35%, 45% {
+		translate: 0 -10px;
+		animation-timing-function: ease-in;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes scroll-hint-appear {
+	0%, 100% {
+		opacity: 0;
+	}
+	6%, 90% {
+		opacity: 1;
 	}
 }
 

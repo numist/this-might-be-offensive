@@ -184,7 +184,7 @@
 	 * @param before date optional Get uploads older than this.
 	 * @param max integer optional Get uploads before this fileid, inclusive.
 	 * @param since integer optional Get uploads since this fileid, inclusive.
-	 * @param sort string optional {"date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc"} Default:"date_desc" Result sorting. Sort by vote does not consider [-].
+	 * @param sort string optional {"date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc", "commented_desc"} Default:"date_desc" Result sorting. Sort by vote does not consider [-]. commented_desc is by the newest comment with text, and leaves out uploads without one.
 	 * @param limit limit optional Default and maximum is 200.
 	 * @param nsfw integer optional {"0", "1"} Set to 0, suppresses posts that are not safe for work. Set to 1, only returns results that are not safe for work.
 	 * @param tmbo integer optional {"0", "1"} Set to 0, suppresses posts that might be offensive. Set to 1, only returns results that might be offensive.
@@ -557,6 +557,10 @@
 	 * •&nbsp;<b>index</b> - type of frontpage, "thumbs" or blank
 	 * •&nbsp;<b>thumbnails_in_comments</b> - indicates if the user wants to view thumbnails in comments
  * •&nbsp;<b>hover_link_previews</b> - indicates if the user wants link previews in comments to show on hover
+	 * •&nbsp;<b>remark_previews</b> - indicates if the user wants the start of each comment in a profile's recent remarks
+	 * •&nbsp;<b>collapse_votes</b> - indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
+	 * •&nbsp;<b>collapse_votes_min</b> - how many consecutive comments without text it takes for collapse_votes to collapse them (default 5)
+	 * •&nbsp;<b>thumbnail_size</b> - size of the thumbnails in thumbnail views, "large" (default) or "small"
 	 * •&nbsp;<b>ipickup</b> - pickup id for images
 	 * •&nbsp;<b>tpickup</b> - pickup id for topics (no web interface implemented)
 	 * •&nbsp;<b>apickup</b> - pickup id for audio
@@ -596,6 +600,10 @@
 	 * •&nbsp;<b>index</b> - type of frontpage, "thumbs" or blank
 	 * •&nbsp;<b>thumbnails_in_comments</b> - indicates if the user wants to view thumbnails in comments
  * •&nbsp;<b>hover_link_previews</b> - indicates if the user wants link previews in comments to show on hover
+	 * •&nbsp;<b>remark_previews</b> - indicates if the user wants the start of each comment in a profile's recent remarks
+	 * •&nbsp;<b>collapse_votes</b> - indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
+	 * •&nbsp;<b>collapse_votes_min</b> - how many consecutive comments without text it takes for collapse_votes to collapse them (default 5)
+	 * •&nbsp;<b>thumbnail_size</b> - size of the thumbnails in thumbnail views, "large" (default) or "small"
 	 * •&nbsp;<b>ipickup</b> - pickup id for images
 	 * •&nbsp;<b>tpickup</b> - pickup id for topics (no web interface implemented)
 	 * •&nbsp;<b>apickup</b> - pickup id for audio

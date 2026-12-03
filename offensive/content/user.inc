@@ -3,6 +3,8 @@
 	require_once( 'offensive/assets/tabs.inc' );
 	require_once( 'offensive/assets/functions.inc' );
 	require_once( 'offensive/assets/core.inc' );
+	require_once( 'offensive/assets/contributions.inc' );
+	require_once( 'offensive/assets/picContext.inc' );
 	require_once( 'admin/mysqlConnectionInfo.inc' );
 	if(!isset($link) || !$link) $link = openDbConnection();
 	
@@ -157,7 +159,7 @@
 									if($photo != '') {
 								?>
 									<figure class="yearbook-photo">
-										<a href="<?= Link::upload($avatar) ?>"><img src="<?= htmlEscape($photo) ?>"
+										<a href="<?= Link::upload($avatar).yearbookContextQuery(YearbookContext::viewerSort()) ?>"><img src="<?= htmlEscape($photo) ?>"
 											width="<?= Upload::PROFILE_PHOTO_SIZE / 2 ?>" height="<?= Upload::PROFILE_PHOTO_SIZE / 2 ?>"
 											alt="<?= htmlEscape($name) ?>'s yearbook photo"></a>
 										<figcaption><?= $name ?> is gorgeous.</figcaption>
@@ -165,7 +167,7 @@
 								<?php
 									} else {
 								?>
-									<p><a href="<?= Link::upload($avatar) ?>"><?= $name ?> is gorgeous.</a></p>
+									<p><a href="<?= Link::upload($avatar).yearbookContextQuery(YearbookContext::viewerSort()) ?>"><?= $name ?> is gorgeous.</a></p>
 								<?php
 									}
 								?>
@@ -213,18 +215,20 @@
 }
 
 function recentComments( $uid ) {
+	global $them;
+
 	if(me()->squelched($uid)) {
 		return;
 	}
-	
-?><h3>the smartypants' most recent remarks:</h3>
-	<ul class="imagelist">
-<?php
+
+	$previews = me()->getPref("remark_previews") == 1;
 
 	// TODO: THIS IS REALLY SLOW
 	//$comments = core_getcomments(array("limit" => 100, "userid" => $uid, "votefilter" => "c", "sort" => "date_desc"));
 	
-	$sql="SELECT up.*, offensive_comments.id as commentid
+	// the comment text costs nothing extra: the row is read anyway to skip
+	// votes without a comment.
+	$sql="SELECT up.*, offensive_comments.id as commentid".($previews ? ", offensive_comments.comment as remark" : "")."
 	      FROM offensive_uploads up, offensive_comments
 	      WHERE offensive_comments.userid = $uid
 	      AND up.id = offensive_comments.fileid
@@ -232,6 +236,19 @@ function recentComments( $uid ) {
 	      ORDER  BY offensive_comments.timestamp DESC 
 	      LIMIT 100";
 	$result = tmbo_query( $sql );
+
+	$name = htmlEscape($them->username());
+	?><h3 class="toggle-heading"><span><?= $name ?>'<?= substr($name, -1) == "s" ? "" : "s" ?> most recent remarks:</span><?php
+	if(mysqli_num_rows($result) > 0) {
+		if($previews) {
+			?> <a href="<?= Link::setPref("remark_previews", 0) ?>">hide previews</a><?php
+		} else {
+			?> <a href="<?= Link::setPref("remark_previews", 1) ?>">show previews</a><?php
+		}
+	}
+	?></h3>
+	<ul class="imagelist">
+<?php
 	
 	$seen = array();
 	$count = 0;
@@ -243,13 +260,23 @@ function recentComments( $uid ) {
 		$count++;
 
 		// XXX: rejigger the query and use Link::comment
-		?><li><div><a href="<?= Link::thread($upload) ?>#<?= $row['commentid'] ?>"><?= $upload->htmlFilename() ?></a></div></li><?php
+		?><li><div><a href="<?= Link::thread($upload) ?>#<?= $row['commentid'] ?>"><?= $upload->htmlFilename() ?></a><?php
+			if($previews) {
+				?><blockquote><?= htmlEscape(remarkPreview($row['remark'])) ?></blockquote><?php
+			}
+		?></div></li><?php
 
 	}
 ?>
 	</ul>
 <?php
+}
 
+// the start of a comment, about three lines of the 70ch preview, so the
+// profile stays small. CSS clamps it to three lines.
+function remarkPreview( $text ) {
+	$text = trim(preg_replace('/\s+/u', ' ', mb_scrub($text, "UTF-8")));
+	return mb_strimwidth($text, 0, 240, "…", "UTF-8");
 }
 
 
@@ -353,24 +380,20 @@ function contributions($usrid) {
 	if(me()->squelched($them)) {
 		return;
 	}
-	
+
+	// a preview of the newest few. the full list, with its sorts, is on
+	// its own page.
+	$all = contributionsLink($usrid, "");
 	?><h3>
-		<a href="<?= Link::mainpage() ?>&userid=<?= $usrid?>"><?= $them->username() ?>'<?= substr($them->username(), -1) == "s" ? "" : "s" ?> contributions to society:</a>
+		<a href="<?= $all ?>"><?= $them->username() ?>'<?= substr($them->username(), -1) == "s" ? "" : "s" ?> most recent contributions:</a>
 		<!-- +<?php echo isset($good_votes) ? $good_votes : 0; ?> -<?php echo isset($bad_votes) ? $bad_votes : 0; ?> (<a href="./?c=uservotedetail&userid=<?= $usrid ?>">click for details</a>)--></h3>
-	<ul class="imagelist">
 <?php
-	$uploads = core_getuploads(array("userid" => $usrid));
-	foreach($uploads as $upload) {
-		?>
-		<li>
-			<div><a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename(true) ?></a></div>
-			<div><a href="<?= Link::thread($upload) ?>" title="<?= $upload->timestamp() ?>"><?=$upload->commentLabel(!($upload->type() == 'topic'));?></a></div>
-		</li>
-		<?php
+	$uploads = contributionsQuery($usrid, "", 10, 0);
+	contributionsList($uploads, true, contributionsContextQuery($usrid, ""));
+	if(count($uploads) > 0) {
+		?><p><a href="<?= $all ?>">see all</a></p>
+<?php
 	}
-?>
-	</ul>
-<?php
 }
 
 ?>

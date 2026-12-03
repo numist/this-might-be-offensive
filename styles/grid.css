@@ -4,8 +4,28 @@
   overflow: hidden;
   display: flex;
   justify-content: space-between;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 4px var(--spacing-lg);
   margin-bottom: var(--spacing, 10px);
+
+  /* each control stays on one line, and a control that doesn't fit moves
+     to the next row instead of breaking up */
+  > * {
+    white-space: nowrap;
+  }
+
+  /* on a phone the controls above a list each get a full-width row and
+     wrap within it. findfile's pager comes after its list, so it keeps its
+     single row */
+  @media (width < 800px) {
+    &:not(:last-child) {
+      flex-direction: column;
+    }
+
+    > * {
+      white-space: normal;
+    }
+  }
 }
 
 #grid-container {
@@ -38,15 +58,28 @@
     #hof {
         --columns: max-content minmax(0, 1fr) max-content;
 
-        li {
+        /* a year's page: newer year, this year, older year */
+        > nav {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: baseline;
 
-            /* the rank. the rows are grid boxes, not list items, so they
-               count themselves (see hof.inc for the start and gaps) */
-            counter-increment: list-item;
+            > :last-child {
+                justify-self: end;
+            }
+        }
 
+        /* the list view's rows. the thumbnail view's are in a
+           .grid_thumbs box */
+        > ol > li {
+            align-items: baseline;
+
+            /* the rank. the rows are grid boxes, not list items, and
+               browsers disagree on counting those with the list-item
+               counter, so hof.inc writes each rank into the value
+               attribute */
             &::before {
-                content: counter(list-item) ".";
+                content: attr(value) ".";
                 justify-self: end;
             }
 
@@ -108,19 +141,36 @@
     }
 }
 
+/* thumbnails with their titles under them: the images tab, a user's
+   contributions and the yearbook */
 .grid_thumbs {
     ul {
         list-style-type: none;
         margin: 0;
         padding: 0;
         display: grid;
-        gap: 10px 5px;
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-        justify-items: center;
+        /* two per row: the large thumbnails scale to fit the column */
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-lg);
 
-        li {
-            overflow: hidden;
+        /* one per row on a phone, so the titles get the screen's width */
+        @media (width < 800px) {
+            grid-template-columns: 1fr;
         }
+    }
+
+    /* the thumbnail_size pref's smaller thumbnails: three to a row, two on
+       a phone */
+    &[data-thumbnail-size="small"] ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        @media (width < 800px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    li {
+        overflow: hidden;
     }
 
     .thumbcontainer {
@@ -128,5 +178,62 @@
         flex-direction: column;
         gap: 0.5em;
         align-items: center;
+        position: relative;
+        /* so the counts can find the thumbnail's bottom edge: the thumbnail
+           is as wide as this box and 4:3, so it's 75cqi tall */
+        container-type: inline-size;
+
+        /* the thumbnail with its title under it, as one link */
+        > :first-child {
+            align-self: stretch;
+
+            a {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: var(--spacing-xs);
+                text-align: center;
+
+                /* as wide as the title's box. the large thumbnail is
+                   600x450; a small one stands in, stretched, until the
+                   large one is made */
+                > img {
+                    width: 100%;
+                    aspect-ratio: 4 / 3;
+                    object-fit: contain;
+                }
+
+                /* two lines at most. the span's title attribute has the
+                   whole filename */
+                > span {
+                    max-width: 100%;
+                    overflow-wrap: break-word;
+                    display: -webkit-box;
+                    -webkit-box-orient: vertical;
+                    -webkit-line-clamp: 2;
+                    line-clamp: 2;
+                    overflow: hidden;
+                }
+            }
+        }
+
+        /* the counts sit on the thumbnail's bottom edge, on the same white
+           backing as the pic page's counts on a phone (pic.css) */
+        > :last-child {
+            position: absolute;
+            top: 75cqi;
+            left: 50%;
+            translate: -50% calc(-100% - var(--spacing-sm));
+            /* left: 50% leaves it half the cell to fit in; small thumbnails
+               on a phone would wrap it to two lines */
+            white-space: nowrap;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: rgb(255 255 255 / 70%);
+            border-radius: 3px;
+
+            .comments {
+                --bubble-fill: white;
+            }
+        }
     }
 }

@@ -11,6 +11,8 @@
 
 	require_once("offensive/assets/passwordChange.inc");
 
+	require_once("offensive/assets/mentionNotify.inc");
+
 	function start()
 	{
 		global $key_options;
@@ -33,6 +35,37 @@
 		}
 		if($result) {
 			$_SESSION['email_change_result'] = $result->message;
+			header("Location: ".Link::content("settings"));
+			exit;
+		}
+
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("mention_notify", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected a mention notification change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			mentionNotifySetEmail(me()->id(), !empty($_POST['mention_email']));
+			header("Location: ".Link::content("settings")."#mentions");
+			exit;
+		}
+
+		// the image list's view and thumbnail size are two prefs, set by one
+		// set of radios
+		$imageLists = array(
+			"text" => array("", null),
+			"large" => array("thumbs", "large"),
+			"small" => array("thumbs", "small"));
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("image_list", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected an image list change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			if(array_key_exists($_POST['image_list'], $imageLists)) {
+				list($index, $size) = $imageLists[$_POST['image_list']];
+				me()->setPref("index", $index);
+				// text keeps the thumbnail size for the next time thumbnails are picked
+				if($size !== null) me()->setPref("thumbnail_size", $size);
+			}
 			header("Location: ".Link::content("settings"));
 			exit;
 		}
@@ -154,6 +187,54 @@
 				<a href="<?= Link::setPref("hover_link_previews", 1) ?>">turn hover previews on</a>
 			<?php } ?>
 		</div>
+	</div>
+
+	<div class="heading">image list:</div>
+	<div class="bluebox">
+		<?php
+			// the view the images tab opens in, which is whichever was used last
+			$imageList = me()->getPref("index") != "thumbs" ? "text"
+			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
+		?>
+		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
+			<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
+			<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
+			<input type="submit" value="save"/>
+		</form>
+	</div>
+
+	<div class="heading">votes in threads:</div>
+	<div class="bluebox">
+		<p>comments that are only a vote pile up. collapse runs of them into one row of totals with the "collapse votes" link at the top of a thread, or here.</p>
+		<form style="text-align:center" action="/offensive/setPref.php">
+			<input type="hidden" name="p" value="collapse_votes_min"/>
+			<label>collapse <input type="number" name="v" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</label>
+			<input type="submit" value="save"/>
+		</form>
+		<div style="text-align:center"><?php
+			if(me()->getPref("collapse_votes") == 1) { ?>
+				<a href="<?= Link::setPref("collapse_votes", 0) ?>">turn collapsing off</a>
+			<?php } else { ?>
+				<a href="<?= Link::setPref("collapse_votes", 1) ?>">turn collapsing on</a>
+			<?php } ?>
+		</div>
+	</div>
+
+	<div class="heading" id="mentions">mention notifications:</div>
+	<div class="bluebox">
+		<?php
+			$mentionNotify = mentionNotifySettings(me()->id());
+			$canEmail = isValidEmailFormat(me()->email());
+		?>
+		<p>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</p>
+		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<input type="hidden" name="mention_notify" value="1"/>
+			<label><input type="checkbox" name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me<?= $canEmail ? " at ".htmlEscape(me()->email()) : " (add an email address below first)" ?></label>
+			<input type="submit" value="save"/>
+		</form>
 	</div>
 
 	<div class="heading">email address:</div>

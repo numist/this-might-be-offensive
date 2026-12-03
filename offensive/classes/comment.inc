@@ -178,7 +178,7 @@ class Comment {
 			return "<div class='squelched'>[ squelched ]</div>";
 		}
 
-		$comment = htmlEscape($comment);
+		$comment = self::blockquotes(htmlEscape($comment));
 
 		// URLS from tmbo domains should all point to the one the user is currently using
 		$p = array("/http[s]?:\\/\\/([a-zA-z0-9]*\\.)*themaxx\\.com/i",
@@ -188,6 +188,17 @@ class Comment {
 		$r = "https://".$_SERVER['HTTP_HOST'];
 		$comment = preg_replace( $p, $r, $comment );
 
+		// mentions become placeholders until the end, so emphasis can't
+		// break up a name like @gravy_boat_ and linkify leaves them alone
+		$mentions = array();
+		foreach(array_reverse(self::mentions($comment)) as $m) {
+			$mentions[] = '<a href="'.htmlEscape(Link::user($m['user'])).'">'
+			            .substr($comment, $m['offset'], $m['length']).'</a>';
+			$comment = substr_replace($comment, "\x02".(count($mentions) - 1)."\x02",
+			                          $m['offset'], $m['length']);
+		}
+
+		$comment = self::emphasis($comment);
 
 		// linkify all bare URLs
 		$comment = " ".$comment." ";
@@ -201,6 +212,10 @@ class Comment {
 		}, $comment );
 		$comment = trim($comment);
 
+		$comment = preg_replace_callback('/\x02(\d+)\x02/', function($m) use ($mentions) {
+			return $mentions[$m[1]];
+		}, $comment);
+
 		$comment = nl2br($comment);
 
 		if($this->blocked()) {
@@ -210,6 +225,171 @@ class Comment {
 		return $comment;
 	}
 	
+	/* @username mentions of existing users in raw or htmlEscape()d text, as
+	 * array('offset', 'length', 'user') in order, offset and length in bytes
+	 * and covering the @. an @ right after a letter, digit, ., -, / or @
+	 * doesn't start one, so me@example.com isn't a mention, and nothing
+	 * inside a url is, so x.com/@someone isn't either. names may end in .,
+	 * - or _, so @ray. at the end of a sentence is "ray." if that user exists
+	 * and "ray" otherwise. */
+	public static function mentions($text) {
+		// same length, so offsets in $masked are offsets in $text
+		$masked = preg_replace_callback('/http[s]?:\/\/[^\s<>]+/i', function($m) {
+			return str_repeat("\x01", strlen($m[0]));
+		}, $text);
+		if(!preg_match_all('/(?<![a-z0-9.@\/-])@([a-z0-9_.-]+)/i', $masked, $found,
+		                   PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+			return array();
+		}
+		// a pathological comment shouldn't turn into a huge query
+		$found = array_slice($found, 0, 50);
+
+		// every name each match could be, longest first
+		$names = array();
+		foreach($found as $i => $m) {
+			$names[$i] = array();
+			for($name = $m[1][0]; $name !== ""; $name = substr($name, 0, -1)) {
+				$names[$i][] = $name;
+				if(!preg_match('/[._-]$/', $name)) break;
+			}
+		}
+		self::lookUpUsernames(array_merge(...$names));
+
+		$ret = array();
+		foreach($found as $i => $m) {
+			foreach($names[$i] as $name) {
+				$user = self::$usernames[strtolower($name)];
+				if(!$user) continue;
+				$ret[] = array('offset' => $m[0][1], 'length' => strlen($name) + 1, 'user' => $user);
+				break;
+			}
+		}
+		return $ret;
+	}
+
+	/* adds this comment's mentions to the unread lists of the users it
+	 * mentions. a mention inside a quote is someone else's, so it doesn't
+	 * count, nor do mentions of the commenter or of anyone who has squelched
+	 * them, and only the first few users count, so one comment can't fill
+	 * everyone's unread list. */
+	public function recordMentions() {
+		$text = $this->getCommentRow("comment");
+		if(strpos($text, "@") === false) return;
+
+		// blockquotes() nests them, so this takes each outermost one whole
+		$text = preg_replace('/<blockquote>(?:[^<]|<(?!\/?blockquote>)|(?R))*<\/blockquote>/', "\n",
+		                     self::blockquotes(htmlEscape($text)));
+
+		$commenter = $this->commenter();
+		$users = array();
+		foreach(self::mentions($text) as $m) {
+			$user = $m['user'];
+			if($user->id() == $commenter->id() || $user->squelched($commenter)) continue;
+			$users[$user->id()] = $user;
+		}
+		$users = array_slice($users, 0, 10, true);
+		if(count($users) == 0) return;
+
+		$fileid = $this->upload()->id();
+		$rows = array();
+		foreach($users as $id => $user) {
+			$rows[] = "($id, $fileid, {$this->id()})";
+		}
+		tmbo_query("INSERT IGNORE INTO offensive_mentions (userid, fileid, commentid)
+		            VALUES ".implode(",", $rows));
+
+		foreach($users as $id => $user) {
+			publishChange("subscription", array("/private/users/$id"), $this->api_data());
+		}
+	}
+
+	// is this one of the viewer's unread mentions? only for comments from
+	// core_unreadcomments(), which sets unread_mention.
+	public function unreadMention() {
+		return !empty($this->data["unread_mention"]);
+	}
+
+	// lowercase username => User, or false for no such user. memoized per
+	// request so a page of comments looks each name up once.
+	private static $usernames = array();
+
+	private static function lookUpUsernames($names) {
+		$missing = array();
+		foreach($names as $name) {
+			$key = strtolower($name);
+			if(array_key_exists($key, self::$usernames)) continue;
+			self::$usernames[$key] = false;
+			$missing[] = "'".sqlEscape($name)."'";
+		}
+		if(count($missing) == 0) return;
+
+		$result = tmbo_query("SELECT userid, username FROM users
+		                      WHERE username IN (".implode(",", $missing).")");
+		while($row = mysqli_fetch_assoc($result)) {
+			self::$usernames[strtolower($row['username'])] = new User($row);
+		}
+	}
+
+	/* lines starting with > (as in email and markdown) become a blockquote,
+	 * >> a quote within it. $comment is already escaped, so > is &gt;. a
+	 * line that starts with an emoticon such as >_< or >.< isn't a quote.
+	 *
+	 * each blockquote comes out on one line with <br />s inside, and the
+	 * blank lines around it go, since its margin sets it apart: nl2br would
+	 * otherwise add a line after it, and b/ truncates a comment by lines.
+	 */
+	private static function blockquotes($comment) {
+		if(strpos($comment, "&gt;") === false) return $comment;
+
+		// a quote line: its depth, and its text without the >s
+		$quote = function($line) {
+			if(!preg_match('/^[ \t]*((?:&gt;[ \t]*)+)(.*)$/', $line, $m)) return false;
+			if(!preg_match('/\s$/', $m[1]) &&
+			   preg_match('/^(?:[_.,:;^=()|*~-]|&lt;|&#39;)/', $m[2])) return false;
+			return array(substr_count($m[1], "&gt;"), rtrim($m[2]));
+		};
+
+		$lines = preg_split('/\r\n|\r|\n/', $comment);
+		$out = array();
+		for($i = 0; $i < count($lines); $i++) {
+			$run = array();
+			for($j = $i; $j < count($lines) && ($q = $quote($lines[$j])) !== false; $j++) {
+				$run[] = $q;
+			}
+			// a > on its own is a blank line inside a quote, not a quote
+			while(count($run) && $run[0][1] === "") array_shift($run);
+			if(count($run) == 0) {
+				$out[] = $lines[$i];
+				continue;
+			}
+			while($run[count($run) - 1][1] === "") array_pop($run);
+
+			$html = "";
+			$depth = 0;
+			$text = false;
+			foreach($run as $q) {
+				// a blank line stays at the depth it's in
+				if($q[1] === "") $q[0] = $depth;
+				if($depth == $q[0] && $text) $html .= "<br />";
+				for(; $depth < $q[0]; $depth++) $html .= "<blockquote>";
+				for(; $depth > $q[0]; $depth--) $html .= "</blockquote>";
+				$html .= $q[1];
+				$text = true;
+			}
+			$html .= str_repeat("</blockquote>", $depth);
+
+			while(count($out) && trim($out[count($out) - 1]) === "") array_pop($out);
+			if(count($out)) $html = array_pop($out).$html;
+			for(; $j < count($lines) && trim($lines[$j]) === ""; $j++);
+			if($j < count($lines) && $quote($lines[$j]) === false) {
+				$html .= $lines[$j++];
+			}
+			$out[] = $html;
+			$i = $j - 1;
+		}
+		return implode("\n", $out);
+	}
+
 	public function upload() {
 		if(!array_key_exists("upload", $this->data)) {
 			if(array_key_exists("fileid", $this->data)) {
@@ -308,6 +488,10 @@ class Comment {
 			$ret["tiar"] = $this->tiar();
 		}
 		
+		if($this->unreadMention()) {
+			$ret["mention"] = true;
+		}
+
 		$text = $this->text();
 		if($text) {
 			// This dance is to fix old encoding issues (issue #89)
@@ -327,6 +511,39 @@ class Comment {
 		}
 
 		return $ret;
+	}
+
+	/* markdown-style **bold**, __bold__, *italic* and _italic_ in
+	 * htmlEscape()d comment text. stricter than markdown so that snake_case,
+	 * 2*3*4, f*ck, ^_^, ¯\_(ツ)_/¯ and "* item" lists stay as typed: a marker
+	 * only opens after the start of a line, whitespace, an opening bracket or
+	 * quote, or a tag, and only closes before the end of a line, whitespace,
+	 * punctuation, or a tag. emphasis never spans a line or a tag other than
+	 * its own, and never touches a url. */
+	private static function emphasis($text) {
+		$urls = array();
+		$text = preg_replace_callback('/http[s]?:\/\/[^\s<>]+/i', function($m) use (&$urls) {
+			$urls[] = $m[0];
+			return "\x01".(count($urls) - 1)."\x01";
+		}, $text);
+
+		$open = '(?<=^|[\s(\[{>*_]|&quot;|&#39;)';
+		$close = '(?=$|[\s.,!?:;)\]}<*_\/-]|&)';
+		foreach(array('\*', '_') as $c) {
+			// bold first, so ***both*** nests as <strong><em>
+			$text = preg_replace('/'.$open.'(?<!'.$c.')'.$c.$c.'(?!\s|'.$c.$c.')([^\n<]*?)(?<!\s)'.$c.$c.'(?!'.$c.')'.$close.'/m',
+			                     '<strong>$1</strong>', $text);
+		}
+		foreach(array('\*', '_') as $c) {
+			// a nested span inside italic must be whole, or the tags would cross
+			$inner = '(?:[^\n<]|<(strong|em)>[^\n<]*<\/\2>)';
+			$text = preg_replace('/'.$open.'(?<!'.$c.')'.$c.'(?!\s|'.$c.')('.$inner.'*?)(?<!\s)'.$c.'(?!'.$c.')'.$close.'/m',
+			                     '<em>$1</em>', $text);
+		}
+
+		return preg_replace_callback('/\x01(\d+)\x01/', function($m) use ($urls) {
+			return $urls[$m[1]];
+		}, $text);
 	}
 }
 

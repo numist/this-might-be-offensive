@@ -5,6 +5,7 @@
 	require_once("offensive/assets/functions.inc");
 	require_once("offensive/assets/tabs.inc");
 	require_once("offensive/assets/classes.inc");
+	require_once("offensive/assets/picContext.inc");
 
 	function title() {
 		global $upload;
@@ -12,7 +13,7 @@
 	}
 
 	function start() {
-		global $upload, $uploader;
+		global $upload, $uploader, $context;
 		mustLogIn();
 		
 		if( ! is_intger( $_REQUEST['fileid'] ) ){
@@ -22,6 +23,10 @@
 		
 		$upload = core_getupload($_REQUEST['fileid']);
 		$uploader = $upload->uploader();
+
+		// the list the pic page was browsing (picContext.inc), kept on the
+		// links back to it
+		$context = $upload->type() == "topic" ? null : PicContext::fromRequest($upload);
 
 		$upload->clearSubscription();
 
@@ -61,12 +66,14 @@
 			}
 
 			if( array_key_exists("redirect", $_REQUEST) ) {
-				header("Location: ".Link::upload($_REQUEST['fileid']));
+				header("Location: ".($context ? $context->link($upload) : Link::upload($upload)));
 				exit;
 			}
 			
 			// redirecting to the same place prevents 'reload' from reposting the comment.
-			header("Location: ".Link::comment($comment));
+			header("Location: ".($context
+				? $context->threadLink($upload)."#".$comment->id()
+				: Link::comment($comment)));
 			exit;
 		}
 	}
@@ -81,20 +88,15 @@
 		?>
 		<script type="text/javascript">
 			getSocket("<?php $t = new Token("realtime"); echo $t->tokenid(); ?>", function(socket) {
+				var threadid = <?= $upload->id() ?>;
 				var latest_comment;
 
+				// the whole of the newest comment that came in live is on screen.
 				function isLatestCommentVisible() {
-					var docViewTop = $(window).scrollTop();
-					var docViewBottom = docViewTop + $(window).height();
-					
-					var offset = $(latest_comment).offset();
-					if (!offset)
+					if(!latest_comment.isConnected)
 						return false;
-					var elemTop = offset.top;
-					var elemBottom = elemTop + $(latest_comment).height();
-					
-					return ((elemBottom >= docViewTop) && (elemTop <= docViewBottom)
-					&& (elemBottom <= docViewBottom) &&  (elemTop >= docViewTop) );
+					var rect = latest_comment.getBoundingClientRect();
+					return rect.top >= 0 && rect.bottom <= window.innerHeight;
 				}
 
 				var favicon = new Favico({
@@ -110,117 +112,169 @@
 						latest_comment = null;
 						unread = 0;
 						favicon.badge(unread);
-						$.ajax("/offensive/api.php/resetsubscription.json", {
-							data: {
-								threadid: '<?= $upload->id() ?>'
-							}
-						});
+						fetch("/offensive/api.php/resetsubscription.json?threadid=" + threadid);
 					}
-					return true;
 				}
 
-				$(document).on('mousemove keydown DOMMouseScroll mousewheel mousedown touchstart touchmove', handleEvent);
-
+				['mousemove', 'keydown', 'wheel', 'mousedown', 'touchstart', 'touchmove'].forEach(function(type) {
+					document.addEventListener(type, handleEvent, { passive: true });
+				});
 
 				function commentExists(comment) {
 					// comment.inc puts the comment id on the .entry element itself.
 					return document.getElementById(String(comment.id)) !== null;
 				}
 
+				// a comment from the realtime socket or the api: add it to the list
+				// and slide it open. when you're typing in the comment box below
+				// the list, the page scrolls along so the box stays put. false if
+				// it was already there.
 				function addComment(comment) {
 					if(commentExists(comment))
-						return;
-					var html = $(comment.html);
+						return false;
+					// the newest comment on the page, so a later catch-up starts after it.
+					lastcomment = Math.max(lastcomment, Number(comment.id));
+					var template = document.createElement('template');
+					template.innerHTML = comment.html;
 					// Find the entry by class: the template's top-level node layout has changed before.
-					var entry = html.filter('.entry');
-					if (entry.length == 0)
-						entry = html.find('.entry');
-					entry = entry.first();
-					if($.inArray(comment.userid, me.squelched) != -1)
-						entry.find('.comment_body').html('<div class="squelched">[ squelched ]</div>');
-					if ($('#thumbnail').length > 0)
-						$('#thumbnail').before(html);
+					var entry = template.content.querySelector('.entry');
+					if(entry && me.squelched.indexOf(comment.userid) != -1)
+						entry.querySelector('.comment_body').innerHTML = '<div class="squelched">[ squelched ]</div>';
+					var thumbnail = document.getElementById('thumbnail');
+					if(thumbnail)
+						thumbnail.before(template.content);
 					else
-						$("#commentList").append(html);
-					if (entry.length == 0)
+						document.getElementById('commentList').append(template.content);
+					if(entry) {
+						latest_comment = entry;
+						revealComment(entry);
+					}
+					return true;
+				}
+
+				// slides a new comment open from nothing. the overflow it needs while
+				// it grows comes off again at the end: left on, it would make the
+				// comment the scroll container of its sticky author line (theme.css
+				// .comment_meta), which then sits a line or two up for good.
+				function revealComment(entry) {
+					if(matchMedia('(prefers-reduced-motion: reduce)').matches)
 						return;
-					entry.hide();
-					var currentScroll = $(window).scrollTop();
-					var slideUp = $('textarea').is(':focus');
-					var propTotals = {};
-					latest_comment = entry;
-					entry.animate({
-				"height": "show",
-				"marginTop": "show",
-				"marginBottom": "show",
-				"paddingTop": "show",
-				"paddingBottom": "show"
-					}, {
-						step: function(now, fx) {
-							if (slideUp) {
-								propTotals[fx.prop] = now;
-								var scrollTo = currentScroll;
-								$.each(propTotals, function(idx, change) { scrollTo += change; });
-								$(window).scrollTop(scrollTo);
-							}
-						}
+					var slideUp = document.activeElement && document.activeElement.tagName == 'TEXTAREA';
+					var style = getComputedStyle(entry);
+					var open = {
+						height: style.height,
+						paddingTop: style.paddingTop,
+						paddingBottom: style.paddingBottom
+					};
+					var closed = { height: '0px', paddingTop: '0px', paddingBottom: '0px' };
+					entry.style.overflow = 'clip';
+					var animation = entry.animate([closed, open], { duration: 400, easing: 'ease-in-out' });
+
+					var shown = 0;
+					function follow() {
+						var height = entry.getBoundingClientRect().height;
+						window.scrollBy(0, height - shown);
+						shown = height;
+					}
+					function step() {
+						if(animation.playState != 'running')
+							return;
+						follow();
+						requestAnimationFrame(step);
+					}
+					if(slideUp)
+						requestAnimationFrame(step);
+
+					animation.finished.finally(function() {
+						entry.style.overflow = '';
+						if(slideUp)
+							follow();
 					});
 				}
+
+				// the comments after the newest one on the page, oldest first.
+				function fetchNewComments() {
+					var query = new URLSearchParams({
+						thread: threadid,
+						idmin: lastcomment + 1,
+						sort: 'date_asc',
+						html: 1
+					});
+					return fetch('/offensive/api.php/getcomments.json?' + query).then(function(response) {
+						if(!response.ok)
+							throw new Error('getcomments: ' + response.status);
+						return response.json();
+					});
+				}
+
+				// post without leaving the page. the new comment is fetched back
+				// rather than waited for on the socket: a socket can look connected
+				// and still be dead (a phone that slept, a dropped proxy connection),
+				// and then the comment never showed up. the fetch also brings in
+				// anything the socket missed, in order.
+				var form = document.getElementById('comment_form');
+				if(form) form.addEventListener('submit', function(e) {
+					e.preventDefault();
+					function flag(id) {
+						var input = form.querySelector('#' + id);
+						return input && input.checked ? "1" : "0";
+					}
+					var vote = form.querySelector('input[name=vote]:checked');
+					var data = new URLSearchParams({
+						vote: vote ? vote.value : "novote",
+						comment: form.elements.comment.value,
+						offensive: flag('tmbo'),
+						repost: flag('repost'),
+						subscribe: flag('subscribe'),
+						fileid: form.elements.fileid.value
+					});
+
+					var submit = form.querySelector('input[type=submit]');
+					submit.disabled = true;
+
+					fetch('/offensive/api.php/postcomment.json', { method: 'POST', body: data }).then(function(response) {
+						if(!response.ok)
+							throw new Error('postcomment: ' + response.status);
+						if(data.get('vote') != "novote") {
+							var voteControls = document.getElementById('vote_controls');
+							if(voteControls)
+								voteControls.remove();
+						}
+						if(data.get('comment') != '' || data.get('vote') == "this is bad" || data.get('subscribe') != "0")
+							toggle_subscribe("subscribe", data.get('fileid'), $("#subscribeLink"));
+						form.reset();
+						return fetchNewComments().then(function(comments) {
+							comments.forEach(addComment);
+						});
+					}).catch(function(error) {
+						// the text stays in the box, so it can be sent again.
+						console.error(error);
+					}).finally(function() {
+						submit.disabled = false;
+					});
+				});
 
 				var heldComments = [];
 				var handleRealtimeComment = function(comment) {
 					heldComments.push(comment);
 				}
 
-				socket.on('disconnect', function() {
-	      	$("#comment_form").off('submit.realtime');
-				});
-					
-	      socket.on('connect', function() {
-	      	$("#comment_form").on('submit.realtime', function(e) {
-	      		e.preventDefault();
-	      		e.stopPropagation();
-	      		var data = {
-	      			vote: $('#comment_form input[name=vote]:checked').val() || "novote",
-	      			comment: $("#comment_form textarea[name=comment]").val() || "",
-	      			offensive: $("#comment_form #tmbo").attr("checked") ? "1" : "0",
-	      			repost: $("#comment_form #repost").attr("checked") ? "1" : "0",
-	      			subscribe: $("#comment_form #subscribe").attr("checked") ? "1" : "0",
-	      			fileid: $("#comment_form #fileid").val()
-	      		};
-
-	      		$("#comment_form input:submit").prop('disabled', true);
-
-	      		var request = $.post('/offensive/api.php/postcomment.php', data);
-	      		request.done(function() {
-	      			if(data.vote != "novote")
-	      				$("#vote_controls").remove();
-	      		  if(data.comment != '' || data.vote == "this is bad" || data.subscribe != "0")
-	      				toggle_subscribe("subscribe", data.fileid, $("#subscribeLink"));
-	      			$("#comment_form")[0].reset();
-	      		});
-	      		request.always(function() {
-	      			$("#comment_form input:submit").prop('disabled', false);
-	      		});
-	      	});
-	      });
-
 				socket.on('comment', function(comment) {
 					handleRealtimeComment(comment);
 				});
 
-				socket.emit('subscribe', '/uploads/<?= $upload->id() ?>');
+				socket.emit('subscribe', '/uploads/' + threadid);
 
-				$.getJSON('/offensive/api.php/getcomments.json', {
-					thread: <?= $upload->id() ?>,
-					idmin: lastcomment,
-					html: 1
-				}, function(data) {
-					data.forEach(addComment);
+				// whatever came in between rendering the page and the socket connecting.
+				fetchNewComments().then(function(comments) {
+					comments.forEach(addComment);
+				}).catch(function(error) {
+					console.error(error);
+				}).then(function() {
 					heldComments.forEach(addComment);
 					handleRealtimeComment = function(comment) {
-						addComment(comment);
-						if(comment.comment) {
+						// your own comment is usually on the page already.
+						if(addComment(comment) && comment.comment) {
 							unread += 1;
 							favicon.badge(unread);
 						}
@@ -243,15 +297,70 @@
 
 	}
 
+	// comments with no text, only a vote or a tmbo/repost flag, grouped into
+	// runs of consecutive ones. returns the runs that are long enough to
+	// collapse (the collapse_votes_min pref), keyed by the index of their
+	// first comment.
+	function voteOnlyRuns($comments)
+	{
+		$min = collapseVotesMin();
+		$runs = array();
+		$start = null;
+		foreach($comments as $i => $comment) {
+			if(strlen($comment->text())) {
+				$start = null;
+				continue;
+			}
+			if($start === null) {
+				$start = $i;
+				$runs[$start] = array();
+			}
+			$runs[$start][] = $comment;
+		}
+		return array_filter($runs, function($run) use ($min) {
+			return count($run) >= $min;
+		});
+	}
+
+	// the row that stands in for a run of vote-only comments while "collapse
+	// votes" is on: their totals, written like the counts in the lists, as a
+	// button that opens a list of who voted how. it's always in the page, and
+	// theme.css shows either it or the comments.
+	function collapsedVotes($run)
+	{
+		$goods = $bads = $tmbos = 0;
+		foreach($run as $comment) {
+			$goods += $comment->vote() == "this is good" ? 1 : 0;
+			$bads += $comment->vote() == "this is bad" ? 1 : 0;
+			$tmbos += $comment->tmbo() ? 1 : 0;
+		}
+		$id = "votes".$run[0]->id();
+		?><div class="entry"><button type="button" popovertarget="<?= $id ?>"><span class="goods"><?= $goods ?></span><span class="bads"><?= $bads ?></span><?php
+			if($tmbos > 0) { ?><span class="tmbos"><?= $tmbos ?></span><?php }
+		?> <span>(votes collapsed)</span></button><ul id="<?= $id ?>" popover><?php
+			// who voted, the same way the comments show it. each links to
+			// its comment, which shows it even while collapsed (theme.css)
+			foreach($run as $comment) {
+				$vote = $comment->vote();
+				?><li><?= $comment->commenter()->htmlUsername() ?> <a class="comment_votes" href="#<?= $comment->id() ?>"><?php
+					if($vote) { ?><span class="vote <?= $vote == "this is good" ? "good" : "bad" ?>"><span>[ <?= $vote ?> ]</span></span><?php }
+					if($comment->tmbo()) { ?><span class="vote tmbo"><span>[ this might be offensive ]</span></span><?php }
+					if($comment->tiar()) { ?><span class="vote tiar"><span>[ this is a repost ]</span></span><?php }
+				?></a></li><?php
+			}
+		?></ul></div>
+<?php
+	}
+
 	function body() {
-		global $upload, $uploader;
+		global $upload, $uploader, $context;
 	
 		$comments_exist = count($upload->getComments()) > 0;
 	
 		$comments_heading = "the dorks who came before you said:";
 		$add_comment_heading = $comments_exist ? "and then you came along and were all:" : "you were first on the scene and were all:";
 
-		$href = Link::upload($upload);
+		$href = $context ? $context->link($upload) : Link::upload($upload);
 ?>	
 
 <div class="contentbox">
@@ -288,15 +397,31 @@
 
 	$lastcomment = 0;
 	if( $comments_exist > 0) { 
+		$comments = $upload->getComments();
+		$voteRuns = voteOnlyRuns($comments);
+
 	// changeblog doesn't say anything demeaning about the people who posted.
 	if($upload->id() != "211604") { 
 			// one element, so it doesn't throw off the .entry:nth-child striping
-			?><div><b><?= $comments_heading ?></b><label><input type="checkbox" id="link_previews" name="link_previews" aria-label="show link previews" /><span>show</span><span>hide</span> link previews</label></div><?php
+			?><div><b><?= $comments_heading ?></b><label><input type="checkbox" id="link_previews" name="link_previews" aria-label="show link previews" /><span>show</span><span>hide</span> link previews</label><?php
+			if(count($voteRuns)) {
+				?><label><input type="checkbox" id="collapse_votes" name="collapse_votes" aria-label="collapse votes"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?> /><span>collapse</span><span>expand</span> votes</label><?php
+			}
+			?></div><?php
 		}
 
 		$numgood = 0;
 		$numbad = 0;
-		foreach($upload->getComments() as $comment) {
+		// comment.inc marks the comments in a run with data-collapsible
+		$collapsible = false;
+		foreach($comments as $i => $comment) {
+			if(isset($voteRuns[$i])) {
+				collapsedVotes($voteRuns[$i]);
+				$collapsible = true;
+			}
+			if(strlen($comment->text())) {
+				$collapsible = false;
+			}
 			$lastcomment = $comment->id();
 			require("offensive/templates/comment.inc");
 		}
@@ -355,7 +480,7 @@
 
 					<div>
 					<?php if ($upload->type() != "topic") { ?>
-						<a class="heading" href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename(); ?></a><br/>
+						<a class="heading" href="<?= $href ?>"><?= $upload->htmlFilename(); ?></a><br/>
 					<?php }
 						else {
 						 ?>&nbsp;<?php
@@ -381,6 +506,7 @@
 			<p>
 				<input type="hidden" id="fileid" name="fileid" value="<?= $upload->id() ?>"/>
 				<input type="hidden" name="c" value="comments"/>
+				<?= $context ? $context->hiddenFields() : "" ?>
 				<textarea name="comment" rows="12" cols="64"></textarea>
 			</p>
 				
