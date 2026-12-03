@@ -50,6 +50,7 @@
 		<div id="map_edit" style="border: 1px solid var(--border-dark); padding: 0; margin: 0; text-align: center; background-color: var(--white); width: 100px; height: 15px;"><b><a href="<?= Link::content("map").($edit ? '">Back' : '&action=edit">Add/Edit') ?></a></b></div>
 		<script>
 			var mapEdit = <?= $edit ? 'true' : 'false' ?>;
+			var mapCsrf = <?= json_encode(csrfToken()) ?>;
 		</script>
 	</div>
 		

@@ -347,9 +347,20 @@ function map() {
             marker = me.newMarker(e.latLng);
 
             // and save the new position in the DB
-            $.get("/offensive/map/user_add.php?lat=" + e.latLng.lat() + "&long=" + e.latLng.lng(), function(data) {});
+            me.post("/offensive/map/user_add.php", { lat: e.latLng.lat(), long: e.latLng.lng() });
 
         });
+    }
+
+    /**
+     * send a location change with the page's csrf token
+     * @param  {string} url
+     * @param  {object} fields
+     */
+    this.post = function(url, fields) {
+        var body = new URLSearchParams(fields);
+        body.set("csrf", mapCsrf);
+        fetch(url, { method: "POST", body: body, credentials: "same-origin" });
     }
 
     /**
@@ -380,8 +391,7 @@ function map() {
             // delete all markers
             me.deleteMarkers();
 
-            // XXX: eventually this should use the API, once the SSL issues with the lib are sorted.
-            $.get("/offensive/map/user_delete.php", function(data) {});
+            me.post("/offensive/map/user_delete.php", {});
         });
 
         // save this marker 
