@@ -6,9 +6,10 @@
  * are CSS dots (.mappin in styles/map.css), clustered with
  * Leaflet.markercluster.
  *
- * view mode: every maxxer seen in the last year, with a name list under the
- * map. edit mode (?c=map&action=edit): click to place yourself, click your
- * pin to remove it.
+ * view mode: every maxxer seen in the last year, one pin per row of the
+ * list offensive/content/map.inc renders beside the map. edit mode
+ * (?c=map&action=edit): click, drag or locate your pin, then the page's form
+ * posts it to user_add.php.
  */
 
 var maxxerMap;
@@ -48,19 +49,6 @@ var maxxerMap;
 		});
 	}
 
-	function getJSON(url) {
-		return fetch(url, { credentials: "same-origin" }).then(function(r) {
-			if(!r.ok) throw new Error(url + ": " + r.status);
-			return r.json();
-		});
-	}
-
-	function post(url, fields) {
-		var body = new URLSearchParams(fields);
-		body.set("csrf", mapCsrf);
-		return fetch(url, { method: "POST", body: body, credentials: "same-origin" });
-	}
-
 	function makeMap(el) {
 		var map = L.map(el, {
 			worldCopyJump: true,
@@ -81,19 +69,14 @@ var maxxerMap;
 			}).addTo(map);
 		});
 
-		// the add/edit link, as a control in the corner like before
-		var edit = document.getElementById("map_edit");
-		if(edit) {
-			var Control = L.Control.extend({
-				onAdd: function() { return edit; }
-			});
-			new Control({ position: "bottomleft" }).addTo(map);
-		}
 		return map;
 	}
 
+	// view mode: a pin per row of the server-rendered list beside the map
 	function view(el) {
 		var map = makeMap(el);
+		var root = el.closest(".maxxermap");
+		var rows = Array.from(root.querySelectorAll(".maxxerlist li"));
 		var markers = {};
 		var popup = L.popup({ maxWidth: 300 });
 		var cluster = L.markerClusterGroup({
@@ -102,88 +85,124 @@ var maxxerMap;
 			iconCreateFunction: clusterIcon
 		});
 
-		function show(marker) {
-			fetch("/offensive/map/get_userinfo.php?user=" + encodeURIComponent(marker.options.userid), { credentials: "same-origin" })
+		function current(row) {
+			rows.forEach(function(r) { r.removeAttribute("aria-current"); });
+			if(row) {
+				row.setAttribute("aria-current", "true");
+				row.scrollIntoView({ block: "nearest" });
+			}
+		}
+
+		function show(marker, row) {
+			fetch("/offensive/map/get_userinfo.php?user=" + encodeURIComponent(row.dataset.userid), { credentials: "same-origin" })
 				.then(function(r) { return r.text(); })
 				.then(function(html) {
 					popup.setLatLng(marker.getLatLng()).setContent(html).openOn(map);
+					current(row);
 				});
 		}
 
 		function focus(userid) {
-			var marker = markers[userid];
-			if(!marker) return;
-			cluster.zoomToShowLayer(marker, function() { show(marker); });
+			var m = markers[userid];
+			if(!m) return;
+			if(m.self) {
+				map.setView(m.marker.getLatLng(), Math.max(map.getZoom(), 6));
+				show(m.marker, m.row);
+			} else {
+				cluster.zoomToShowLayer(m.marker, function() { show(m.marker, m.row); });
+			}
 		}
 
-		getJSON("/offensive/map/get_coordinates.php").then(function(data) {
-			var sidebar = document.getElementById("sidebar");
-			sidebar.replaceChildren();
-			data.markers.forEach(function(m) {
-				var marker = L.marker([parseFloat(m.lat), parseFloat(m.lon)], {
-					icon: pinIcon(false),
-					title: m.user,
-					userid: m.userid
-				});
-				marker.on("click", function() { show(marker); });
-				markers[m.userid] = marker;
-				cluster.addLayer(marker);
-
-				// get_coordinates.php html-escapes the name already
-				var a = document.createElement("a");
-				a.href = "#map";
-				a.innerHTML = m.user;
-				a.addEventListener("click", function(e) {
-					e.preventDefault();
-					focus(m.userid);
-				});
-				sidebar.append(a, " ");
+		rows.forEach(function(row) {
+			var self = row.hasAttribute("data-self");
+			var link = row.querySelector("a");
+			var marker = L.marker([parseFloat(row.dataset.lat), parseFloat(row.dataset.lon)], {
+				icon: pinIcon(self),
+				title: link.textContent
 			});
-			map.addLayer(cluster);
+			marker.on("click", function() { show(marker, row); });
+			markers[row.dataset.userid] = { marker: marker, row: row, self: self };
+			// your own pin never hides in a cluster
+			if(self) marker.setZIndexOffset(1000).addTo(map);
+			else cluster.addLayer(marker);
+
+			// a plain click shows them on the map, whose popup links the
+			// profile. a modified click still opens the profile.
+			link.addEventListener("click", function(e) {
+				if(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+				e.preventDefault();
+				if(window.matchMedia("(width < 800px)").matches) {
+					el.scrollIntoView({ behavior: "smooth", block: "start" });
+				}
+				focus(row.dataset.userid);
+			});
+			row.addEventListener("mouseenter", function() {
+				var icon = marker.getElement();
+				if(icon) icon.classList.add("highlight");
+			});
+			row.addEventListener("mouseleave", function() {
+				var icon = marker.getElement();
+				if(icon) icon.classList.remove("highlight");
+			});
+		});
+		map.addLayer(cluster);
+		popup.on("remove", function() { current(null); });
+
+		var filter = root.querySelector(".maxxerlist input[type=search]");
+		filter.hidden = false;
+		filter.addEventListener("input", function() {
+			var q = filter.value.trim().toLowerCase();
+			rows.forEach(function(row) {
+				row.hidden = q !== "" && row.querySelector("a").textContent.toLowerCase().indexOf(q) < 0;
+			});
 		});
 
 		// get_userinfo.php's posse and referrer links call this
 		return { posseClick: focus };
 	}
 
+	// edit mode: place, drag or locate your pin, then save with the form
 	function edit(el) {
 		var map = makeMap(el);
+		var form = document.querySelector("form.mapstatus");
+		var save = document.getElementById("map_save");
 		var mine = null;
 
 		function place(latlng) {
+			form.elements.lat.value = latlng.lat;
+			form.elements.long.value = latlng.lng;
+			save.disabled = false;
 			if(mine) {
 				mine.setLatLng(latlng);
 				return;
 			}
-			mine = L.marker(latlng, { icon: pinIcon(true) }).addTo(map);
-			mine.on("click", function() {
-				map.removeLayer(mine);
-				mine = null;
-				post("/offensive/map/user_delete.php", {});
-			});
+			mine = L.marker(latlng, { icon: pinIcon(true), draggable: true, autoPan: true }).addTo(map);
+			mine.on("dragend", function() { place(mine.getLatLng()); });
 		}
 
-		function save(latlng) {
-			place(latlng);
-			post("/offensive/map/user_add.php", { lat: latlng.lat, long: latlng.lng });
-		}
-
-		getJSON("/offensive/map/get_coordinate.php").then(function(data) {
-			data.markers.forEach(function(m) {
-				place([parseFloat(m.lat), parseFloat(m.lon)]);
-			});
-			if(mine) map.setView(mine.getLatLng(), 6);
+		// the rows other than yours, for context
+		document.querySelectorAll(".maxxerlist li:not([data-self])").forEach(function(row) {
+			L.marker([parseFloat(row.dataset.lat), parseFloat(row.dataset.lon)], {
+				icon: pinIcon(false),
+				interactive: false
+			}).addTo(map);
 		});
 
-		map.on("click", function(e) { save(e.latlng); });
+		if(form.elements.lat.value !== "") {
+			place(L.latLng(parseFloat(form.elements.lat.value), parseFloat(form.elements.long.value)));
+			save.disabled = true;
+			map.setView(mine.getLatLng(), 6);
+		}
+
+		map.on("click", function(e) { place(e.latlng); });
 
 		var locate = document.getElementById("map_locate");
-		if(locate && navigator.geolocation) {
+		if(navigator.geolocation) {
 			locate.hidden = false;
 			locate.addEventListener("click", function() {
 				navigator.geolocation.getCurrentPosition(function(pos) {
 					var latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
-					save(latlng);
+					place(latlng);
 					map.setView(latlng, 8);
 				});
 			});
@@ -193,6 +212,6 @@ var maxxerMap;
 
 	document.addEventListener("DOMContentLoaded", function() {
 		var el = document.getElementById("map");
-		maxxerMap = mapEdit ? edit(el) : view(el);
+		maxxerMap = el.hasAttribute("data-edit") ? edit(el) : view(el);
 	});
 })();

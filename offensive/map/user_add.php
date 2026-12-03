@@ -30,4 +30,6 @@ if($long == "") trigger_error("no longitude set", E_USER_ERROR);
 $sql = "REPLACE INTO maxxer_locations (userid, x, y, mapversion) VALUES( $user, $lat, $long, 'google' )";
 $result = tmbo_query( $sql );
 
+// a plain form post (no JS, or the edit page's save) goes back to the map
+header("Location: ".Link::content("map"), true, 303);
 ?>
