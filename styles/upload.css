@@ -60,6 +60,12 @@
 	> input[type=submit] {
 		justify-self: start;
 	}
+
+	/* no file yet: dim the upload button, ignore clicks */
+	&:has(> #image:invalid) > input[type=submit] {
+		opacity: 0.4;
+		pointer-events: none;
+	}
 }
 
 /* the resize tool (upload_resize_form() and upload_resize_preview() in
