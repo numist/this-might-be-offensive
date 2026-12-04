@@ -61,6 +61,27 @@
 		<div class="bluebox maxxermap">
 			<div class="maplayout">
 				<div id="map"<?= $edit ? ' data-edit' : '' ?>></div>
+<?php if($edit) { ?>
+				<form class="mapstatus" method="post" action="/offensive/map/user_add.php">
+					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
+					<input type="hidden" name="lat" value="<?= $mine ? htmlEscape($mine['latitude']) : '' ?>">
+					<input type="hidden" name="long" value="<?= $mine ? htmlEscape($mine['longitude']) : '' ?>">
+					<p><b>click the map to put yourself there</b>, or drag your pin. it's saved to about 10 km, so nobody finds your house. probably.</p>
+					<p>
+						<button type="button" id="map_locate" hidden>use my current location</button>
+						<button type="submit" id="map_save" disabled>save</button>
+						<a href="<?= $map ?>">cancel</a>
+					</p>
+				</form>
+<?php if($mine) { ?>
+				<form class="mapstatus" method="post" action="/offensive/map/user_delete.php">
+					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
+					<p>or <button type="submit" class="linkbutton">take me off the map</button></p>
+				</form>
+<?php } ?>
+<?php } else { ?>
+				<p class="mapstatus"><a href="<?= $map ?>&amp;action=edit">set my location</a></p>
+<?php } ?>
 				<section class="maxxerlist" aria-label="maxxers on the map">
 					<header>
 						<input type="search" placeholder="find a maxxer" aria-label="find a maxxer" hidden>
@@ -81,27 +102,6 @@
 					</ol>
 				</section>
 			</div>
-<?php if($edit) { ?>
-			<form class="mapstatus" method="post" action="/offensive/map/user_add.php">
-				<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
-				<input type="hidden" name="lat" value="<?= $mine ? htmlEscape($mine['latitude']) : '' ?>">
-				<input type="hidden" name="long" value="<?= $mine ? htmlEscape($mine['longitude']) : '' ?>">
-				<p><b>click the map to put yourself there</b>, or drag your pin. it's saved to about 10 km, so nobody finds your house. probably.</p>
-				<p>
-					<button type="button" id="map_locate" hidden>use my current location</button>
-					<button type="submit" id="map_save" disabled>save</button>
-					<a href="<?= $map ?>">cancel</a>
-				</p>
-			</form>
-<?php if($mine) { ?>
-			<form class="mapstatus" method="post" action="/offensive/map/user_delete.php">
-				<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
-				<p>or <button type="submit" class="linkbutton">take me off the map</button></p>
-			</form>
-<?php } ?>
-<?php } else { ?>
-			<p class="mapstatus"><a href="<?= $map ?>&amp;action=edit">set my location</a></p>
-<?php } ?>
 		</div>
 	</div>
 <?php

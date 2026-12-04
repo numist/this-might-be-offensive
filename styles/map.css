@@ -5,9 +5,9 @@
 	padding: var(--spacing-sm);
 }
 
-/* "set my location", or the edit controls, under the map */
+/* "set my location", or the edit controls, between the map and the list */
 .mapstatus {
-	margin: var(--spacing-sm) 0 0;
+	margin: 0;
 
 	p {
 		margin: 0 0 var(--spacing-xs);
@@ -104,7 +104,6 @@
 
 		span {
 			color: var(--color-brand-medium);
-			font-size: smaller;
 			white-space: nowrap;
 		}
 	}
