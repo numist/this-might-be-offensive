@@ -27,23 +27,24 @@
 			return new statusMessage( false, "Too many failed attempts. Try again later." );
 		}
 
-		$old = (string)$old;
-		$new = (string)$new;
+		$new = passwordInput( $new );
+		$confirm = passwordInput( $confirm );
 		$uid = (int)me()->id();
 
 		$result = tmbo_query( "SELECT password FROM users WHERE userid = $uid LIMIT 1" );
 		$row = mysqli_num_rows( $result ) == 1 ? mysqli_fetch_assoc( $result ) : false;
-		if( !$row || !tmbo_hash_equals( (string)$row['password'], sha1( $old ) ) ) {
+		if( !$row || !passwordMatches( $row['password'], $old ) ) {
 			failedLogIn( me()->username() );
 			return new statusMessage( false, "Wrong password." );
 		}
 
-		if( $new !== (string)$confirm ) {
+		if( $new !== $confirm ) {
 			return new statusMessage( false, "The new passwords don't match." );
 		}
 		// same rule as registration and the password reset.
-		if( !isValidPassword( $new ) ) {
-			return new statusMessage( false, "Passwords must be at least 8 characters long." );
+		$problem = passwordProblem( $new, me()->username() );
+		if( $problem !== null ) {
+			return new statusMessage( false, $problem );
 		}
 
 		$hash = sha1( $new );

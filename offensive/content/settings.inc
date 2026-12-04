@@ -377,9 +377,12 @@
 			<label for="current_password">current password:</label>
 			<input type="password" id="current_password" name="password" autocomplete="current-password" required/>
 			<label for="new_password">new password:</label>
-			<input type="password" id="new_password" name="new_password" minlength="8" autocomplete="new-password" required/>
+			<input type="password" id="new_password" name="new_password" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="new_password_rule" required/>
 			<label for="new_password2">new password again:</label>
-			<input type="password" id="new_password2" name="new_password2" minlength="8" autocomplete="new-password" required/>
+			<input type="password" id="new_password2" name="new_password2" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="new_password_rule" required/>
+			<?php if(!$passwordResult || !isPasswordRuleError($passwordResult)) { ?>
+				<small id="new_password_rule"><?= htmlEscape(passwordRequirement()) ?></small>
+			<?php } ?>
 			<input type="submit" value="change password"/>
 		</form>
 	</div>
