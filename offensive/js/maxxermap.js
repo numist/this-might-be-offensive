@@ -211,16 +211,18 @@ let maxxerMap;
 		}
 
 		// a row shows if it matches the name filter and, unless that's
-		// unticked, its pin is inside the map's view
+		// unticked, its pin is inside the map's view. either way it's marked
+		// with whether its pin is in view.
 		function applyFilters() {
 			const q = filter.value.trim().toLowerCase();
 			let shown = 0;
 			rows.forEach(function (row) {
 				const name = row.querySelector("a").textContent.toLowerCase();
+				const seen = visible(markers[row.dataset.userid].marker.getLatLng());
+				// styles/map.css bullets these when the filter is off
+				row.toggleAttribute("data-in-view", seen);
 				row.hidden =
-					(q !== "" && name.indexOf(q) < 0) ||
-					(inView.checked &&
-						!visible(markers[row.dataset.userid].marker.getLatLng()));
+					(q !== "" && name.indexOf(q) < 0) || (inView.checked && !seen);
 				if (!row.hidden) shown++;
 			});
 			nobody.hidden = shown > 0;
