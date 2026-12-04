@@ -13,7 +13,7 @@ body {
 	}
 }
 
-a.button.button, button, input[type=submit],
+a.button.button, button:not(.menuButton), input[type=submit],
 input[type=file]::file-selector-button {
 	appearance: none;
 	border: none;
