@@ -12,16 +12,16 @@
  * posts it to user_add.php.
  */
 
-var maxxerMap;
+let maxxerMap;
 
 (function() {
-	var TILES = "/offensive/map/tiles/world.pmtiles";
+	const TILES = "/offensive/map/tiles/world.pmtiles";
 	// how far past the extract's deepest zoom the map may stretch its tiles.
 	// locations are stored to 0.1 degree, so there is little to see past it.
-	var OVERZOOM = 3;
+	const OVERZOOM = 3;
 	// protomaps-leaflet theme: "light" is the colored one (blue water, green
 	// parks); "white" and "grayscale" are quieter.
-	var FLAVOR = "light";
+	const FLAVOR = "light";
 
 	// the deepest zoom the extract has data for, from byte 101 of its PMTiles
 	// v3 header, so a shallower or deeper extract needs no code change.
@@ -40,8 +40,8 @@ var maxxerMap;
 	}
 
 	function clusterIcon(cluster) {
-		var n = cluster.getChildCount();
-		var size = Math.round(22 + Math.min(18, Math.sqrt(n) * 4));
+		const n = cluster.getChildCount();
+		const size = Math.round(22 + Math.min(18, Math.sqrt(n) * 4));
 		return L.divIcon({
 			className: "mapcluster",
 			html: String(n),
@@ -50,7 +50,7 @@ var maxxerMap;
 	}
 
 	function makeMap(el) {
-		var map = L.map(el, {
+		const map = L.map(el, {
 			worldCopyJump: true,
 			minZoom: 1,
 			// until the header says otherwise; markercluster needs one now
@@ -74,12 +74,12 @@ var maxxerMap;
 
 	// view mode: a pin per row of the server-rendered list beside the map
 	function view(el) {
-		var map = makeMap(el);
-		var root = el.closest(".maxxermap");
-		var rows = Array.from(root.querySelectorAll(".maxxerlist li"));
-		var markers = {};
-		var popup = L.popup({ maxWidth: 300 });
-		var cluster = L.markerClusterGroup({
+		const map = makeMap(el);
+		const root = el.closest(".maxxermap");
+		const rows = Array.from(root.querySelectorAll(".maxxerlist li"));
+		const markers = {};
+		const popup = L.popup({ maxWidth: 300 });
+		const cluster = L.markerClusterGroup({
 			showCoverageOnHover: false,
 			maxClusterRadius: 36,
 			iconCreateFunction: clusterIcon
@@ -92,8 +92,8 @@ var maxxerMap;
 				// scroll the list, not the page: scrollIntoView() moves every
 				// scrolling ancestor, which yanked the page back down to the
 				// list right after a click had scrolled up to the map
-				var list = row.parentElement.getBoundingClientRect();
-				var r = row.getBoundingClientRect();
+				const list = row.parentElement.getBoundingClientRect();
+				const r = row.getBoundingClientRect();
 				if(r.top < list.top) row.parentElement.scrollTop -= list.top - r.top;
 				else if(r.bottom > list.bottom) row.parentElement.scrollTop += r.bottom - list.bottom;
 			}
@@ -109,7 +109,7 @@ var maxxerMap;
 		}
 
 		function focus(userid) {
-			var m = markers[userid];
+			const m = markers[userid];
 			if(!m) return;
 			if(m.self) {
 				map.setView(m.marker.getLatLng(), Math.max(map.getZoom(), 6));
@@ -120,9 +120,9 @@ var maxxerMap;
 		}
 
 		rows.forEach(function(row) {
-			var self = row.hasAttribute("data-self");
-			var link = row.querySelector("a");
-			var marker = L.marker([parseFloat(row.dataset.lat), parseFloat(row.dataset.lon)], {
+			const self = row.hasAttribute("data-self");
+			const link = row.querySelector("a");
+			const marker = L.marker([parseFloat(row.dataset.lat), parseFloat(row.dataset.lon)], {
 				icon: pinIcon(self),
 				title: link.textContent
 			});
@@ -144,21 +144,21 @@ var maxxerMap;
 				focus(row.dataset.userid);
 			});
 			row.addEventListener("mouseenter", function() {
-				var icon = marker.getElement();
+				const icon = marker.getElement();
 				if(icon) icon.classList.add("highlight");
 			});
 			row.addEventListener("mouseleave", function() {
-				var icon = marker.getElement();
+				const icon = marker.getElement();
 				if(icon) icon.classList.remove("highlight");
 			});
 		});
 		map.addLayer(cluster);
 		popup.on("remove", function() { current(null); });
 
-		var filter = root.querySelector(".maxxerlist input[type=search]");
+		const filter = root.querySelector(".maxxerlist input[type=search]");
 		filter.hidden = false;
 		filter.addEventListener("input", function() {
-			var q = filter.value.trim().toLowerCase();
+			const q = filter.value.trim().toLowerCase();
 			rows.forEach(function(row) {
 				row.hidden = q !== "" && row.querySelector("a").textContent.toLowerCase().indexOf(q) < 0;
 			});
@@ -170,10 +170,10 @@ var maxxerMap;
 
 	// edit mode: place, drag or locate your pin, then save with the form
 	function edit(el) {
-		var map = makeMap(el);
-		var form = document.querySelector("form.mapstatus");
-		var save = document.getElementById("map_save");
-		var mine = null;
+		const map = makeMap(el);
+		const form = document.querySelector("form.mapstatus");
+		const save = document.getElementById("map_save");
+		let mine = null;
 
 		function place(latlng) {
 			form.elements.lat.value = latlng.lat;
@@ -203,12 +203,12 @@ var maxxerMap;
 
 		map.on("click", function(e) { place(e.latlng); });
 
-		var locate = document.getElementById("map_locate");
+		const locate = document.getElementById("map_locate");
 		if(navigator.geolocation) {
 			locate.hidden = false;
 			locate.addEventListener("click", function() {
 				navigator.geolocation.getCurrentPosition(function(pos) {
-					var latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+					const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
 					place(latlng);
 					map.setView(latlng, 8);
 				});
@@ -218,7 +218,7 @@ var maxxerMap;
 	}
 
 	document.addEventListener("DOMContentLoaded", function() {
-		var el = document.getElementById("map");
+		const el = document.getElementById("map");
 		maxxerMap = el.hasAttribute("data-edit") ? edit(el) : view(el);
 	});
 })();
