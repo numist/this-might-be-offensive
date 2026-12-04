@@ -219,7 +219,7 @@ let maxxerMap;
 			rows.forEach(function (row) {
 				const name = row.querySelector("a").textContent.toLowerCase();
 				const seen = visible(markers[row.dataset.userid].marker.getLatLng());
-				// styles/map.css bolds these when the filter is off
+				// styles/map.css bullets these when the filter is off
 				row.toggleAttribute("data-in-view", seen);
 				row.hidden =
 					(q !== "" && name.indexOf(q) < 0) || (inView.checked && !seen);

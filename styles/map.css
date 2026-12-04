@@ -127,9 +127,18 @@
 	}
 }
 
-/* with the view filter off, the rows whose pin is on screen */
-.maxxerlist:has(header input[type="checkbox"]:not(:checked)) li[data-in-view] a {
-	font-weight: bold;
+/* with the view filter off, a bullet marks the rows whose pin is on screen.
+   every row keeps the bullet's space so names don't shift as the map moves;
+   inline-block keeps the link's underline off it. */
+.maxxerlist:has(header input[type="checkbox"]:not(:checked)) li a::before {
+	content: "•";
+	display: inline-block;
+	width: 1em;
+	visibility: hidden;
+}
+
+.maxxerlist:has(header input[type="checkbox"]:not(:checked)) li[data-in-view] a::before {
+	visibility: visible;
 }
 
 @media (width < 800px) {
