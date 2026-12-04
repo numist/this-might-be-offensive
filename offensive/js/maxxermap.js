@@ -198,18 +198,40 @@ let maxxerMap;
 		});
 
 		const filter = root.querySelector(".maxxerlist input[type=search]");
-		filter.hidden = false;
-		filter.addEventListener("input", function () {
-			const q = filter.value.trim().toLowerCase();
-			rows.forEach(function (row) {
-				row.hidden =
-					q !== "" &&
-					row
-						.querySelector("a")
-						.textContent.toLowerCase()
-						.indexOf(q) < 0;
+		const inView = root.querySelector(".maxxerlist input[type=checkbox]");
+		const nobody = root.querySelector(".maxxerlist ol + p");
+
+		// the map's view, in any of the world copies worldCopyJump scrolls
+		// through: near the date line its bounds run past ±180
+		function visible(latlng) {
+			const b = map.getBounds();
+			return [0, -360, 360].some(function (shift) {
+				return b.contains([latlng.lat, latlng.lng + shift]);
 			});
-		});
+		}
+
+		// a row shows if it matches the name filter and, unless that's
+		// unticked, its pin is inside the map's view
+		function applyFilters() {
+			const q = filter.value.trim().toLowerCase();
+			let shown = 0;
+			rows.forEach(function (row) {
+				const name = row.querySelector("a").textContent.toLowerCase();
+				row.hidden =
+					(q !== "" && name.indexOf(q) < 0) ||
+					(inView.checked &&
+						!visible(markers[row.dataset.userid].marker.getLatLng()));
+				if (!row.hidden) shown++;
+			});
+			nobody.hidden = shown > 0;
+		}
+
+		filter.hidden = false;
+		inView.parentElement.hidden = false;
+		filter.addEventListener("input", applyFilters);
+		inView.addEventListener("change", applyFilters);
+		map.on("moveend", applyFilters);
+		map.whenReady(applyFilters);
 
 		// get_userinfo.php's posse and referrer links call this
 		return { posseClick: focus };

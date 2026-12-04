@@ -51,9 +51,15 @@
 	header {
 		padding: 0 0 var(--spacing-xs);
 
-		input {
+		input[type="search"] {
 			box-sizing: border-box;
 			width: 100%;
+		}
+
+		/* "only maxxers in the map's view"; JS shows it, since without JS
+		   the list can't follow the map */
+		label {
+			font-weight: bold;
 		}
 
 		p {
@@ -61,6 +67,12 @@
 			color: var(--color-brand-medium);
 			font-size: smaller;
 		}
+	}
+
+	/* the in-view filter left nothing */
+	ol + p {
+		margin: 0;
+		padding: var(--spacing-xs) var(--spacing-sm);
 	}
 
 	/* scrolls on its own so the map and the filter stay put; a max, not a
