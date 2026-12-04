@@ -71,6 +71,7 @@
 						<button type="button" id="map_locate" hidden>use my current location</button>
 						<button type="submit" id="map_save" disabled>save</button>
 						<a href="<?= $map ?>">cancel</a>
+						<output for="map_locate"></output>
 					</p>
 				</form>
 <?php if($mine) { ?>

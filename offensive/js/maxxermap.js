@@ -204,14 +204,32 @@ let maxxerMap;
 		map.on("click", function(e) { place(e.latlng); });
 
 		const locate = document.getElementById("map_locate");
+		const said = form.querySelector("output");
+		// why the browser said no. it reports little beyond the code: a denial
+		// from a site setting, a browser privacy setting or the OS all look the
+		// same.
+		const WHY = {
+			1: "your browser said no. allow location for this site (or for the browser, in your OS settings) and try again, or just click the map.",
+			2: "your browser couldn't work out where you are. click the map instead.",
+			3: "that took too long. try again, or click the map."
+		};
 		if(navigator.geolocation) {
 			locate.hidden = false;
 			locate.addEventListener("click", function() {
+				locate.disabled = true;
+				said.value = "finding you...";
+				// it's saved to 0.1 degree, so a rough fix (wifi, IP) is
+				// plenty and a recent one will do
 				navigator.geolocation.getCurrentPosition(function(pos) {
 					const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+					locate.disabled = false;
+					said.value = "";
 					place(latlng);
 					map.setView(latlng, 8);
-				});
+				}, function(err) {
+					locate.disabled = false;
+					said.value = WHY[err.code] || err.message;
+				}, { enableHighAccuracy: false, maximumAge: 600000, timeout: 15000 });
 			});
 		}
 		return { posseClick: function() {} };
