@@ -507,7 +507,8 @@
 				<input type="hidden" id="fileid" name="fileid" value="<?= $upload->id() ?>"/>
 				<input type="hidden" name="c" value="comments"/>
 				<?= $context ? $context->hiddenFields() : "" ?>
-				<textarea name="comment" rows="12" cols="64"></textarea>
+				<!-- the blank placeholder lets the CSS tell when the box is empty -->
+				<textarea name="comment" rows="12" cols="64" placeholder=" "></textarea>
 			</p>
 				
 

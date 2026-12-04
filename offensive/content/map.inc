@@ -69,8 +69,8 @@
 					<p><b>click the map to put yourself there</b>, or drag your pin. it's saved to about 10 km, so nobody finds your house. probably.</p>
 					<p>
 						<button type="button" id="map_locate" hidden>use my current location</button>
+						<a class="button" href="<?= $map ?>">cancel</a>
 						<button type="submit" id="map_save" disabled>save</button>
-						<a href="<?= $map ?>">cancel</a>
 						<output for="map_locate"></output>
 					</p>
 				</form>

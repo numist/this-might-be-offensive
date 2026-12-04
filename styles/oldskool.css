@@ -13,6 +13,51 @@ body {
 	}
 }
 
+a.button.button, button, input[type=submit],
+input[type=file]::file-selector-button {
+	appearance: none;
+	border: none;
+	padding: 0.5em 1em;
+	min-width: 6em;
+	border-radius: 5px;
+	font-weight: bold;
+	
+
+	background: #eef;
+	color: #003;
+	box-shadow: inset 0px 0px 2px 0px black;
+	display: inline-block;
+	text-align: center;
+	text-decoration: none;
+	vertical-align: middle;
+	font: bold 13.333px / normal verdana, system-ui, sans-serif;
+	font-family: verdana;
+	cursor: pointer;
+	transition: all 0.2s;
+
+	&:hover {
+		background: #003;
+		color: #ccf;
+		box-shadow: inset 0px 2px 0 #669, inset 0 -1px 2px var(--link-accent, #f60);
+	}
+}
+
+/* & can't stand for a pseudo-element, so the nested :hover above skips the
+   file picker's button */
+input[type=file]::file-selector-button:hover {
+	background: #003;
+	color: #ccf;
+	box-shadow: inset 0px 2px 0 #669, inset 0 -1px 2px var(--link-accent, #f60);
+}
+
+/* nothing to send; dim the button and ignore clicks */
+#comment_form:has(textarea:placeholder-shown):not(:has(
+	#this_is_good:checked, #this_is_bad:checked, #tmbo:checked, #repost:checked, #subscribe:checked
+)) input[type=submit] {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
 a:link {
 	color: var(--color-link);
 }
