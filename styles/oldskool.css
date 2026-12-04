@@ -13,7 +13,9 @@ body {
 	}
 }
 
-a.button.button, button:not(.menuButton), input[type=submit],
+/* buttons that open a popover (the tab bar menus, link previews, collapsed vote
+   totals) and .linkbutton look like links or icons, not buttons */
+a.button.button, button:not([popovertarget], .linkbutton), input[type=submit],
 input[type=file]::file-selector-button {
 	appearance: none;
 	border: none;
