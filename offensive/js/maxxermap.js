@@ -89,7 +89,13 @@ var maxxerMap;
 			rows.forEach(function(r) { r.removeAttribute("aria-current"); });
 			if(row) {
 				row.setAttribute("aria-current", "true");
-				row.scrollIntoView({ block: "nearest" });
+				// scroll the list, not the page: scrollIntoView() moves every
+				// scrolling ancestor, which yanked the page back down to the
+				// list right after a click had scrolled up to the map
+				var list = row.parentElement.getBoundingClientRect();
+				var r = row.getBoundingClientRect();
+				if(r.top < list.top) row.parentElement.scrollTop -= list.top - r.top;
+				else if(r.bottom > list.bottom) row.parentElement.scrollTop += r.bottom - list.bottom;
 			}
 		}
 
@@ -131,7 +137,8 @@ var maxxerMap;
 			link.addEventListener("click", function(e) {
 				if(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 				e.preventDefault();
-				if(window.matchMedia("(width < 800px)").matches) {
+				// bring the map back into view if the page has scrolled past it
+				if(el.getBoundingClientRect().top < 0) {
 					el.scrollIntoView({ behavior: "smooth", block: "start" });
 				}
 				focus(row.dataset.userid);
