@@ -538,7 +538,9 @@
 		$userid = me()->id();
 		handle_errors();
 
-		$sql = "REPLACE INTO maxxer_locations (userid, x, y, mapversion) VALUES( $userid, $lat, $long, 'google' )";
+		// store about 10 km of precision (0.1 degree), enough to find a maxxer's city
+		// and too little to find their house.
+		$sql = "REPLACE INTO maxxer_locations (userid, x, y, mapversion) VALUES( $userid, ROUND($lat, 1), ROUND($long, 1), 'google' )";
 		$result = tmbo_query( $sql );
 		send(true);
 	}

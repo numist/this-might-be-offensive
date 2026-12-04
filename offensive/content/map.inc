@@ -1,6 +1,7 @@
 <?php
 
 	require_once( 'offensive/assets/tabs.inc' );
+	require_once( 'offensive/assets/core.inc' );
 	require_once( 'admin/mysqlConnectionInfo.inc' );
 	if(!isset($link) || !$link) $link = openDbConnection();
 	
@@ -12,47 +13,98 @@
 
 	function head()
 	{ 	?>
-		<script src="https://maps.googleapis.com/maps/api/js?sensor=false" type="text/javascript"></script>
 		<?php
+		CSS::add("/offensive/js/vendor/leaflet-1.9.4/leaflet.css");
+		CSS::add("/offensive/js/vendor/leaflet.markercluster-1.5.3/MarkerCluster.css");
 		CSS::add("/styles/map.css");
-		JS::add("/offensive/js/markermanager-1.2.js");
-		JS::add("/offensive/js/maps-3.0.js");
-		?>
-		<?php
+		JS::add("/offensive/js/vendor/leaflet-1.9.4/leaflet.js");
+		JS::add("/offensive/js/vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js");
+		JS::add("/offensive/js/vendor/protomaps-leaflet-5.1.0/protomaps-leaflet.js");
+		JS::add("/offensive/js/maxxermap.js");
+	}
+
+	// great-circle distance in km between two core_getlocation() rows
+	function mapDistance($a, $b)
+	{
+		$p1 = deg2rad($a['latitude']);
+		$p2 = deg2rad($b['latitude']);
+		$dl = deg2rad($b['longitude'] - $a['longitude']);
+		$c = sin($p1) * sin($p2) + cos($p1) * cos($p2) * cos($dl);
+		return 6371 * acos(max(-1, min(1, $c)));
 	}
 
 	function body()
 	{
-		?>
-	<div class="contentbox">
-		<div class="heading">
-			long time no see. do YOU know where YOUR maxxers are?
-		</div><?php
-		
 		global $activeTab;
 		$activeTab = "map";
-		tabs();
-		
-		$edit = (isset($_GET['action']) && ($_GET['action'] == 'edit')) ? true : false;
-		$userid = me()->id();
-?>
-		<div id="map" style="width: auto; height: 500px;"></div>
-<?php if(!$edit) {?>
-		<div id="sidebar" style="padding: 5px; width: auto; height: 250px; overflow: auto;"></div>
-<?php } else { ?>
-		<div id="sidebar" style="padding: 5px; width: auto; height: 250px; overflow: auto;">
-			<form action="#" onsubmit="maxxerMap.showAddress(this.address.value); return false">
-				<input type="text" size="35" name="address" onfocus="this.value=''" value="eg: Main Street 1, Smallville, Ohio" />
-				<input type="submit" value="Search" />
-			</form>
-		</div>
+
+		$edit = isset($_GET['action']) && $_GET['action'] == 'edit';
+		$mine = core_getlocation(array("userid" => me()->id()));
+		$mine = count($mine) ? $mine[0] : null;
+		$near = $mine && isset($_GET['sort']) && $_GET['sort'] == 'near';
+
+		$maxxers = array();
+		foreach(core_getlocation(array()) as $loc) {
+			if(me()->squelched($loc['userid'])) continue;
+			$loc['km'] = $mine ? mapDistance($mine, $loc) : null;
+			$maxxers[] = $loc;
+		}
+		usort($maxxers, $near
+			? fn($a, $b) => $a['km'] <=> $b['km']
+			: fn($a, $b) => strcasecmp($a['username'], $b['username']));
+
+		$map = Link::content("map");
+		?>
+	<div class="contentbox">
+		<div class="heading">time to do some stalker shit, eh?</div>
+		<?php tabs(); ?>
+		<div class="bluebox maxxermap">
+			<div class="maplayout">
+				<div id="map"<?= $edit ? ' data-edit' : '' ?>></div>
+<?php if($edit) { ?>
+				<form class="mapstatus" method="post" action="/offensive/map/user_add.php">
+					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
+					<input type="hidden" name="lat" value="<?= $mine ? htmlEscape($mine['latitude']) : '' ?>">
+					<input type="hidden" name="long" value="<?= $mine ? htmlEscape($mine['longitude']) : '' ?>">
+					<p><b>click the map to put yourself there</b>, or drag your pin. it's saved to about 10 km, so nobody finds your house. probably.</p>
+					<p>
+						<button type="button" id="map_locate" hidden>use my current location</button>
+						<button type="submit" id="map_save" disabled>save</button>
+						<a href="<?= $map ?>">cancel</a>
+						<output for="map_locate"></output>
+					</p>
+				</form>
+<?php if($mine) { ?>
+				<form class="mapstatus" method="post" action="/offensive/map/user_delete.php">
+					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
+					<p>or <button type="submit" class="linkbutton">take me off the map</button></p>
+				</form>
 <?php } ?>
-		<div id="map_edit" style="border: 1px solid var(--border-dark); padding: 0; margin: 0; text-align: center; background-color: var(--white); width: 100px; height: 15px;"><b><a href="<?= Link::content("map").($edit ? '">Back' : '&action=edit">Add/Edit') ?></a></b></div>
-		<script>
-			var mapEdit = <?= $edit ? 'true' : 'false' ?>;
-		</script>
+<?php } else { ?>
+				<p class="mapstatus"><a href="<?= $map ?>&amp;action=edit">set my location</a></p>
+<?php } ?>
+				<section class="maxxerlist" aria-label="maxxers on the map">
+					<header>
+						<input type="search" placeholder="find a maxxer" aria-label="find a maxxer" hidden>
+						<p><?= count($maxxers) ?> maxxers seen this year<?php if($mine) { ?>. sort:
+							<?= $near ? '<a href="'.$map.'">name</a>' : '<b>name</b>' ?> ·
+							<?= $near ? '<b>near me</b>' : '<a href="'.$map.'&amp;sort=near">near me</a>' ?><?php } ?></p>
+					</header>
+					<ol>
+<?php foreach($maxxers as $loc) {
+		$self = $loc['userid'] == me()->id(); ?>
+						<li data-userid="<?= htmlEscape($loc['userid']) ?>" data-lat="<?= htmlEscape($loc['latitude']) ?>" data-lon="<?= htmlEscape($loc['longitude']) ?>"<?= $self ? ' data-self' : '' ?>>
+							<a href="<?= Link::user($loc['userid']) ?>" title="<?= htmlEscape($loc['username']) ?>"><?= htmlEscape($loc['username']) ?></a>
+<?php if($loc['km'] !== null) { ?>
+							<span><?= $self ? 'you' : number_format($loc['km']).' km' ?></span>
+<?php } ?>
+						</li>
+<?php } ?>
+					</ol>
+				</section>
+			</div>
+		</div>
 	</div>
-		
 <?php
 	}
 ?>

@@ -34,8 +34,35 @@
 		return preg_match( "/^[a-z0-9_\-\.]+$/i", $uName );
 	}
 	
-	function isValidPassword( $pw ) {
-		return strlen($pw) >= 8;
+	// the one password rule, shared by registration, the settings change form and
+	// the reset form. callers pass the password through passwordInput() first.
+	define( "PASSWORD_MIN_LENGTH", 8 );
+
+	// the rule as shown beside the password fields.
+	function passwordRequirement() {
+		return PASSWORD_MIN_LENGTH . " characters minimum; not your username.";
+	}
+
+	// the errors passwordProblem() can return. each restates part of the rule,
+	// so a form showing one of them leaves out the passwordRequirement() hint.
+	define( "PASSWORD_TOO_SHORT", "Passwords need at least " . PASSWORD_MIN_LENGTH . " characters." );
+	define( "PASSWORD_IS_USERNAME", "Passwords can't be your username." );
+
+	function isPasswordRuleError( $message ) {
+		return in_array( $message, array( PASSWORD_TOO_SHORT, PASSWORD_IS_USERNAME ), true );
+	}
+
+	// null if the password is acceptable, otherwise the error to show.
+	// characters, not bytes, so the count matches the fields' minlength.
+	function passwordProblem( $pw, $username ) {
+		$pw = (string)$pw;
+		if( mb_strlen( $pw, "UTF-8" ) < PASSWORD_MIN_LENGTH ) {
+			return PASSWORD_TOO_SHORT;
+		}
+		if( strcasecmp( $pw, (string)$username ) == 0 ) {
+			return PASSWORD_IS_USERNAME;
+		}
+		return null;
 	}
 
 ?>

@@ -122,6 +122,11 @@ form.fieldform > :not(label, input, output) {
 	grid-column: 1 / -1;
 }
 
+/* a <small> is a note on the fields above it, so it lines up with the inputs. */
+form.fieldform > small {
+	grid-column: 2;
+}
+
 form.fieldform > [type="submit"] {
 	grid-column: 2;
 	justify-self: start;
