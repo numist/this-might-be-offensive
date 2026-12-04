@@ -62,7 +62,7 @@
 			<div class="maplayout">
 				<div id="map"<?= $edit ? ' data-edit' : '' ?>></div>
 <?php if($edit) { ?>
-				<form class="mapstatus" method="post" action="/offensive/map/user_add.php">
+				<form class="mapstatus" method="post" action="/offensive/map/user_add.php" autocomplete="off">
 					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
 					<input type="hidden" name="lat" value="<?= $mine ? htmlEscape($mine['latitude']) : '' ?>">
 					<input type="hidden" name="long" value="<?= $mine ? htmlEscape($mine['longitude']) : '' ?>">

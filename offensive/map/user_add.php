@@ -21,11 +21,16 @@ if($_SERVER['REQUEST_METHOD'] != 'POST' || !csrfValid()) {
 // users can only change their own location.
 $user = me()->id();
 
-$lat = (isset($_POST['lat']) && is_numeric($_POST['lat'])) ? $_POST['lat'] : "";
-if($lat == "") trigger_error("no latitude set", E_USER_ERROR);
+$lat = (isset($_POST['lat']) && is_numeric($_POST['lat'])) ? (float)$_POST['lat'] : null;
+$long = (isset($_POST['long']) && is_numeric($_POST['long'])) ? (float)$_POST['long'] : null;
 
-$long = (isset($_POST['long']) && is_numeric($_POST['long'])) ? $_POST['long'] : "";
-if($long == "") trigger_error("no longitude set", E_USER_ERROR);
+// a save with no pin placed (the browser kept the save button enabled from an
+// earlier visit, or JS never ran) has nothing to store: back to the edit page
+// rather than an error.
+if($lat === null || $long === null || abs($lat) > 90 || abs($long) > 180) {
+	header("Location: ".Link::content("map")."&action=edit", true, 303);
+	exit;
+}
 
 // store about 10 km of precision (0.1 degree), enough to find a maxxer's city
 // and too little to find their house.
