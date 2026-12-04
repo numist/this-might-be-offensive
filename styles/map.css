@@ -127,18 +127,26 @@
 	}
 }
 
-/* with the view filter off, a bullet marks the rows whose pin is on screen.
-   every row keeps the bullet's space so names don't shift as the map moves;
-   inline-block keeps the link's underline off it. */
-.maxxerlist:has(header input[type="checkbox"]:not(:checked)) li a::before {
-	content: "•";
+/* setup for indicating the list items currently visible in the map view */
+.maxxerlist li a::before {
+	content: "";
+	width: 0;
+	height: 0;
+	border-radius: 50%;
+	margin-inline: 0;
+	vertical-align: middle;
 	display: inline-block;
-	width: 1em;
-	visibility: hidden;
+	background: var(--color-brand, #336);
+	box-shadow: 0 0 0 0 white;
+	transition: all .2s;
 }
 
-.maxxerlist:has(header input[type="checkbox"]:not(:checked)) li[data-in-view] a::before {
-	visibility: visible;
+/* indicate the list items currently visible in the map view */
+.maxxerlist li[data-in-view] a::before {
+	width: 0.6em;
+	height: 0.6em;
+	margin-inline: 2px 0.75em;
+	box-shadow: 0 0 0 2px white;
 }
 
 @media (width < 800px) {
