@@ -335,8 +335,9 @@ function loginWithUserPass($params) {
 		list($name, $pw) = $params;
 
 		// attempt login using u/p, if available
-   	$encrypted_pw = sha1( $pw );
-		$query = "SELECT userid FROM users WHERE username = '" . sqlEscape($name) . "' AND password = '" . $encrypted_pw . "'";
+		// hex digests, safe to inline.
+		$hashes = "'" . implode("','", passwordHashes($pw)) . "'";
+		$query = "SELECT userid FROM users WHERE username = '" . sqlEscape($name) . "' AND password IN ($hashes)";
 		$result = tmbo_query($query);
 		if(mysqli_num_rows($result) > 0) {
 			$userid = array_top(mysqli_fetch_assoc($result));

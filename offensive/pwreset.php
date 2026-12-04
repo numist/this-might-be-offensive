@@ -8,12 +8,21 @@
 	require_once( "offensive/assets/validationFunctions.inc" );
 	require_once( 'offensive/assets/functions.inc' );
 	
+	// shown above the reset form when a submitted password is turned down.
+	$resetMessage = null;
+
 	if( isset($_REQUEST['x2']) ) {
-		$code = $_REQUEST['x2'];
-		$pw = $_REQUEST['password'];
-		
-		if( ($row = userRowFromCode( $_REQUEST['x2'] )) && isValidPassword( $pw ) && $pw == $_REQUEST['password2'] ) {
-			
+		$pw = passwordInput( isset($_REQUEST['password']) ? $_REQUEST['password'] : "" );
+		$pw2 = passwordInput( isset($_REQUEST['password2']) ? $_REQUEST['password2'] : "" );
+
+		if( !($row = userRowFromCode( $_REQUEST['x2'] )) ) {
+			// falls through to the request form below.
+			$resetMessage = "That reset link is invalid or has expired. Request a new one below.";
+		} else if( ($problem = passwordProblem( $pw, $row['username'] )) !== null ) {
+			$resetMessage = $problem;
+		} else if( $pw !== $pw2 ) {
+			$resetMessage = "The passwords don't match.";
+		} else {
 			$uid = $row['userid'];
 
             $encrypted_pw = sha1( $pw );
@@ -22,9 +31,7 @@
 			
 			tmbo_query( $sql );
 			header( "Location: ./logn.php" );
-		}	
-		else {
-			echo "There was a problem with your request. (Possibly unacceptable password or the entries didn't match.)";
+			exit;
 		}
 	}
 
@@ -76,7 +83,7 @@ https://thismight.be/offensive/pwreset.php?x=".urlencode( $code )."
 		return $code;
 	}
 
-	function emitResetForm( $code ) {
+	function emitResetForm( $code, $message ) {
 	?>
 		<span class="small">
 			<form action="<?= $_SERVER['SCRIPT_NAME']?>" method="post">
@@ -84,16 +91,22 @@ https://thismight.be/offensive/pwreset.php?x=".urlencode( $code )."
 				<input type="hidden" name="x" value="<?= $code ?>"/>
 				<table>
 					<tr>
-						<td colspan="2"><?php echo isset($login_message) ? $login_message : ""; ?></td>
+						<td colspan="2" role="status"><?= $message === null ? "" : htmlEscape( $message ) ?></td>
 					</tr>
 					<tr>
 						<td class="label">new password:</td>
-						<td><input type="password" name="password" size="12"/></td>
+						<td><input type="password" name="password" size="12" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="password_rule" required/></td>
 					</tr>
 					<tr>
 						<td class="label">again:</td>
-						<td><input type="password" name="password2" size="12"/></td>
-					</tr>					
+						<td><input type="password" name="password2" size="12" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="password_rule" required/></td>
+					</tr>
+					<?php if( $message === null || !isPasswordRuleError( $message ) ) { ?>
+					<tr>
+						<td></td>
+						<td id="password_rule"><?= htmlEscape( passwordRequirement() ) ?></td>
+					</tr>
+					<?php } ?>
 					<tr>
 						<td colspan="2" class="submitcell">
 							<input type="submit" class="button" value="do it."/>
@@ -107,13 +120,13 @@ https://thismight.be/offensive/pwreset.php?x=".urlencode( $code )."
 	}
 
 	
-	function sendMessageForm() {
+	function sendMessageForm( $message ) {
 	?>
 		<span class="small">
 			<form action="<?= $_SERVER['SCRIPT_NAME']?>" method="post">
 				<table>
 					<tr>
-						<td colspan="2"><?php echo isset($login_message) ? $login_message : ""; ?></td>
+						<td colspan="2" role="status"><?= $message === null ? "" : htmlEscape( $message ) ?></td>
 					</tr>
 					<tr>
 						<td class="label">user name:</td>
@@ -180,9 +193,9 @@ https://thismight.be/offensive/pwreset.php?x=".urlencode( $code )."
 							sendResetEmail( $_REQUEST['username'] );
 						}
 						else if( isset( $_REQUEST['x'] ) && userRowFromCode( $_REQUEST['x'] ) ) {
-							emitResetForm( $_REQUEST['x'] );
+							emitResetForm( $_REQUEST['x'], $resetMessage );
 						} else {
-							sendMessageForm( );
+							sendMessageForm( $resetMessage );
 						}
 					?>
 					

@@ -92,6 +92,38 @@ function tmbo_hash_equals($known, $given) {
 	return $diff === 0;
 }
 
+/* passwords are trimmed everywhere they're set or checked, so stray spaces
+ * from autofill or a paste don't matter.
+ */
+function passwordInput($pw)
+{
+	return trim((string)$pw);
+}
+
+/* the hashes that count as a match for a typed password: the trimmed one,
+ * and the untrimmed one for passwords set before trimming, when only
+ * registration trimmed. no rehash, so a legacy password keeps working until
+ * its owner changes it.
+ */
+function passwordHashes($pw)
+{
+	$hashes = array(sha1(passwordInput($pw)));
+	if((string)$pw !== passwordInput($pw)) {
+		$hashes[] = sha1((string)$pw);
+	}
+	return $hashes;
+}
+
+function passwordMatches($storedHash, $pw)
+{
+	$match = false;
+	foreach(passwordHashes($pw) as $hash) {
+		// no early exit, so timing doesn't say which form matched.
+		$match = tmbo_hash_equals((string)$storedHash, $hash) || $match;
+	}
+	return $match;
+}
+
 /* per-session value proving a request was built by one of our own pages.
  *
  * the session cookie answers "who is this", and the browser attaches it to any

@@ -18,7 +18,8 @@
 
 	$message = null;
 	$username = isset($_POST['howsername']) ? trim( $_POST['howsername'] ) : "";
-	$password = isset($_POST['password']) ? trim( $_POST['password'] ) : "";
+	$password = passwordInput( isset($_POST['password']) ? $_POST['password'] : "" );
+	$password2 = passwordInput( isset($_POST['password2']) ? $_POST['password2'] : "" );
 	$referralcode = isset($_POST['referralcode']) ? trim( $_POST['referralcode'] ) : "";
 	
 	$accountCreated = false;
@@ -28,7 +29,7 @@
 
 	function handleAccountRequest() {
 		
-		global $username, $password, $referralcode, $accountCreated;
+		global $username, $password, $password2, $referralcode, $accountCreated;
 		
 		$message = null;
 		
@@ -38,24 +39,25 @@
 			return $emailValidation;
 		}
 		
-		if( isValidUsername( $username )
-				&& isValidPassword( $password )
-				&& $username != $password )
-		{
-			
-			$result = createAccount( $username, $password, $referralcode );
-			if( $result == "OK" ) {
-				$message = new statusMessage( true, "Account created." );
-				$accountCreated = true;
-			} else {
-				$message = new statusMessage( false, $result );
-			}
-			
+		if( !isValidUsername( $username ) ) {
+			return new statusMessage( false, "Usernames may only contain letters, numbers, underscores, periods and dashes." );
 		}
-		else {
-			$message = new statusMessage( false, "Invalid username or password. Passwords must be at least 5 characters long and may consist of letters, numbers, underscores, periods, and dashes. Passwords must not be the same as your username." );
+		$problem = passwordProblem( $password, $username );
+		if( $problem !== null ) {
+			return new statusMessage( false, $problem );
 		}
-		
+		if( $password !== $password2 ) {
+			return new statusMessage( false, "The passwords don't match." );
+		}
+
+		$result = createAccount( $username, $password, $referralcode );
+		if( $result == "OK" ) {
+			$message = new statusMessage( true, "Account created." );
+			$accountCreated = true;
+		} else {
+			$message = new statusMessage( false, $result );
+		}
+
 		return $message;
 	
 	}
@@ -176,7 +178,7 @@
 
 			<?php if( ! $accountCreated ) { ?>
 				<span class="small" >
-					<div style="width:400px;margin-bottom:12px;"><?= $message != null ? $message->message : "" ?></div>
+					<div style="max-width:400px;margin-bottom:12px;"><?= $message != null ? $message->message : "" ?></div>
 					<form name="newaccount" action="<?php echo $_SERVER['SCRIPT_NAME']?>" method="post" onSubmit="return checkPasswords()" method="post">
 						<table>
 							<tr>
@@ -185,12 +187,18 @@
 							</tr>
 							<tr>
 								<td class="label">password:</td>
-								<td><input type="password" name="password" size="20"/></td>
+								<td><input type="password" name="password" size="20" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="password_rule" required/></td>
 							</tr>
 							<tr>
 								<td class="label">repeat password:</td>
-								<td><input type="password" name="password2" size="20"/></td>
+								<td><input type="password" name="password2" size="20" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="password_rule" required/></td>
 							</tr>
+							<?php if( $message == null || !isPasswordRuleError( $message->message ) ) { ?>
+							<tr>
+								<td></td>
+								<td id="password_rule"><?= htmlEscape(passwordRequirement()) ?></td>
+							</tr>
+							<?php } ?>
 							<tr>
 								<td class="label">email:</td>
 								<td><input type="text" name="email" size="20" value="<?= isset($email) ? $email : "" ?>"/></td>

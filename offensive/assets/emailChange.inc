@@ -72,7 +72,7 @@
 		}
 
 		$row = emailChangeUserRow( me()->id() );
-		if( !$row || !tmbo_hash_equals( $row['password'], sha1( (string)$password ) ) ) {
+		if( !$row || !passwordMatches( $row['password'], $password ) ) {
 			failedLogIn( me()->username() );
 			return new statusMessage( false, "Wrong password." );
 		}
