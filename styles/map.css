@@ -56,7 +56,7 @@
 			width: 100%;
 		}
 
-		/* "only maxxers in the map's view"; JS shows it, since without JS
+		/* "filter to current map view"; JS shows it, since without JS
 		   the list can't follow the map */
 		label {
 			font-weight: bold;

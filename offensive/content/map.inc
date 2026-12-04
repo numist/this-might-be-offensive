@@ -86,7 +86,7 @@
 				<section class="maxxerlist" aria-label="maxxers on the map">
 					<header>
 						<input type="search" placeholder="find a maxxer" aria-label="find a maxxer" hidden>
-						<label hidden><input type="checkbox" checked> only maxxers in the map's view</label>
+						<label hidden><input type="checkbox" checked> filter to current map view</label>
 						<p><?= count($maxxers) ?> maxxers seen this year<?php if($mine) { ?>. sort:
 							<?= $near ? '<a href="'.$map.'">name</a>' : '<b>name</b>' ?> ·
 							<?= $near ? '<b>near me</b>' : '<a href="'.$map.'&amp;sort=near">near me</a>' ?><?php } ?></p>
