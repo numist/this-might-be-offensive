@@ -81,7 +81,7 @@
 				</form>
 <?php } ?>
 <?php } else { ?>
-				<p class="mapstatus"><a href="<?= $map ?>&amp;action=edit">set my location</a></p>
+				<p class="mapstatus"><a class="button" href="<?= $map ?>&amp;action=edit">set my location</a></p>
 <?php } ?>
 				<section class="maxxerlist" aria-label="maxxers on the map">
 					<header>
