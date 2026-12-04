@@ -127,6 +127,11 @@
 	}
 }
 
+/* with the view filter off, the rows whose pin is on screen */
+.maxxerlist:has(header input[type="checkbox"]:not(:checked)) li[data-in-view] a {
+	font-weight: bold;
+}
+
 @media (width < 800px) {
 	#map {
 		aspect-ratio: 1;
