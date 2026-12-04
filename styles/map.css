@@ -39,6 +39,12 @@
 	a {
 		color: var(--color-link);
 	}
+
+	/* leaflet spaces popup paragraphs 1.3em apart; the popup's lines read
+	   as one block */
+	.leaflet-popup-content p {
+		margin: var(--spacing-xs) 0 0;
+	}
 }
 
 .maxxerlist {

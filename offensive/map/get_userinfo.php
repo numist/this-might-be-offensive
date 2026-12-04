@@ -44,6 +44,11 @@ if($referer) {
 	}
 }
 
+// when they last loaded a page, as on their profile
+$seen = $user->timestamp();
+$seen = $seen ? "last seen <time datetime='".htmlEscape($seen)."' title='".date("F j, Y", strtotime($seen))."'>"
+                .time_ago($seen)." ago</time>" : "";
+
 // we have all the info, render.
 ?>
 <div style="overflow: hidden;">
@@ -54,6 +59,8 @@ if($referer) {
 				<td><h2><a style="text-decoration: none;" href="<?= Link::user($user) ?>">&nbsp;&nbsp;<?= $user->username() ?></a></h2></td>
 			</tr>
 		</table>
-		<?= $refer ?>
+<?php foreach(array($refer, $seen) as $line) if($line) { ?>
+		<p><?= $line ?></p>
+<?php } ?>
 	</div>
 </div>
