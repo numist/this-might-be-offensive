@@ -32,6 +32,8 @@
 	<div class="<?= cssFor('audio') ?>"><a href="<?= Link::content("audio") ?>">audio</a></div>	
 	<div class="<?= cssFor('yearbook') ?>"><a href="<?= Link::content("yearbook") ?>">yearbook</a></div>	
 	<div class="<?= cssFor('search') ?>"><a href="<?= Link::content("search") ?>">search</a></div>
+	<?php /* desktop reaches the map from the sidebar, which phones hide */ ?>
+	<div class="<?= cssFor('map') ?>"><a href="<?= Link::content("map") ?>">map</a></div>
 </div>
 
 <div id="youMenu" class="menu youMenu" popover>
