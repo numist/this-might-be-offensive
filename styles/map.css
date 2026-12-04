@@ -23,15 +23,14 @@
 	cursor: pointer;
 }
 
-/* map and list side by side, the list scrolling inside the map's height */
+/* map on top, the list under it */
 .maplayout {
 	display: grid;
-	grid-template-columns: 1fr 13rem;
 	gap: var(--spacing-sm);
 }
 
 #map {
-	aspect-ratio: 4 / 3;
+	aspect-ratio: 16 / 10;
 	/* about the basemap's water, so tiles still loading don't flash */
 	background: #80deea;
 	font: inherit;
@@ -43,11 +42,6 @@
 }
 
 .maxxerlist {
-	display: flex;
-	flex-direction: column;
-	/* the map sets the row's height; the list scrolls within it */
-	contain: size;
-
 	header {
 		padding: 0 0 var(--spacing-xs);
 
@@ -63,7 +57,10 @@
 		}
 	}
 
+	/* scrolls on its own so the map and the filter stay put; a max, not a
+	   height, so a short list doesn't leave a gap */
 	ol {
+		max-height: 50dvh;
 		margin: 0;
 		padding: 0;
 		overflow-y: auto;
@@ -114,33 +111,12 @@
 }
 
 @media (width < 800px) {
-	.maplayout {
-		grid-template-columns: 1fr;
-	}
-
 	#map {
 		aspect-ratio: 1;
 	}
 
-	/* on phones the list flows with the page: a scroll box inside a scrolling
-	   page traps thumbs. the filter stays pinned while you scroll. */
-	.maxxerlist {
-		contain: none;
-
-		header {
-			position: sticky;
-			top: 0;
-			z-index: 1;
-			background: var(--color-brand-light);
-		}
-
-		ol {
-			overflow: visible;
-		}
-
-		li {
-			padding-block: var(--spacing-sm);
-		}
+	.maxxerlist li {
+		padding-block: var(--spacing-sm);
 	}
 }
 
