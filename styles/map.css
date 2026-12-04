@@ -1,0 +1,176 @@
+/* the maxxer world map, ?c=map (offensive/content/map.inc,
+   offensive/js/maxxermap.js) */
+
+.maxxermap {
+	padding: var(--spacing-sm);
+}
+
+/* "set my location", or the edit controls, under the map */
+.mapstatus {
+	margin: var(--spacing-sm) 0 0;
+
+	p {
+		margin: 0 0 var(--spacing-xs);
+	}
+}
+
+/* "take me off the map" is a form button so it works without JS and can't be
+   triggered from another site, but reads as a link */
+.linkbutton {
+	all: unset;
+	color: var(--color-link);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* map and list side by side, the list scrolling inside the map's height */
+.maplayout {
+	display: grid;
+	grid-template-columns: 1fr 13rem;
+	gap: var(--spacing-sm);
+}
+
+#map {
+	aspect-ratio: 4 / 3;
+	/* about the basemap's water, so tiles still loading don't flash */
+	background: #80deea;
+	font: inherit;
+
+	/* leaflet colors links its own teal; use ours, popups included */
+	a {
+		color: var(--color-link);
+	}
+}
+
+.maxxerlist {
+	display: flex;
+	flex-direction: column;
+	/* the map sets the row's height; the list scrolls within it */
+	contain: size;
+
+	header {
+		padding: 0 0 var(--spacing-xs);
+
+		input {
+			box-sizing: border-box;
+			width: 100%;
+		}
+
+		p {
+			margin: var(--spacing-xs) 0 0;
+			color: var(--color-brand-medium);
+			font-size: smaller;
+		}
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		overflow-y: auto;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--spacing-sm);
+		padding: var(--spacing-xs) var(--spacing-sm);
+
+		/* rows the filter hides; display: flex would otherwise win */
+		&[hidden] {
+			display: none;
+		}
+
+		/* striped like comments and the image list: odd rows on the
+		   bluebox's --color-brand-light. counts only the rows the filter
+		   leaves. */
+		&:nth-child(odd of :not([hidden])) {
+			background: var(--color-brand-light-alt);
+		}
+
+		/* the row whose popup is open */
+		&[aria-current] {
+			box-shadow: inset 3px 0 var(--orange);
+			font-weight: bold;
+		}
+
+		/* one line per maxxer: usernames run to 50 characters, so a long
+		   one is cut short with an ellipsis (the full name is its title)
+		   rather than wrapping the row */
+		a {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		span {
+			color: var(--color-brand-medium);
+			font-size: smaller;
+			white-space: nowrap;
+		}
+	}
+}
+
+@media (width < 800px) {
+	.maplayout {
+		grid-template-columns: 1fr;
+	}
+
+	#map {
+		aspect-ratio: 1;
+	}
+
+	/* on phones the list flows with the page: a scroll box inside a scrolling
+	   page traps thumbs. the filter stays pinned while you scroll. */
+	.maxxerlist {
+		contain: none;
+
+		header {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			background: var(--color-brand-light);
+		}
+
+		ol {
+			overflow: visible;
+		}
+
+		li {
+			padding-block: var(--spacing-sm);
+		}
+	}
+}
+
+/* pins and clusters: plain CSS dots instead of image icons */
+.mappin,
+.mapcluster {
+	box-sizing: border-box;
+	border: 2px solid white;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+.mappin {
+	background: var(--color-link);
+
+	&.self {
+		background: var(--orange);
+	}
+
+	/* the pin of the list row under the pointer */
+	&.highlight {
+		outline: 3px solid var(--orange);
+	}
+}
+
+.mapcluster {
+	display: grid;
+	place-items: center;
+	background: var(--color-brand);
+	color: white;
+	font-weight: bold;
+	font-size: 12px;
+}

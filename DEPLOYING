@@ -172,6 +172,27 @@ isk_port are read only when it is on.
 
 
 ###############################################################################
+MAP TILES
+###############################################################################
+
+The maxxer world map (?c=map) draws its basemap from one file,
+offensive/map/tiles/world.pmtiles. It is gitignored, so every checkout needs its
+own copy: run scripts/fetch-map-tiles.sh on the host. Without it the map shows
+pins on a blank background and nothing else breaks.
+
+The file is a Protomaps world extract of OpenStreetMap, served as a static file.
+The browser reads it with HTTP range requests (nginx and Apache answer those for
+static files by default), so nothing loads from a third party at runtime. Each
+zoom level costs about 2.5 to 3 times the one before: maxzoom 8 is about 570 MB,
+9 about 1.6 GB, 10 about 3.8 GB (December 2026 builds). The script defaults to 8.
+The map reads the depth from the file's header and stretches the deepest tiles
+three zooms further, so a different extract needs no code change.
+
+The data is a snapshot and never updates by itself. Rerunning the script
+replaces it; once a year is plenty for a map of cities.
+
+
+###############################################################################
 THE TOKENS TABLE IS NOT WHAT IT LOOKS LIKE
 ###############################################################################
 

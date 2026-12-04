@@ -12,6 +12,11 @@ Getting Started (Docker)
 6. Point your browser to [`https://localhost/offensive`](https://localhost/offensive/) (accept the self-signed certificate warning)
 7. Log in as `admin`/`[nsfw]`
 
+The maxxer world map needs a basemap file that isn't in git. With the
+[pmtiles CLI](https://github.com/protomaps/go-pmtiles/releases) installed
+(`brew install pmtiles`), `scripts/fetch-map-tiles.sh 6` downloads a 45 MB
+world extract. Without it the map shows pins on a blank background.
+
 To include cron jobs (for zip file creation and cleanup):
 
 ```bash
