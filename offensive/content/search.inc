@@ -136,7 +136,10 @@
 	function body() {
 ?>
 <div class="contentbox">
-	<div class="heading">both hands and a flashlight.</div>
+	<div class="heading"><?php
+		require("offensive/data/searchQuips.inc");
+		echo $quip;
+	?></div>
 	<?php tabs(); ?>
 	<div class="bluebox">
 
