@@ -65,7 +65,13 @@
 			}
 		}
 
+		let chosen = false;
 		function choose(option) {
+			// pointerup and click can both arrive for one press
+			if(chosen) {
+				return;
+			}
+			chosen = true;
 			input.value = option.textContent;
 			lastQuery = input.value;
 			close();
@@ -95,6 +101,11 @@
 				// aborted by a newer query, or offline: keep what's shown
 			});
 		}
+
+		// a page restored from the back/forward cache can pick again
+		window.addEventListener("pageshow", function() {
+			chosen = false;
+		});
 
 		input.addEventListener("input", function() {
 			clearTimeout(timer);
@@ -131,9 +142,24 @@
 
 		input.addEventListener("blur", close);
 
-		// keep focus in the box while picking, so blur doesn't close the list first
+		// keep focus in the box while picking, so blur doesn't close the list
+		// first. ios webkit then never sends the tap's click (a prevented
+		// pointerdown cancels it), so a press and release on the same name
+		// picks it. click stays for screen readers, which send only a click.
+		let pressed = null;
 		list.addEventListener("pointerdown", function(e) {
 			e.preventDefault();
+			pressed = e.target.closest("[role=option]");
+		});
+		list.addEventListener("pointerup", function(e) {
+			const option = e.target.closest("[role=option]");
+			if(option && option == pressed) {
+				choose(option);
+			}
+			pressed = null;
+		});
+		list.addEventListener("pointercancel", function() {
+			pressed = null;
 		});
 		list.addEventListener("click", function(e) {
 			const option = e.target.closest("[role=option]");
