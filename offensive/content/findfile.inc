@@ -5,12 +5,17 @@
 	require_once( 'offensive/assets/functions.inc' );
 	require_once('offensive/assets/classes.inc');
 	require_once('offensive/assets/tabs.inc');
+	require_once('offensive/assets/searchForms.inc');
 
 	function start() {
 		mustLogIn();
 		
 		if(!isset($_REQUEST['findfile']))
 			header("Location: ./");
+	}
+
+	function head() {
+		JS::add("/offensive/js/finduser.js");
 	}
 
 	function body() {
@@ -47,14 +52,9 @@
 		tabs();
 	?>
 	<div class="bluebox">
-		<div class="entry">
-			<form class="searchform" action="./">
-				<input type="text" name="findfile" value="<?= htmlEscape($find) ?>"/>
-				<input type="hidden" name="c" value="findfile"/>
-				<input type="submit" class="small" value="find file or topic"/>
-			</form>
-		</div>
 <?php
+		searchForms("", "date_desc");
+
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
 		} else {
