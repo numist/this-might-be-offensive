@@ -53,11 +53,12 @@
 		global $activeTab;
 		$activeTab = "search";
 		tabs();
+		searchFormsBox("", "date_desc", $quips[$quip], true);
 	?>
+</div>
+<div class="contentbox">
 	<div class="bluebox">
 <?php
-		searchForms("", "date_desc", $quips[$quip]);
-
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
 		} else {
