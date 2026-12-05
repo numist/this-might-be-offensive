@@ -97,37 +97,25 @@
 				<div class="heading"><?php
 				  // changeblog special header
 					if($upload->id() == "211604") { ?>
-						<a class="heading" href="<?= Link::content("changeblog") ?>">changeblog</a>
-						<br/><span style="color:var(--link-user)">beat to fit. paint to match.</span><br/>
+						<a href="<?= Link::content("changeblog") ?>">changeblog</a>
+						<br/><span class="blame">beat to fit. paint to match.</span><br/>
 				<?php } else if( $upload->type() == 'topic' ) {
 						$prefix = $upload->uploader()->status() == "admin" ? "" : "don't blame me,"; ?>
-						<a class="heading" href="<?= Link::thread($upload) ?>"><?= $upload->htmlFilename(); ?></a>
-							<br/><span style="color:var(--link-user)"><?= $prefix ?> <?= $upload->uploader()->htmlUsername() ?> started it.</span><br/>
+						<a href="<?= Link::thread($upload) ?>"><?= $upload->htmlFilename(); ?></a>
+							<br/><span class="blame"><?= $prefix ?> <?= $upload->uploader()->htmlUsername() ?> started it.</span><br/>
 				<?php } else { ?>
-						<a class="heading" href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename(); ?></a><br/><span style="color:var(--link-user)">uploaded by <?= $upload->uploader()->htmlUsername() ?></span><br/>
+						<a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename(); ?></a><br/><span class="blame">uploaded by <?= $upload->uploader()->htmlUsername() ?></span><br/>
 				<?php } ?>
 				</div>
-			<div class="entry">
-			<?= $comment->HTMLcomment(); ?><br/>
-
-				<div class="timestamp"><a href="<?= Link::comment($comment) ?>"><?= $comment->timestamp() ?></a></div>
-				&raquo; <?= $comment->commenter()->htmlUsername() ?>
-
 			<?php
-
-			if( $comment->vote() ) {
-				echo "<span class='vote'> [ " . $comment->vote() . " ]</span>";
-			}
-
-			if( $comment->tmbo() ) {
-				?><span class="vote"> [ this might be offensive ]</span><?php
-			}
-
-			if( $comment->tiar() ) {
-				?><span class="vote"> [ this is a repost ]</span><?php
-			}
+			// the comments page's markup (templates/comment.inc). it tallies
+			// votes across a thread, which means nothing here, so each result
+			// starts from zero.
+			global $numgood, $numbad;
+			$numgood = $numbad = 0;
+			require("offensive/templates/comment.inc");
 			?>
-			</div></div>
+			</div>
 			<?php
 		}
 
