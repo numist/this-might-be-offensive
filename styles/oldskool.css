@@ -357,7 +357,9 @@ form.fieldform > [type="submit"] {
 	background: var(--color-brand-light-alt);
 }
 
-#commentList {
+/* comments on the comments page, and comment search results, which show
+	each comment in its own box under the thread's heading (content/search.inc) */
+:is(#commentList, .contentbox > article.entry) {
 	.userLink {
 		color: var(--color-brand-medium, #669);
 	}
@@ -373,7 +375,7 @@ form.fieldform > [type="submit"] {
 		}
 	}
 
-	.entry {
+	&:is(article), .entry {
 		.comment_votes {
 			color: var(--color-brand-medium, #669);
 		}
