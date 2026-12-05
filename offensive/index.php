@@ -115,6 +115,7 @@ $timelimit = 10;
 	CSS::add("/styles/main_nav.css");
 	CSS::add("/styles/grid.css");
 	CSS::add("/styles/oldskool.css");
+	CSS::add("/styles/forms.css");
 	JS::add("/offensive/js/jquery-1.7.1.min.js");
 	JS::add("/offensive/js/tmbolib.js");
 	JS::add("/offensive/js/unread.js");

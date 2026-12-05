@@ -146,29 +146,29 @@
 
 		?>
 		<div class="entry">
-				<form action="./">
+				<form class="searchform" action="./">
 					<input type="hidden" name="c" value="search"/>
 					<input type="text" name="find" value="<?= htmlspecialchars($find) ?>" aria-describedby="find-hint"/>
-					<select name="sort" aria-label="sort by">
+					<select name="sort" aria-label="sort by" class="small">
 						<option value="date_desc">newest first</option>
 						<option value="relevance"<?= $sort == "relevance" ? " selected" : "" ?>>best match</option>
 					</select>
-					<input type="submit" value="search comments"/>
-					<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "have you checked your butthole?"</small></div>
+					<input type="submit" class="small" value="search comments"/>
 				</form>
+				<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "have you checked your butthole?"</small></div>
 		</div>
 		<div class="entry">
-		<form action="finduser.php">
+		<form class="searchform" action="finduser.php">
 			<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>"/>
-			<input type="submit" value="find user"/>
+			<input type="submit" class="small" value="find user"/>
 		</form>
 
 		</div>
 		<div class="entry">
-		<form action="./">
+		<form class="searchform" action="./">
 			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"/>
 			<input type="hidden" name="c" value="findfile"/>
-			<input type="submit" value="find file or topic"/>
+			<input type="submit" class="small" value="find file or topic"/>
 		</form>
 		</div>
 		<?php

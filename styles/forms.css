@@ -1,0 +1,48 @@
+/* buttons that open a popover (the tab bar menus, link previews, collapsed vote
+   totals) and .linkbutton look like links or icons, not buttons */
+a.button.button, button:not([popovertarget], .linkbutton), input[type=submit],
+input[type=file]::file-selector-button, select {
+	appearance: none;
+	border: none;
+	padding: 0.5em 1em;
+	min-width: 6em;
+	border-radius: min(0.25em, 5px);
+	font-weight: bold;
+	background: var(--color-brand-lighter, #eef);
+	color: var(--color-brand-dark, #003);
+	box-shadow: inset 0px 0px 1px 0px black;
+	display: inline-flex;
+	text-align: center;
+	text-decoration: none;
+	vertical-align: middle;
+	font: bold 13.333px / normal verdana, system-ui, sans-serif;
+	font-family: verdana;
+	cursor: pointer;
+	transition: all 0.2s;
+
+	&:hover {
+		background: var(--color-brand-dark, #003);
+		color: var(--color-brand-light, #ccf);
+		box-shadow: inset 0px 1px 0 var(--color-brand-medium, #669), inset 0 -1px 2px var(--link-accent, #f60);
+	}
+}
+
+select {
+	appearance: base-select;
+	flex: 0 0 auto;
+}
+
+.searchform {
+	display: flex;
+	gap: var(--spacing, 1em);
+	flex-wrap: wrap;
+
+	input[type=text] {
+		flex: 1;
+	}
+}
+
+:is(button, .button, input[type=submit], select).small {
+	font-size: inherit;
+	box-shadow: none;
+}
