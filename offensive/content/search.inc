@@ -163,8 +163,10 @@
 		</div>
 		<div class="entry">
 		<form class="searchform" action="finduser.php">
-			<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>" list="finduser-names" autocomplete="off"/>
-			<datalist id="finduser-names"></datalist>
+			<div>
+				<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>" autocomplete="off"/>
+				<ul id="finduser-names" role="listbox" aria-label="matching users" hidden></ul>
+			</div>
 			<input type="submit" class="small" value="find user"/>
 		</form>
 

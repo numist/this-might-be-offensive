@@ -42,6 +42,40 @@ select {
 	}
 }
 
+/* a text input with a suggestion list (offensive/js/finduser.js), drawn like
+   the open list of a select above */
+.searchform div:has(> [role=listbox]) {
+	flex: 1;
+	display: flex;
+	position: relative;
+}
+
+[role=listbox] {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 1;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: var(--color-brand-dark, #003);
+	color: var(--color-brand-light, #ccf);
+	border: 1px solid #767676;
+	border-radius: 2px;
+	font: 11px verdana, system-ui, sans-serif;
+
+	> [role=option] {
+		padding: 0.5em 1em;
+		cursor: pointer;
+
+		&:hover, &[aria-selected=true] {
+			background: SelectedItem;
+			color: SelectedItemText;
+		}
+	}
+}
+
 :is(button, .button, input[type=submit], select).small {
 	font-size: inherit;
 	box-shadow: none;

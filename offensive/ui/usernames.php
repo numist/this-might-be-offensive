@@ -1,5 +1,5 @@
 <?php
-	/* Usernames for the find user box's suggestions (offensive/js/finduser.js):
+	/* Usernames for the find user box's suggestion list (offensive/js/finduser.js):
 		names that start with q first, then names that contain it, at most 10,
 		as a JSON array of strings. Prefix matches use the unique username index.
 		The substring pass scans users, which is small, and only runs when the
