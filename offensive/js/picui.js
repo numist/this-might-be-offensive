@@ -49,7 +49,7 @@ function qc_dialog_init() {
 			// if dialog has been manipulated by the user, do not mess with the size
 			if(self.hasAttr("modified")) {
 				// Note: the contents of the box may still need a re-fit (eg: disable_voting).
-				qc_fit(self);
+				qc_fit(self.get(0));
 				return;
 			}
 
@@ -84,24 +84,32 @@ function qc_dialog_init() {
 			self.dialog("option", "position", "center");
 
 			// since we may have changed the height, re-fit the contents
-			qc_fit(self);
+			qc_fit(self.get(0));
 		}
 
-		function qc_fit(self) {
-			// since we're resizing elements in JS anyway, make the textarea fit correctly
-			var textarea = self.find("textarea#qc_comment");
-			textarea.width(self.width() - (textarea.outerWidth(true) - textarea.width()));
-
-			var commentRows = self.find("#qc_commentrows:visible");
-			if(commentRows.children().length > 0) {
-				if(self.children(":visible").first().is("#qc_comments")) {
-					// there is no form. fill the dialog with commentRows.
-					commentRows.height(self.height());
-				} else {
-					// commentrows height = height of dialog - top of comments
-					commentRows.height(self.height() - commentRows.position().top);
-				}
+		// stretch the comment list down to the bottom of the dialog. the comment
+		// box above it fits itself (theme.css textarea width and field-sizing).
+		function qc_fit(dialog) {
+			const commentRows = dialog.querySelector("#qc_commentrows");
+			if(!commentRows || commentRows.children.length == 0 || commentRows.getClientRects().length == 0) {
+				return;
 			}
+			const style = getComputedStyle(dialog);
+			const bottom = dialog.getBoundingClientRect().bottom
+				- parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth);
+			commentRows.style.height = (bottom - commentRows.getBoundingClientRect().top) + "px";
+		}
+
+		// the comment box grows as you type, which pushes the comment list
+		// down, so refit it.
+		const qcComment = document.getElementById("qc_comment");
+		if(qcComment && window.ResizeObserver) {
+			new ResizeObserver(function() {
+				const dialog = document.getElementById("qc_dialog");
+				if(dialog.getClientRects().length > 0) {
+					qc_fit(dialog);
+				}
+			}).observe(qcComment);
 		}
 
 		// handle form submission from within comments box
@@ -314,7 +322,7 @@ function qc_dialog_init() {
 				qc_start_manipulation($(this));
 			},
 			resize: function(event, ui) {
-				qc_fit($(this));
+				qc_fit(this);
 			},
 			resizeStop: function(event, ui) {
 				qc_done_manipulation($(this));
