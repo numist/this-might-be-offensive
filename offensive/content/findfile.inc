@@ -45,7 +45,10 @@
 		
 ?>
 <div class="contentbox">
-	<div class="heading">search results</div>
+	<div class="heading"><?php
+		require("offensive/data/searchQuips.inc");
+		echo htmlEscape($quip);
+	?></div>
 	<?php
 		global $activeTab;
 		$activeTab = "search";
@@ -53,7 +56,7 @@
 	?>
 	<div class="bluebox">
 <?php
-		searchForms("", "date_desc");
+		searchForms("", "date_desc", $quips[$quip]);
 
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
