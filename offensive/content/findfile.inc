@@ -4,6 +4,7 @@
 	if(!isset($link) || !$link) $link = openDbConnection();
 	require_once( 'offensive/assets/functions.inc' );
 	require_once('offensive/assets/classes.inc');
+	require_once('offensive/assets/tabs.inc');
 
 	function start() {
 		mustLogIn();
@@ -40,6 +41,11 @@
 ?>
 <div class="contentbox">
 	<div class="heading">search results</div>
+	<?php
+		global $activeTab;
+		$activeTab = "search";
+		tabs();
+	?>
 	<div class="bluebox">
 <?php
 		if( mysqli_num_rows( $result ) == 0 ) {
