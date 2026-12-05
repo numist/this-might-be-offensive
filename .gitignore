@@ -26,3 +26,4 @@ docker-compose.override.yml
 
 # Map basemap (PMTiles extract, see DEPLOYING)
 offensive/map/tiles/
+scripts/seed-map-locations.sql

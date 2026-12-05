@@ -14,6 +14,7 @@
 	--color-brand-dark-tab: oklch(from var(--color-brand) 0.57 c h);
 	--color-brand-light-alt: oklch(from var(--color-brand) 0.80 c h);
 	--color-brand-light: oklch(from var(--color-brand) 0.86 c h);
+	--color-brand-lighter: oklch(from var(--color-brand) 0.954 0.023 h);
 	--color-link: oklch(from var(--color-brand) 0.35 0.15 h);
 	/* dark enough for 4.5:1 on both row stripes. that leaves too little room
 		to tell it from --color-link by lightness alone, so list titles also
@@ -635,4 +636,5 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
    the discussions list */
 #find-hint {
 	color: var(--color-brand-medium);
+	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }
