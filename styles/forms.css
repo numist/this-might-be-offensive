@@ -69,9 +69,17 @@ select {
 		padding: 0.5em 1em;
 		cursor: pointer;
 
-		&:hover, &[aria-selected=true] {
+		&[aria-selected=true] {
 			background: SelectedItem;
 			color: SelectedItemText;
+		}
+
+		/* only where hover is real: on a phone a tap leaves it stuck */
+		@media (hover: hover) {
+			&:hover {
+				background: SelectedItem;
+				color: SelectedItemText;
+			}
 		}
 	}
 }
