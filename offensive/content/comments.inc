@@ -508,7 +508,7 @@
 				<input type="hidden" name="c" value="comments"/>
 				<?= $context ? $context->hiddenFields() : "" ?>
 				<!-- the blank placeholder lets the CSS tell when the box is empty -->
-				<textarea name="comment" rows="12" cols="64" placeholder=" "></textarea>
+				<textarea name="comment" rows="12" cols="64" placeholder=" " data-draft="<?= me()->id() ?>:<?= $upload->id() ?>"></textarea>
 			</p>
 				
 

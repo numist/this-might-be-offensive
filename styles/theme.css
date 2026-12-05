@@ -73,6 +73,16 @@ textarea {
 	width: 100%;
 }
 
+/* a button that reads as a link, for an action that isn't navigation:
+   "take me off the map" (a form button so it works without JS and can't be
+   triggered from another site), "discard" on a restored comment draft */
+.linkbutton {
+	all: unset;
+	color: var(--color-link);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
 /* the line under a comment with its author and time (templates/comment.inc).
 	it lives here, not in oldskool.css, because the quick comment window on the
 	pic page shows the same markup and that page doesn't load oldskool.css. */

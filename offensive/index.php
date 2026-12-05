@@ -118,6 +118,7 @@ $timelimit = 10;
 	JS::add("/offensive/js/jquery-1.7.1.min.js");
 	JS::add("/offensive/js/tmbolib.js");
 	JS::add("/offensive/js/unread.js");
+	JS::add("/offensive/js/drafts.js");
 	if(function_exists('head')) {
 		head();
 	}

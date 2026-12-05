@@ -407,6 +407,10 @@ function handle_comment_post(comment, vote, tmbo, repost, subscribe) {
 			}
 			
 			qc_form_reset();
+			// drafts.js keeps unsent comments; this one made it
+			if(comment != "") {
+				document.dispatchEvent(new CustomEvent("tmbo:commentposted", { detail: { fileid: fileid } }));
+			}
 
 			// disable voting
 			if(vote == "this is good" || vote == "this is bad") {
