@@ -11,6 +11,10 @@
 	function start() {
 		mustLogIn();
 	}
+
+	function head() {
+		JS::add("/offensive/js/finduser.js");
+	}
 	
 
 	function searchPager($find, $sort, $page, $more) {
@@ -162,7 +166,10 @@
 		</div>
 		<div class="entry">
 		<form class="searchform" action="finduser.php">
-			<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>"/>
+			<div>
+				<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>" autocomplete="off"/>
+				<ul id="finduser-names" role="listbox" aria-label="matching users" hidden></ul>
+			</div>
 			<input type="submit" class="small" value="find user"/>
 		</form>
 
