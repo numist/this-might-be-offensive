@@ -84,6 +84,20 @@ textarea {
 	cursor: pointer;
 }
 
+/* comment boxes start a few lines tall and grow as you type, up to a limit
+	that leaves the rest of the page (or the quick comment window's comment
+	list) in view, then scroll. browsers without field-sizing keep the rows
+	attribute's fixed size. */
+:is(#comment_form, #qc_form) textarea {
+	field-sizing: content;
+	min-block-size: 5lh;
+	max-block-size: 50dvh;
+}
+
+#qc_form textarea {
+	max-block-size: 30dvh;
+}
+
 /* the line under a comment with its author and time (templates/comment.inc).
 	it lives here, not in oldskool.css, because the quick comment window on the
 	pic page shows the same markup and that page doesn't load oldskool.css. */
