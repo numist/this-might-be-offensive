@@ -1,0 +1,40 @@
+<?php
+	/* The comment, user and file search forms, shown on the search page and on
+		the file search results page (content/findfile.inc). $find and $sort are
+		the comment search's query and sort. The user and file boxes keep what
+		was searched in them. offensive/js/finduser.js adds name suggestions to
+		the user box, so a page that calls this should add it in head(). */
+	function searchForms($find, $sort) {
+?>
+		<div class="entry">
+				<form class="searchform" action="./">
+					<input type="hidden" name="c" value="search"/>
+					<input type="text" name="find" value="<?= htmlspecialchars($find) ?>" aria-describedby="find-hint"/>
+					<select name="sort" aria-label="sort by" class="small">
+						<option value="date_desc">newest first</option>
+						<option value="relevance"<?= $sort == "relevance" ? " selected" : "" ?>>best match</option>
+					</select>
+					<input type="submit" class="small" value="search comments"/>
+				</form>
+				<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "have you checked your butthole?"</small></div>
+		</div>
+		<div class="entry">
+		<form class="searchform" action="finduser.php">
+			<div>
+				<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>" autocomplete="off"/>
+				<ul id="finduser-names" role="listbox" aria-label="matching users" hidden></ul>
+			</div>
+			<input type="submit" class="small" value="find user"/>
+		</form>
+
+		</div>
+		<div class="entry">
+		<form class="searchform" action="./">
+			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"/>
+			<input type="hidden" name="c" value="findfile"/>
+			<input type="submit" class="small" value="find file or topic"/>
+		</form>
+		</div>
+<?php
+	}
+?>
