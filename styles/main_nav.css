@@ -116,7 +116,17 @@
     right: auto;
     /* bottom: auto; */
     top: auto;
-    padding: 0;
+    padding: var(--spacing-sm) 0;
+    /* match the items so the padding doesn't show the popover's white */
+    background: var(--color-brand-light);
+
+    /* the menu opens upward from the phone bar, so list the items bottom-up:
+       the first tab ends up nearest the button. Only while open, since
+       display would otherwise override the popover's own display: none. */
+    &:popover-open {
+        display: flex;
+        flex-direction: column-reverse;
+    }
 
     > * {
         padding-inline: var(--spacing-lg);

@@ -14,15 +14,6 @@
 	}
 }
 
-/* "take me off the map" is a form button so it works without JS and can't be
-   triggered from another site, but reads as a link */
-.linkbutton {
-	all: unset;
-	color: var(--color-link);
-	text-decoration: underline;
-	cursor: pointer;
-}
-
 /* map on top, the list under it */
 .maplayout {
 	display: grid;
@@ -51,9 +42,15 @@
 	header {
 		padding: 0 0 var(--spacing-xs);
 
-		input {
+		input[type="search"] {
 			box-sizing: border-box;
 			width: 100%;
+		}
+
+		/* "filter to current map view"; JS shows it, since without JS
+		   the list can't follow the map */
+		label {
+			font-weight: bold;
 		}
 
 		p {
@@ -61,6 +58,12 @@
 			color: var(--color-brand-medium);
 			font-size: smaller;
 		}
+	}
+
+	/* the in-view filter left nothing */
+	ol + p {
+		margin: 0;
+		padding: var(--spacing-xs) var(--spacing-sm);
 	}
 
 	/* scrolls on its own so the map and the filter stay put; a max, not a
@@ -113,6 +116,28 @@
 			white-space: nowrap;
 		}
 	}
+}
+
+/* setup for indicating the list items currently visible in the map view */
+.maxxerlist li a::before {
+	content: "";
+	width: 0;
+	height: 0;
+	border-radius: 50%;
+	margin-inline: 0;
+	vertical-align: middle;
+	display: inline-block;
+	background: var(--color-brand, #336);
+	box-shadow: 0 0 0 0 white;
+	transition: all .2s;
+}
+
+/* indicate the list items currently visible in the map view */
+.maxxerlist li[data-in-view] a::before {
+	width: 0.6em;
+	height: 0.6em;
+	margin-inline: 2px 0.75em;
+	box-shadow: 0 0 0 2px white;
 }
 
 @media (width < 800px) {

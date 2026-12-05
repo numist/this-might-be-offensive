@@ -118,6 +118,7 @@ $timelimit = 10;
 	JS::add("/offensive/js/jquery-1.7.1.min.js");
 	JS::add("/offensive/js/tmbolib.js");
 	JS::add("/offensive/js/unread.js");
+	JS::add("/offensive/js/drafts.js");
 	if(function_exists('head')) {
 		head();
 	}
@@ -183,6 +184,13 @@ $timelimit = 10;
 					<div class="heading">community:</div>
 					<div class="bluebox">
 						<p><a href="http://chat.efnet.org:9090/?channels=themaxx&nick=<?= urlencode(me()->username()); ?>" target="_blank">chat</a></p>
+						<?php
+							/* the invite lives in admin/.config, not the repo, so it can be
+							   revoked and replaced without a commit. no key, no link. */
+							global $config;
+							if(!empty($config['discord_invite'])) { ?>
+							<p><a href="<?= htmlEscape($config['discord_invite']) ?>" target="_blank">discord</a></p>
+						<?php } ?>
 						<p><a href="<?= Link::content("map") ?>">maxxer world map</a></p>
 						<p><a href="<?= Link::content("referral") ?>">invite a friend</a></p>						
 						<p><a href="<?= Link::content("faq") ?>">FAQ, rules, etc.</a></p>
