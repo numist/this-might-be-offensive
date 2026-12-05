@@ -14,15 +14,6 @@
 	}
 }
 
-/* "take me off the map" is a form button so it works without JS and can't be
-   triggered from another site, but reads as a link */
-.linkbutton {
-	all: unset;
-	color: var(--color-link);
-	text-decoration: underline;
-	cursor: pointer;
-}
-
 /* map on top, the list under it */
 .maplayout {
 	display: grid;

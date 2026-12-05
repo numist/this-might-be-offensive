@@ -195,6 +195,7 @@
 	JS::add("/offensive/js/irsz.js");
 	JS::add("/offensive/js/picui.js");
 	JS::add("/offensive/js/swipenav.js");
+	JS::add("/offensive/js/drafts.js");
 	JS::add("/offensive/js/analytics.js");
 	JS::emit();
 ?>
@@ -259,7 +260,7 @@
 			<form id="qc_form"<?php if(!$upload->canComment()) { ?> style="display: none;"<?php } ?>>
 					<input type="hidden" value="329310" name="fileid" id="qc_fileid">
 					<input type="hidden" name="c" value="comments">
-					<textarea cols="64" rows="6" name="comment" id="qc_comment"></textarea>
+					<textarea cols="64" rows="6" name="comment" id="qc_comment" data-draft="<?= me()->id() ?>:<?= $upload->id() ?>"></textarea>
 
 					<?php if($upload->canVote()) { ?>
 						<div id="qc_vote">
