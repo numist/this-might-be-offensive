@@ -96,14 +96,14 @@
 				<div class="heading"><?php
 				  // changeblog special header
 					if($upload->id() == "211604") { ?>
-						<a class="heading" href="<?= Link::content("changeblog") ?>">changeblog</a>
+						<a href="<?= Link::content("changeblog") ?>">changeblog</a>
 						<br/><span class="blame">beat to fit. paint to match.</span><br/>
 				<?php } else if( $upload->type() == 'topic' ) {
 						$prefix = $upload->uploader()->status() == "admin" ? "" : "don't blame me,"; ?>
-						<a class="heading" href="<?= Link::thread($upload) ?>"><?= $upload->htmlFilename(); ?></a>
+						<a href="<?= Link::thread($upload) ?>"><?= $upload->htmlFilename(); ?></a>
 							<br/><span class="blame"><?= $prefix ?> <?= $upload->uploader()->htmlUsername() ?> started it.</span><br/>
 				<?php } else { ?>
-						<a class="heading" href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename(); ?></a><br/><span class="blame">uploaded by <?= $upload->uploader()->htmlUsername() ?></span><br/>
+						<a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename(); ?></a><br/><span class="blame">uploaded by <?= $upload->uploader()->htmlUsername() ?></span><br/>
 				<?php } ?>
 				</div>
 			<?php
