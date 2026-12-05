@@ -231,6 +231,17 @@ form.fieldform > [type="submit"] {
 	background: var(--color-brand-light);
 	padding: var(--spacing);
 
+	/* a box that folds away, like the search forms above results */
+	> summary {
+		color: var(--color-brand-dark, #003);
+		font-weight: bold;
+		cursor: pointer;
+	}
+
+	&[open] > summary {
+		margin-bottom: var(--spacing);
+	}
+
 	.header {
 		color: var(--color-brand-dark, #003);
 		text-align: center;
@@ -353,7 +364,7 @@ form.fieldform > [type="submit"] {
 
 /* the row standing in for collapsed votes (div.entry, theme.css) only counts
 	while it's shown */
-.entry:nth-child(odd of :not(#commentList > div.entry)) {
+.entry:nth-child(odd of :not(#commentList > div.entry, summary)) {
 	background: var(--color-brand-light-alt);
 }
 

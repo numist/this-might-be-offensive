@@ -40,13 +40,22 @@
 		<?php
 	}
 
+	// a message in place of results, in a box of its own below the forms
+	function searchMessage($html) {
+		?>
+<div class="contentbox">
+	<div class="bluebox"><div class="entry"><?= $html ?></div></div>
+</div>
+		<?php
+	}
+
 	function doSearch( $find, $sort ) {
 		$page = isset($_REQUEST['p']) && is_intger($_REQUEST['p']) ? max(0, (int)$_REQUEST['p']) : 0;
 		$numperpage = 25;
 
 		// deep pages are slow to reach, and nobody reads them
 		if(($page + 1) * $numperpage > COMMENT_SEARCH_MAX_OFFSET) {
-			?><div class="entry">Results stop after page <?= intdiv(COMMENT_SEARCH_MAX_OFFSET, $numperpage) ?>. Add a word to narrow the search.</div><?php
+			searchMessage("Results stop after page ".intdiv(COMMENT_SEARCH_MAX_OFFSET, $numperpage).". Add a word to narrow the search.");
 			return;
 		}
 
@@ -59,17 +68,17 @@
 			]);
 		} catch(PDOException $e) {
 			trigger_error("comment search: ".$e->getMessage(), E_USER_WARNING);
-			?><div class="entry">Search isn't working right now. Try again later.</div><?php
+			searchMessage('Search isn\'t working right now. Try again later.');
 			return;
 		} catch(Exception $e) {
 			if($e->getCode() == 400) {
-				?><div class="entry">Nothing to search for. Very common words like "the" are ignored, and a search needs at least one word that isn't excluded.</div><?php
+				searchMessage('Nothing to search for. Very common words like "the" are ignored, and a search needs at least one word that isn\'t excluded.');
 			} else if($e->getCode() == 422 && $sort == "relevance") {
-				?><div class="entry">That search matches too many comments to sort by best match. Add a less common word, or sort by newest.</div><?php
+				searchMessage('That search matches too many comments to sort by best match. Add a less common word, or sort by newest.');
 			} else if($e->getCode() == 422) {
-				?><div class="entry">That search took too long. Add a less common word.</div><?php
+				searchMessage('That search took too long. Add a less common word.');
 			} else if($e->getCode() == 429) {
-				?><div class="entry">You already have a search running. Try again in a moment.</div><?php
+				searchMessage('You already have a search running. Try again in a moment.');
 			} else {
 				throw $e;
 			}
@@ -79,17 +88,18 @@
 		$comments = array_slice($comments, 0, $numperpage);
 
 		if(count($comments) == 0) {
-			?><div class="entry"><?= $page == 0 ? "No results." : "No more results." ?><?php
+			?>
+<div class="contentbox">
+	<div class="bluebox"><div class="entry"><?= $page == 0 ? "No results." : "No more results." ?><?php
 			if($page > 0) {
 				searchPager($find, $sort, $page, false);
 			}
-			?></div><?php
+			?></div></div>
+</div>
+			<?php
 			return;
 		}
 
-		?><div class="entry"><?php
-		searchPager($find, $sort, $page, $more);
-		?></div></div></div><?php
 
 		foreach($comments as $comment) {
 			$upload = $comment->upload(); ?>
@@ -119,14 +129,18 @@
 			<?php
 		}
 
-		?>
-		<div class="contentbox">
-			<div class="entry">
-		<?php
-		searchPager($find, $sort, $page, $more);
+		if($page > 0 || $more) {
+			?>
+<div class="contentbox">
+	<div class="bluebox"><?php searchPager($find, $sort, $page, $more); ?></div>
+</div>
+			<?php
+		}
 	}
 
 	function body() {
+		$find = trim(array_key_exists("find", $_REQUEST) ? $_REQUEST['find'] : "");
+		$sort = array_key_exists("sort", $_REQUEST) && $_REQUEST['sort'] == "relevance" ? "relevance" : "date_desc";
 ?>
 <div class="contentbox">
 	<div class="heading"><?php
@@ -134,21 +148,11 @@
 		echo htmlEscape($quip);
 	?></div>
 	<?php tabs(); ?>
-	<div class="bluebox">
-
+	<?php searchFormsBox($find, $sort, $quips[$quip], strlen($find) > 0); ?>
+</div>
 <?php
-		$find = trim(array_key_exists("find", $_REQUEST) ? $_REQUEST['find'] : "");
-		$sort = array_key_exists("sort", $_REQUEST) && $_REQUEST['sort'] == "relevance" ? "relevance" : "date_desc";
-
-		searchForms($find, $sort, $quips[$quip]);
 		if( strlen( $find ) > 0 ) {
 			doSearch( $find, $sort );
 		}
-		
-		
-?>
-	</div>
-</div>	
-<?php
 	}
 ?>

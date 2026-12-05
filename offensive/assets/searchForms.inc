@@ -43,4 +43,31 @@
 		</div>
 <?php
 	}
+
+	/* searchForms() in the box under the tabs. Above results ($results) the
+		box is a <details>, so the forms can be folded away to leave the
+		results the room: open on wide screens, and closed on phones by the
+		script after it, before the page is first drawn. Without JavaScript
+		it stays open. */
+	function searchFormsBox($find, $sort, $example, $results) {
+		if(!$results) {
+			?><div class="bluebox"><?php
+			searchForms($find, $sort, $example);
+			?></div><?php
+			return;
+		}
+?>
+	<details class="bluebox" open>
+		<summary>search again</summary>
+<?php
+		searchForms($find, $sort, $example);
+?>
+	</details>
+	<script>
+		if(matchMedia("(width < 800px)").matches) {
+			document.currentScript.previousElementSibling.open = false;
+		}
+	</script>
+<?php
+	}
 ?>
