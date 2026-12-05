@@ -81,7 +81,8 @@
 
 		// rows like the images tab's list and thumbnails. a discussion has
 		// no votes and no thumbnail: in the list its bubble goes before the
-		// title, like a user's contributions, and the thumbnails leave it out.
+		// title, like a user's contributions, and among the thumbnails a big
+		// bubble stands in for its thumbnail.
 		while( $row = mysqli_fetch_assoc( $result ) ) {
 			$upload = new Upload($row);
 			if($upload->type() != 'topic') {
@@ -89,6 +90,7 @@
 				continue;
 			}
 			if($thumbs) {
+				require("offensive/templates/thumbitem_topic.inc");
 				continue;
 			}
 ?>

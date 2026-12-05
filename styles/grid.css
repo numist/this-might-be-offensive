@@ -173,6 +173,51 @@
         overflow: hidden;
     }
 
+    /* a discussion (thumbitem_topic.inc): its comment count, as a bigger,
+       thicker bubble in a box the thumbnail's size, stands in for the
+       thumbnail it doesn't have */
+    li > a:has(> span > .comments) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-xs);
+        text-align: center;
+        /* only the title is underlined, like a thumbnail's */
+        text-decoration: none;
+
+        > :first-child {
+            align-self: stretch;
+            aspect-ratio: 4 / 3;
+            display: grid;
+            place-items: center;
+            background: var(--color-brand-light-alt);
+            /* the bubble scales with the box, like a thumbnail */
+            container-type: inline-size;
+
+            .comments {
+                font-size: 16cqi;
+                border-width: 3px;
+                border-radius: 0.2em;
+
+                &::after {
+                    border-width: 0 3px 3px 0;
+                }
+            }
+        }
+
+        /* the title, two lines at most like a thumbnail's */
+        > :last-child {
+            text-decoration: underline;
+            max-width: 100%;
+            overflow-wrap: break-word;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            overflow: hidden;
+        }
+    }
+
     .thumbcontainer {
         display: flex;
         flex-direction: column;
