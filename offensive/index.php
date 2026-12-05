@@ -182,6 +182,7 @@ $timelimit = 10;
 				<div class="contentbox">
 					<div class="heading">community:</div>
 					<div class="bluebox">
+						<p><a href="http://chat.efnet.org:9090/?channels=themaxx&nick=<?= urlencode(me()->username()); ?>" target="_blank">chat</a></p>
 						<?php
 							/* the invite lives in admin/.config, not the repo, so it can be
 							   revoked and replaced without a commit. no key, no link. */
