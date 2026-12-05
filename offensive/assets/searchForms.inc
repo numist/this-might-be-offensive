@@ -1,10 +1,16 @@
 <?php
 	/* The comment, user and file search forms, shown on the search page and on
 		the file search results page (content/findfile.inc). $find and $sort are
-		the comment search's query and sort. The user and file boxes keep what
-		was searched in them. offensive/js/finduser.js adds name suggestions to
+		the comment search's query and sort, and $example the search shown in
+		its hint, picked at random from offensive/data/searchQuips.inc if null.
+		The user and file boxes keep what was searched in them. offensive/js/finduser.js adds name suggestions to
 		the user box, so a page that calls this should add it in head(). */
-	function searchForms($find, $sort) {
+	function searchForms($find, $sort, $example = null) {
+		if($example === null) {
+			require("offensive/data/searchQuips.inc");
+			$examples = array_values(array_filter($quips));
+			$example = $examples[array_rand($examples)];
+		}
 ?>
 		<div class="entry">
 				<form class="searchform" action="./">
@@ -16,7 +22,7 @@
 					</select>
 					<input type="submit" class="small" value="search comments"/>
 				</form>
-				<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "have you checked your butthole?"</small></div>
+				<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "<?= htmlEscape($example) ?>"</small></div>
 		</div>
 		<div class="entry">
 		<form class="searchform" action="finduser.php">
