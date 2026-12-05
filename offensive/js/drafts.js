@@ -4,11 +4,12 @@
    comments page form and the quick comment box on the pic page share a key, so
    a draft started in one shows up in the other.
 
-   the comments page form posts and navigates away, so a draft can't be cleared
-   when the server accepts it. instead it's marked submitted, and cleared when
-   the page after the post lands on the new comment (its #id, by this user). a
-   failed post leaves it in place. the quick comment box posts with ajax, and
-   picui.js fires tmbo:commentposted when that worked.
+   with the realtime socket up, the comments page form and the quick comment
+   box post with ajax, and comments.inc and picui.js fire tmbo:commentposted
+   when that worked. without it the comments page form posts and navigates
+   away, so the draft is marked submitted and cleared when the page after the
+   post lands on the new comment (its #id, by this user). a failed post leaves
+   it in place.
 
    drafts expire after a week, only the newest MAX_DRAFTS are kept, and logging
    out clears them all. without javascript none of this runs and the forms

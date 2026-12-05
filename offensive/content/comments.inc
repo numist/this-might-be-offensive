@@ -243,6 +243,10 @@
 						if(data.get('comment') != '' || data.get('vote') == "this is bad" || data.get('subscribe') != "0")
 							toggle_subscribe("subscribe", data.get('fileid'), $("#subscribeLink"));
 						form.reset();
+						// the page doesn't navigate, so drafts.js can't see a redirect
+						// to the new comment; tell it the draft was sent
+						if(data.get('comment') != '')
+							document.dispatchEvent(new CustomEvent('tmbo:commentposted', { detail: { fileid: data.get('fileid') } }));
 						return fetchNewComments().then(function(comments) {
 							comments.forEach(addComment);
 						});
