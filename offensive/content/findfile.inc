@@ -18,6 +18,15 @@
 		JS::add("/offensive/js/finduser.js");
 	}
 
+	function head_post_js() {
+		?>
+		<script type="text/javascript">
+			// the viewer's thumbnail filters (tmbolib.js)
+			document.addEventListener("DOMContentLoaded", hideFilteredThumbnails);
+		</script>
+		<?php
+	}
+
 	function body() {
 // XXX: _REQUEST['since'] gives a lower timestamp bound -- I forget why I wanted this...
 
@@ -26,6 +35,8 @@
 			    $_REQUEST['p'] : 0;
 		$start = $page * $numPerPage;
 		$find = $_REQUEST['findfile'];
+		$thumbs = listViewThumbs();
+		$here = Link::content("findfile")."&".http_build_query(array("findfile" => $find));
 	
 		$sql = "SELECT offensive_uploads.*,
 					users.username AS user_username,
@@ -57,48 +68,34 @@
 	?>
 </div>
 <div class="contentbox">
-	<div class="bluebox">
+	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
+		<div id="commands">
+			<div><?= viewLinks($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?></div>
+		</div>
 <?php
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
 		} else {
-			?><ul class="imagelist"><?php
+			?><ul<?= $thumbs ? "" : ' class="imagelist"' ?>><?php
 		}
 
+		// rows like the images tab's list and thumbnails. a discussion has
+		// no votes and no thumbnail: in the list its bubble goes before the
+		// title, like a user's contributions, and the thumbnails leave it out.
 		while( $row = mysqli_fetch_assoc( $result ) ) {
 			$upload = new Upload($row);
-
-			$filename = $upload->htmlFilename($upload->type() != 'image');
-			$date = date( "Y-m-d", strtotime( $upload->timestamp() ) );
+			if($upload->type() != 'topic') {
+				require($thumbs ? "offensive/templates/thumbitem_file.inc" : "offensive/templates/listitem_file.inc");
+				continue;
+			}
+			if($thumbs) {
+				continue;
+			}
 ?>
-			<li>
-				<?php if( $upload->type() == 'topic') { ?>
-					<div><a href="<?= Link::thread($upload) ?>"><?= $filename ?></a></div>
-					<div>
-						<a href="<?= Link::thread($upload) ?>"><?= $upload->commentLabel(false) ?></a><br />
-						<?= $date ?>
-					</div>
-				<?php } else { ?>
-					<div>
-						<a href="<?= Link::upload($upload) ?>"
-							<?php if($upload->filtered()) { ?>
-								onMouseOver='changesrc("th<?= $upload->id()?>","<?= $upload->thumbURL() ?>")'
-								onMouseOut='changesrc("th<?= $upload->id() ?>","/offensive/graphics/th-filtered.gif")'
-							<?php } ?>
-						><img name="th<?= $upload->id()?>" alt=""
-							src="<?= $upload->filtered()
-								? "/offensive/graphics/th-filtered.gif"
-								: $upload->thumbURL() ?>"
-						/></a><br />
-						<a href="<?= Link::upload($upload) ?>"><?= $filename ?></a>
-						(uploaded by <?= htmlEscape($upload->uploader()->username()) ?>)
-						<?= $upload->expired() ? "(expired)" : "" ?>
-					</div>
-					<div>
-						<a href="<?= Link::thread($upload) ?>"><?= $upload->commentLabel() ?></a><br />
-						<?= $date ?>
-					</div>
-				<?php } ?>
+			<li data-fileid="<?= $upload->id() ?>">
+				<div><a href="<?= Link::thread($upload) ?>" title="<?= $upload->timestamp() ?>"><?= $upload->commentLabel(false) ?></a> <a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename() ?></a></div>
+				<div></div>
+				<time datetime="<?= $upload->timestamp() ?>">started by <?= htmlEscape($upload->uploader()->username()) ?> <?= time_ago($upload->timestamp()) ?> ago</time>
 			</li>
 <?php
 		}
