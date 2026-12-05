@@ -74,6 +74,16 @@ textarea {
 	width: 100%;
 }
 
+/* ios zooms the page into any text field under 16px when it gets focus, and
+	leaves it zoomed. comment boxes were 13.3px (the browser default) and 10px
+	in the quick comment window. doubled :root to beat the jquery ui stylesheet,
+	which loads after this one on the pic page. */
+@media (width < 800px) {
+	:root:root textarea {
+		font-size: max(16px, 1em);
+	}
+}
+
 /* a button that reads as a link, for an action that isn't navigation:
    "take me off the map" (a form button so it works without JS and can't be
    triggered from another site), "discard" on a restored comment draft */
