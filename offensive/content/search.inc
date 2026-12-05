@@ -143,7 +143,7 @@
 <div class="contentbox">
 	<div class="heading"><?php
 		require("offensive/data/searchQuips.inc");
-		echo $quip;
+		echo htmlEscape($quip);
 	?></div>
 	<?php tabs(); ?>
 	<div class="bluebox">
@@ -152,7 +152,7 @@
 		$find = trim(array_key_exists("find", $_REQUEST) ? $_REQUEST['find'] : "");
 		$sort = array_key_exists("sort", $_REQUEST) && $_REQUEST['sort'] == "relevance" ? "relevance" : "date_desc";
 
-		searchForms($find, $sort);
+		searchForms($find, $sort, $quips[$quip]);
 		if( strlen( $find ) > 0 ) {
 			doSearch( $find, $sort );
 		}
