@@ -41,6 +41,13 @@
 <div class="contentbox">
 	<div class="heading">search results</div>
 	<div class="bluebox">
+		<div class="entry">
+			<form class="searchform" action="./">
+				<input type="text" name="findfile" value="<?= htmlEscape($find) ?>"/>
+				<input type="hidden" name="c" value="findfile"/>
+				<input type="submit" class="small" value="find file or topic"/>
+			</form>
+		</div>
 <?php
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
