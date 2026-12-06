@@ -265,46 +265,28 @@
 
 	<div class="heading">keyboard navigation:</div>
 	<div class="bluebox">
-		<!-- template for each row -->
-		<textarea style="display:none;" id="template">
-			<tr>
-				<td class="key_delete">
-					<a href="#"><span>delete</span></a>
-				</td>
-				<td class='keytype'>
-					<select>
-						<?php foreach($key_options as $name => $desc) {
-							?><option value="<?= $name ?>"><?= $desc ?></option><?php
-						}?>
-					</select>
-				</td>
-				<td><input size='8' class="keycode" min="1" id="" name="" /></td>
-				<td><span class="key_notification"></span></td>
-				<td><input type="hidden" class="registered_key"></span></td>
-			</tr>
-		</textarea>
 		<div id="keynav">
 			<form id="keynav_form" action="<?= Link::content("settings") ?>" method="post">
 				<p>choose your own special keyboard nav settings. pick an action from the dropdown, choose a key to make it happen. </p><p>if you see a number in the box instead of a letter, the number is the keycode for the pressed key, which sometimes varies based on keyboard layout.</p><p>if the box has a letter, but the letter is wrong, please let someone know.</p><p>if you try to use the same key for multiple things, I can't help you.  it probably won't work correctly, so don't bother.</p>
-			
-				<table style="margin-left: 140px;">
-					<!-- this should be changed to PHP with data from the backend -->
-					<!-- you can forget about the name/id, that'll be set on submit  -->
-					<?php /*LOOPY LOOP*/
-					
+
+				<!-- one row per binding. settings.js renumbers the field names on submit. -->
+				<template id="keynav_row"><?php emitRow("noselect", null, null); ?></template>
+				<div id="keynav_rows">
+					<?php
 					// has the user customized their key layout?
 					$custom = false;
+					$n = 0;
 
 					$prefnames = array_keys($key_options);
 					foreach($prefnames as $prefname) {
 						if($prefname == "noselect") continue;
 						$values = me()->getPref($prefname);
-						
+
 						// possible false values here are false or "", so not checking types.
 						if($values != false) {
 							$values = unserialize($values);
 							foreach($values as $value) {
-								emitRow($prefname, $value);
+								emitRow($prefname, $value, $n++);
 								$custom = true;
 							}
 						}
@@ -312,18 +294,15 @@
 					if(!$custom) {
 						foreach($key_defaults as $type => $codes) {
 							foreach($codes as $code) {
-								emitRow($type, $code);
+								emitRow($type, $code, $n++);
 							}
 						}
 					}
 					?>
-					<!-- end of data from database -->
-				</table>
+				</div>
 				<center>
 					<div id="key_add">
-						<a href="#">
-							<span>add row</span>
-						</a>
+						<button type="button" class="linkbutton">add row</button>
 					</div>
 					<input id="keynav_submit" type="submit" value="Save" name="submit">
 					<p>to reset to default, delete all rows and set the last one to "<?= $key_options["noselect"] ?>".</p>
@@ -390,22 +369,25 @@
 <?php
 	}
 	
-	function emitRow($prefname, $keycode) {
+	// $n numbers the field names so the form saves without JS too. the row
+	// template passes null for both.
+	function emitRow($prefname, $keycode, $n) {
 		global $key_options;?>
-		<tr>
-			<td class="key_delete">
-				<a href="#"><span>delete</span></a>
-			</td>
-			<td class="keytype">
-				<select>
+		<div>
+			<label>
+				<span>action</span>
+				<select<?= $n === null ? "" : " name=\"key$n\"" ?>>
 					<?php foreach($key_options as $name => $desc) {
 						?><option value="<?= $name ?>"<?= $name == $prefname ? " selected" : "" ?>><?= $desc ?></option><?php
 					} ?>
 				</select>
-			</td>
-			<td><input size='16' class="keycode" id="" name="" value="<?= (int)$keycode ?>" /></td>
-			<td><span class="key_notification"></span></td>
-			<td><input type="hidden" class="registered_key" value="<?= (int)$keycode ?>" /></td>
-		</tr>
+			</label>
+			<label>
+				<span>key</span>
+				<input class="keycode" placeholder="press a key"<?= $n === null ? "" : " name=\"ascii$n\"" ?> value="<?= $keycode === null ? "" : (int)$keycode ?>" />
+			</label>
+			<button type="button" class="key_delete linkbutton" aria-label="delete row" title="delete row">&times;</button>
+			<input type="hidden" class="registered_key"<?= $n === null ? "" : " name=\"keycode$n\"" ?> value="<?= $keycode === null ? "" : (int)$keycode ?>" />
+		</div>
 	<?php }
 ?>
