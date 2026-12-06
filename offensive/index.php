@@ -209,24 +209,7 @@ $timelimit = 10;
 					   takes cards, apple pay and google pay, so nothing loads from them here. */ ?>
 					<p><a href="https://buymeacoffee.com/rayhatfield"><img src="graphics/buymeacoffee.svg" alt="" width="22" height="32"> buy ray a coffee</a><br/>
 						card, apple pay or google pay</p>
-					<p>or with paypal:</p>
-					<div style="text-align:center">						
-						<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
-							<input type="hidden" name="cmd" value="_xclick">
-							<input type="hidden" name="business" value="bandwidth@thismight.be">
-							<input type="hidden" name="item_name" value="[ this might be offensive ] bandwidth">
-							<input type="hidden" name="no_shipping" value="1">
-							<input type="hidden" name="shipping" value="0">								
-							<input type="hidden" name="no_note" value="1">
-							<input type="hidden" name="currency_code" value="USD">
-							<input type="hidden" name="tax" value="0">
-							<input type="image" src="graphics/paypal.gif" border="0" name="submit" alt="Make payments with PayPal - it's fast, free and secure!">
-						</form>
-					</div>
-					<br/>
-					<div style="text-align:center">						
-						<a href="<?= Link::content("ppsub") ?>"><img src="graphics/paypal_subscribe.gif" border="0"/></a>
-					</div>
+					<p>or with <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=bandwidth%40thismight.be&amp;item_name=%5B+this+might+be+offensive+%5D+bandwidth&amp;no_shipping=1&amp;no_note=1&amp;currency_code=USD">paypal</a> (<a href="<?= Link::content("ppsub") ?>">monthly</a>)</p>
 				</div>
 			</div>
 			<?php if(login()) { // archive <--> bottom restricted block ?>
