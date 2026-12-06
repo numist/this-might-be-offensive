@@ -17,8 +17,10 @@
 		font-size: 0;
 		max-width: 100%;
 
+		/* the input's font-size is 0, so size the button from the root like
+		   the text around it */
 		&::file-selector-button {
-			font-size: 13.333px;
+			font-size: 1rem;
 			margin: 0;
 		}
 	}

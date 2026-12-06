@@ -16,11 +16,11 @@
 				<form class="searchform" action="./">
 					<input type="hidden" name="c" value="search"/>
 					<input type="text" name="find" value="<?= htmlspecialchars($find) ?>" aria-describedby="find-hint"/>
-					<select name="sort" aria-label="sort by" class="small">
+					<select name="sort" aria-label="sort by">
 						<option value="date_desc">newest first</option>
 						<option value="relevance"<?= $sort == "relevance" ? " selected" : "" ?>>best match</option>
 					</select>
-					<input type="submit" class="small" value="search comments"/>
+					<input type="submit" value="search comments"/>
 				</form>
 				<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "<?= htmlEscape($example) ?>"</small></div>
 		</div>
@@ -30,7 +30,7 @@
 				<input type="text" name="finduser" value="<?= array_key_exists("finduser", $_REQUEST) ? htmlspecialchars($_REQUEST['finduser']) : "" ?>" autocomplete="off"/>
 				<ul id="finduser-names" role="listbox" aria-label="matching users" hidden></ul>
 			</div>
-			<input type="submit" class="small" value="find user"/>
+			<input type="submit" value="find user"/>
 		</form>
 
 		</div>
@@ -38,7 +38,7 @@
 		<form class="searchform" action="./">
 			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"/>
 			<input type="hidden" name="c" value="findfile"/>
-			<input type="submit" class="small" value="find file or topic"/>
+			<input type="submit" value="find file or topic"/>
 		</form>
 		</div>
 <?php

@@ -12,6 +12,14 @@
 	p {
 		margin: 0 0 var(--spacing-xs);
 	}
+
+	/* the edit buttons: keep a gap between rows when they wrap */
+	p:has(> #map_save) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-sm);
+	}
 }
 
 /* map on top, the list under it */

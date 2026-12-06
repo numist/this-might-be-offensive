@@ -10,12 +10,12 @@ input[type=file]::file-selector-button, select {
 	font-weight: bold;
 	background: var(--color-brand-lighter, #eef);
 	color: var(--color-brand-dark, #003);
-	box-shadow: inset 0px 0px 1px 0px black;
 	display: inline-flex;
+	justify-content: center;
 	text-align: center;
 	text-decoration: none;
 	vertical-align: middle;
-	font: bold 13.333px / normal verdana, system-ui, sans-serif;
+	font: bold 1em / normal verdana, system-ui, sans-serif;
 	font-family: verdana;
 	cursor: pointer;
 	transition: all 0.2s;
@@ -25,6 +25,11 @@ input[type=file]::file-selector-button, select {
 		color: var(--color-brand-light, #ccf);
 		box-shadow: inset 0px 1px 0 var(--color-brand-medium, #669), inset 0 -1px 2px var(--link-accent, #f60);
 	}
+}
+
+/* the file input's own font sizes its button, so match it to the text around it */
+input[type=file] {
+	font: inherit;
 }
 
 select {
@@ -83,9 +88,4 @@ select {
 			}
 		}
 	}
-}
-
-:is(button, .button, input[type=submit], select).small {
-	font-size: inherit;
-	box-shadow: none;
 }
