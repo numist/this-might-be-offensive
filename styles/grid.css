@@ -28,6 +28,82 @@
   }
 }
 
+/* the view options menu (listOptions() in functions.inc): a button showing
+   the current view and sort, at the end of #commands, opening a popover of
+   links. where anchor positioning isn't supported the popover stays
+   centered in the viewport, as popovers are by default. */
+.listOptions {
+  margin-left: auto;
+
+  > button {
+    font-weight: bold;
+
+    &::after {
+      content: " ▾";
+      text-decoration: none;
+      display: inline-block;
+      margin-left: 0.25em;
+    }
+  }
+
+  @supports (anchor-name: --a) {
+    > button {
+      anchor-name: --listOptions;
+    }
+
+    > [popover] {
+      position-anchor: --listOptions;
+      position: absolute;
+      inset: auto;
+      top: anchor(bottom);
+      right: anchor(right);
+      margin: var(--spacing-xs) 0 0;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  > [popover] {
+    padding: var(--spacing-sm) 0;
+    background: var(--color-brand-lighter);
+    color: var(--color-brand-dark);
+    white-space: nowrap;
+
+    p {
+      margin: 0;
+      padding: var(--spacing-xs) var(--spacing-lg) 0;
+      color: var(--color-brand-medium);
+      font-size: smaller;
+
+      &:not(:first-child) {
+        margin-top: var(--spacing-sm);
+        border-top: 1px solid var(--color-brand-light);
+        padding-top: var(--spacing-sm);
+      }
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      display: block;
+      padding: var(--spacing-xs) var(--spacing-lg);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--color-brand-light);
+      }
+
+      &[aria-current]::before {
+        content: "• ";
+        margin-left: -1em;
+      }
+    }
+  }
+}
+
 #grid-container {
     --columns: minmax(200px, 1fr) max-content;
     overflow-x: auto;
