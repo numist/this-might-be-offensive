@@ -180,7 +180,9 @@
     left: anchor(left);
     right: auto;
     top: auto;
-    padding: 0;
+    /* items look like .moreMenu's: bold, ununderlined, tightly spaced */
+    padding: var(--spacing-sm) 0;
+    background: var(--color-brand-light);
 
     .contentbox {
         border: none;
@@ -188,6 +190,27 @@
 
     .heading {
         display: none;
+    }
+
+    .bluebox {
+        padding: 0;
+    }
+
+    p {
+        margin: 0;
+        padding-inline: var(--spacing-lg);
+        padding-block: var(--spacing-xs);
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    /* "hi <username>!" isn't an item */
+    p:first-child {
+        font-weight: normal;
+    }
+
+    a, .linkbutton {
+        text-decoration: none;
     }
 }
 
