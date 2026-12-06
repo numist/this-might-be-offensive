@@ -70,7 +70,7 @@
 <div class="contentbox">
 	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 		<div id="commands">
-			<div><?= viewLinks($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?></div>
+			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
 		</div>
 <?php
 		if( mysqli_num_rows( $result ) == 0 ) {

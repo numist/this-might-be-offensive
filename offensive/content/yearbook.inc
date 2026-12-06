@@ -83,21 +83,13 @@
 		<div id="grid-container">
 			<div id="commands">
 				<div><?php PickupLink::emit() ?></div>
-				<div><?= viewLinks(yearbookLink($sort, true), yearbookLink($sort)."&view=thumbs", $list ? "list" : thumbnailSize()) ?></div>
-				<div>sort by:
 <?php
-		$first = true;
+		$sortOptions = array();
 		foreach($sorts as $key => $label) {
-			echo $first ? "" : " · ";
-			$first = false;
-			if($key === $sort) {
-				?><strong><?= $label ?></strong><?php
-			} else {
-				?><a href="<?= yearbookLink($key, $list) ?>"><?= $label ?></a><?php
-			}
+			$sortOptions[$key] = array($label, yearbookLink($key, $list));
 		}
 ?>
-				</div>
+				<?= listOptions(yearbookLink($sort, true), yearbookLink($sort)."&view=thumbs", $list ? "list" : thumbnailSize(), $sortOptions, $sort) ?>
 			</div>
 <?php
 		// the pic page steps through the yearbook in this sort, and its

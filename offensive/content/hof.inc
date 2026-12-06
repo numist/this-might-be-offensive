@@ -125,7 +125,7 @@
 	<div class="bluebox">
 		<div id="grid-container">
 			<div id="commands">
-				<div><?= viewLinks($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?></div>
+				<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
 			</div>
 			<div class="grid" id="hof">
 <?php
