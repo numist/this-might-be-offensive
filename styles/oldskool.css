@@ -369,6 +369,24 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 	}
 }
 
+/* the start of a comment (remarkPreview()): under its thread in the
+   profile's recent remarks, and under the latest comment line on the
+   subscriptions page. set off by a rule like an inline link preview in a
+   comment */
+:is(.imagelist li > :first-child, #subscriptions li) > blockquote {
+	margin: var(--spacing-sm) 0;
+	padding-left: var(--spacing-sm);
+	border-left: 2px solid var(--color-brand-medium);
+	max-width: 70ch;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	color: color-mix(in oklch, currentColor 70%, transparent);
+}
+
 .imagelist {
 	display: grid;
 	/* the counts column is a few icons and numbers, so it gets its full width
@@ -386,21 +404,6 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 		/* unbroken filenames otherwise spill into the comments column */
 		> :first-child {
 			overflow-wrap: anywhere;
-
-			/* the start of the comment, under its thread on the profile, set
-			   off by a rule like an inline link preview in a comment */
-			blockquote {
-				margin: var(--spacing-sm) 0;
-				padding-left: var(--spacing-sm);
-				border-left: 2px solid var(--color-brand-medium);
-				max-width: 70ch;
-				display: -webkit-box;
-				-webkit-box-orient: vertical;
-				-webkit-line-clamp: 3;
-				line-clamp: 3;
-				overflow: hidden;
-				color: color-mix(in oklch, currentColor 70%, transparent);
-			}
 		}
 
 		/* the counts, right-aligned like the other lists' score column */

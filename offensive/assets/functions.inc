@@ -389,4 +389,11 @@ function oldBrowserNotice() { ?>
 	<p class="oldBrowser">your browser is too old for this site: pages will look broken and some menus won't open. a current Safari, Chrome, Firefox, or any other modern browser fixes it. Ray personally likes Vivaldi. if your computer can't run one, we're sorry, but not sorry enough to stop using new CSS.</p>
 <?php }
 
+// the start of a comment, about three lines of the 70ch preview, so a list
+// of them stays small: the profile's recent remarks and the subscriptions
+// page's latest comments. CSS clamps it to three lines.
+function remarkPreview( $text ) {
+	$text = trim(preg_replace('/\s+/u', ' ', mb_scrub($text, "UTF-8")));
+	return mb_strimwidth($text, 0, 240, "…", "UTF-8");
+}
 ?>
