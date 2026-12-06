@@ -3,7 +3,9 @@
 	<div class="bluebox">
 		<p>hi <b><?= me()->htmlUsername() ?></b>!</p>
 
+		<?php if(empty($omitUpload)) { ?>
 		<p><a href="<?= Link::content("upload") ?>">upload</a></p>
+		<?php } ?>
 
 		<p><a href="<?= Link::content("subscriptions") ?>">subscribed threads</a></p>
 

@@ -79,6 +79,13 @@
             display: flex;
             gap: var(--spacing-sm);
             align-items: center;
+            /* so the three buttons fit, even with "other stuff" and a long
+               page name like "contributions" on a 320px phone */
+            padding-inline: var(--spacing-md);
+
+            @media (width < 360px) {
+                padding-inline: var(--spacing-sm);
+            }
 
             &::after {
                 content: '';
