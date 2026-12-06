@@ -136,23 +136,36 @@
             > :has(.comments) { /* the comment count */
                 justify-self: end;
             }
+
+            /* the title, after the comment count */
+            > a:not(:first-child) {
+                font-weight: bold;
+            }
         }
 
     }
 
     /* who commented last and when, on a second line like the discussions
        list's "commented" line, then the start of that comment */
-    #subscriptions ul li {
-        align-items: baseline;
+    #subscriptions {
+        ul li {
+            align-items: baseline;
 
-        time {
-            grid-column: 1 / -1;
-            color: var(--color-brand-medium);
-        }
+            > :first-child a {
+                font-weight: bold;
+            }
 
-        /* that comment's start (oldskool.css styles it) */
-        > blockquote {
-            grid-column: 1 / -1;
+            time {
+                grid-column: 1 / -1;
+                color: var(--color-brand-medium);
+            }
+
+            /* that comment's start (oldskool.css styles it). the row gap
+               spaces it */
+            > blockquote {
+                grid-column: 1 / -1;
+                margin: 0;
+            }
         }
     }
 
@@ -176,6 +189,10 @@
            .grid_thumbs box */
         > ol > li {
             align-items: baseline;
+
+            > :first-child a {
+                font-weight: bold;
+            }
 
             /* the rank. the rows are grid boxes, not list items, and
                browsers disagree on counting those with the list-item
@@ -202,8 +219,12 @@
         --columns: minmax(0, 1fr) max-content;
     }
 
+    /* the text lists. a little bigger than the site's 10px, with bold
+       titles (set per list) and room between a row's lines, since these are
+       mostly reading. phones are already 14px. */
     .grid {
         margin: 5px 0 15px 0;
+        font-size: max(12px, 1em);
     
         > :is(ul, ol) {
             display: grid;
@@ -217,7 +238,8 @@
                 display: grid;
                 grid-column: 1 / -1;
                 grid-template-columns: subgrid;
-                padding: var(--spacing-xs);
+                padding: var(--spacing-sm) var(--spacing-xs);
+                row-gap: var(--spacing-sm);
                 overflow-wrap: break-word;
                 align-items: center;
         
