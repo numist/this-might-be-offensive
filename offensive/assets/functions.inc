@@ -386,7 +386,7 @@ function collapseVotesMin()
 	and theme.css hides it, so only a browser that can't parse the hiding rule
 	sees it. no JS or user agent sniffing. */
 function oldBrowserNotice() { ?>
-	<p class="oldBrowser">your browser is too old for this site: pages will look broken and some menus won't open. a current Safari, Chrome or Firefox, or any other modern browser, fixes it. Ray personally likes Vivaldi. if your computer can't run one, we're sorry, but not sorry enough to stop using new CSS.</p>
+	<p class="oldBrowser">your browser is too old for this site: pages will look broken and some menus won't open. a current Safari, Chrome, Firefox, or any other modern browser fixes it. Ray personally likes Vivaldi. if your computer can't run one, we're sorry, but not sorry enough to stop using new CSS.</p>
 <?php }
 
 ?>
