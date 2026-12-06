@@ -531,6 +531,17 @@ form.fieldform > span label {
 	background: var(--color-brand-light);
 	padding: var(--spacing);
 
+	/* the coffee cup beside both lines of the buy me a coffee link, like github's
+		sponsor list. inside the link, so it is clickable too. */
+	img[src$="buymeacoffee.svg"] {
+		float: left;
+		margin-inline-end: var(--spacing-sm);
+	}
+
+	p:has(img[src$="buymeacoffee.svg"]) {
+		display: flow-root;
+	}
+
 	/* a box that folds away, like the search forms above results */
 	> summary {
 		color: var(--color-brand-dark, #003);
