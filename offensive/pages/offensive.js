@@ -24,33 +24,27 @@ function handleKeyDown( e ) {
 	switch( keycode ) {
 
 		case 39:
-		case 177: // Wii Right
 			id = "previous";
 		break;
 
 		case 37:
-		case 178: // Wii Left
 			id = "next";
 		break;
 
 		case 38:
-		case 175: // Wii Up
 			id = "index";
 		break;
 
 		case 40:
-		case 176: // Wii Down
 			id = "comments";
 		break;
 
 		case 61:
 		case 107:
-		case 174: // Wii +
 			id = "good";
 		break;
 
 		case 109:
-		case 170: // Wii -
 			id = "bad";
 		break;
 

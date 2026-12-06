@@ -27,28 +27,22 @@ $key_options = array(
 
 // TODO: remove key-agnosticism
 $key_defaults = array(
-	"key_next" => array(37 | KEY_META_AWARE, // ←
-		                  178 | KEY_META_AWARE), // Wii ←
+	"key_next" => array(37 | KEY_META_AWARE), // ←
 	
-	"key_prev" => array(39 | KEY_META_AWARE, // →
-	                    177 | KEY_META_AWARE), // Wii →
+	"key_prev" => array(39 | KEY_META_AWARE), // →
 	
-	"key_comments" => array(40 | KEY_META_AWARE, // ↓
-	                        176 | KEY_META_AWARE), // Wii ↓
+	"key_comments" => array(40 | KEY_META_AWARE), // ↓
 	
-	"key_index" => array(38 | KEY_META_AWARE, // ↑
-	                     175 | KEY_META_AWARE), // Wii ↑
+	"key_index" => array(38 | KEY_META_AWARE), // ↑
 	
 	"key_good" => array(61 | KEY_META_AWARE, // =
 	                    61 | KEY_META_AWARE | KEY_SHIFT, // +
 	                    107 | KEY_META_AWARE, // + (numpad)
 	                    187 | KEY_META_AWARE, // =
-	                    187 | KEY_META_AWARE | KEY_SHIFT, // +
-	                    174 | KEY_META_AWARE), // Wii +
+	                    187 | KEY_META_AWARE | KEY_SHIFT), // +
 	
 	"key_bad" => array(109 | KEY_META_AWARE, // - (numpad)
-	                   189 | KEY_META_AWARE, // -
-	                   170 | KEY_META_AWARE), // Wii -
+	                   189 | KEY_META_AWARE), // -
 	
 	"key_quick" => array(81 | KEY_META_AWARE), // q
 	
