@@ -140,6 +140,17 @@
 
     }
 
+    /* who commented last and when, on a second line like the discussions
+       list's "commented" line */
+    #subscriptions ul li {
+        align-items: baseline;
+
+        time {
+            grid-column: 1 / -1;
+            color: var(--color-brand-medium);
+        }
+    }
+
     /* rank, filename and counts like the image list, with the uploader and
        age on a second line like the discussions list */
     #hof {
