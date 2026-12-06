@@ -30,6 +30,7 @@ input[type=file]::file-selector-button, select {
 select {
 	appearance: base-select;
 	flex: 0 0 auto;
+	font-weight: normal;
 }
 
 .searchform {
