@@ -9,17 +9,24 @@
 	--color-brand-light: #ccccff;
 	--color-link: #000099;
 
-	/* Modern browsers: derive from brand color */
-	/* --color-brand-dark: oklch(from var(--color-brand) 0.15 c h); */
-	--color-brand-dark-tab: oklch(from var(--color-brand) 0.57 c h);
-	--color-brand-light-alt: oklch(from var(--color-brand) 0.80 c h);
-	--color-brand-light: oklch(from var(--color-brand) 0.86 c h);
-	--color-brand-lighter: oklch(from var(--color-brand) 0.954 0.023 h);
-	--color-link: oklch(from var(--color-brand) 0.35 0.15 h);
-	/* dark enough for 4.5:1 on both row stripes. that leaves too little room
-		to tell it from --color-link by lightness alone, so list titles also
-		fade the underline once visited (oldskool.css) */
-	--color-link-visited: oklch(from var(--color-link) 0.42 calc(c * 0.25) h);
+	--color-brand-lighter: #edeeff;
+	--color-link-visited: #494b61;
+
+	/* Modern browsers: derive from brand color. Inside @supports because a
+		custom property takes any value, so in older browsers these would
+		replace the hex values above and then be invalid wherever they are used. */
+	@supports (color: oklch(from red l c h)) {
+		/* --color-brand-dark: oklch(from var(--color-brand) 0.15 c h); */
+		--color-brand-dark-tab: oklch(from var(--color-brand) 0.57 c h);
+		--color-brand-light-alt: oklch(from var(--color-brand) 0.80 c h);
+		--color-brand-light: oklch(from var(--color-brand) 0.86 c h);
+		--color-brand-lighter: oklch(from var(--color-brand) 0.954 0.023 h);
+		--color-link: oklch(from var(--color-brand) 0.35 0.15 h);
+		/* dark enough for 4.5:1 on both row stripes. that leaves too little room
+			to tell it from --color-link by lightness alone, so list titles also
+			fade the underline once visited (oldskool.css) */
+		--color-link-visited: oklch(from var(--color-link) 0.42 calc(c * 0.25) h);
+	}
 
 	/* maybe trying to derive the palette from a single color isn't a good idea. */
 	--orange: #ff6600;
