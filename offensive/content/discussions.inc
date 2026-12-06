@@ -82,16 +82,11 @@
 ?>
 		<div class="bluebox">
 			<div id="grid-container">
-				<div id="commands">
-					<div>
-						<a href="<?= Link::content("newtopic") ?>">new topic</a>
-					</div>
-				</div>
 <?php
 
 			$args = $_REQUEST;
 			if(!array_key_exists("sort", $args)) {
-				$args["sort"] = me()->getPref("sortorder_discussions");
+				$args["sort"] = defaultSort();
 			}
 
 			$numPerPage = 100;
@@ -110,19 +105,17 @@
 				me()->setPref("sortorder_discussions", $args["sort"]);
 			}
 ?>
-				<div class="header">
-					<div>sort by</div>
+				<div id="commands">
 					<div>
-							<?= ($args["sort"] !== "date_desc"
-										? '<a href="./?'.query_string("sort").'&sort=date_desc">creation date</a>'
-										: 'thread creation date' ) ?>
-							<?= ($args["sort"] !== "comments_desc"
-										? '<a href="./?'.query_string("sort").'&sort=comments_desc">comment count</a>'
-										: 'comment count' )?>
-							<?= ($args["sort"] !== "activity_desc"
-										? '<b><a href="./?'.query_string("sort").'&sort=activity_desc">latest comment</a></b>'
-										: 'latest comment' ) ?>
+						<a href="<?= Link::content("newtopic") ?>">new topic</a>
 					</div>
+<?php
+			$sorts = array();
+			foreach(array("date_desc" => "newest", "comments_desc" => "comment count", "activity_desc" => "latest comment") as $key => $label) {
+				$sorts[$key] = array($label, Link::content("discussions").query_string("c p sort", "&")."&sort=$key");
+			}
+?>
+					<?= listOptions(null, null, null, $sorts, $args["sort"]) ?>
 				</div>
 				<div class="grid" id="discussions">
 					<ul>

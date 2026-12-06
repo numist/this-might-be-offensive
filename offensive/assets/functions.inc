@@ -288,18 +288,23 @@ function thumbnailSizeAttr()
 // and sort, which opens a popover listing the choices as links. it works
 // without JavaScript (popovertarget), and styles/grid.css anchors it to
 // the button. $listHref and $thumbsHref link to the list and to the
-// thumbnails (&size= is added), $view is "list", "large" or "small".
+// thumbnails (&size= is added), $view is "list", "large" or "small", or
+// null for a list without thumbnails, which gets no view choices.
 // $sorts, if any, is key => array(label, href), and $sort is the current
 // key. a page has one of these.
 function listOptions($listHref, $thumbsHref, $view, $sorts = array(), $sort = null)
 {
 	$views = array("list" => "list", "large" => "large thumbnails", "small" => "small thumbnails");
-	$groups = array("view" => array());
-	foreach($views as $key => $label) {
-		$href = $key == "list" ? $listHref : $thumbsHref."&size=".$key;
-		$groups["view"][] = array($label, $href, $key == $view);
+	$groups = array();
+	$summary = array();
+	if($view !== null) {
+		$groups["view"] = array();
+		foreach($views as $key => $label) {
+			$href = $key == "list" ? $listHref : $thumbsHref."&size=".$key;
+			$groups["view"][] = array($label, $href, $key == $view);
+		}
+		$summary[] = $views[$view];
 	}
-	$summary = array($views[$view]);
 	if(count($sorts) > 0) {
 		$groups["sort by"] = array();
 		foreach($sorts as $key => $option) {
@@ -308,6 +313,10 @@ function listOptions($listHref, $thumbsHref, $view, $sorts = array(), $sort = nu
 				$summary[] = $option[0];
 			}
 		}
+	}
+	// a sort the menu doesn't offer (an old link's) leaves nothing to show
+	if(count($summary) == 0) {
+		$summary[] = "view options";
 	}
 	ob_start();
 ?>

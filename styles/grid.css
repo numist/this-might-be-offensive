@@ -182,10 +182,6 @@
 
     .grid {
         margin: 5px 0 15px 0;
-
-        .header {
-            font-weight: bold;
-        }
     
         > :is(ul, ol) {
             display: grid;
