@@ -141,18 +141,32 @@
     }
 
     /* who commented last and when, on a second line like the discussions
-       list's "commented" line, then the start of that comment */
-    #subscriptions ul li {
-        align-items: baseline;
+       list's "commented" line, then the start of that comment. a little
+       bigger than the site's 10px, with bold titles and room between the
+       lines, since this list is mostly reading. phones are already 14px. */
+    #subscriptions {
+        font-size: max(12px, 1em);
 
-        time {
-            grid-column: 1 / -1;
-            color: var(--color-brand-medium);
-        }
+        ul li {
+            align-items: baseline;
+            row-gap: var(--spacing-sm);
+            padding-block: var(--spacing-sm);
 
-        /* that comment's start (oldskool.css styles it) */
-        > blockquote {
-            grid-column: 1 / -1;
+            > :first-child a {
+                font-weight: bold;
+            }
+
+            time {
+                grid-column: 1 / -1;
+                color: var(--color-brand-medium);
+            }
+
+            /* that comment's start (oldskool.css styles it). the row gap
+               spaces it */
+            > blockquote {
+                grid-column: 1 / -1;
+                margin: 0;
+            }
         }
     }
 
