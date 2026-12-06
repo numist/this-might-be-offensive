@@ -91,6 +91,22 @@ textarea {
 	}
 }
 
+/* functions.inc oldBrowserNotice(). browsers without CSS nesting drop the
+	nested @supports and show it, and so do browsers missing popover, :has() or
+	relative colors, which the rest of the site's CSS relies on. */
+.oldBrowser {
+	margin: 0 0 var(--spacing);
+	padding: var(--spacing-sm) var(--spacing);
+	background: var(--orange);
+	color: var(--color-brand-dark);
+	font-size: 1.2rem;
+	font-weight: bold;
+
+	@supports selector(:popover-open) and selector(:has(*)) and (color: oklch(from red l c h)) {
+		display: none;
+	}
+}
+
 /* a button that reads as a link, for an action that isn't navigation:
    "take me off the map" (a form button so it works without JS and can't be
    triggered from another site), "discard" on a restored comment draft */

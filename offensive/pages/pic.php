@@ -234,6 +234,7 @@
 		</script>
 	</head>
 	<body id="pic">
+		<?php oldBrowserNotice(); ?>
 		<!-- message, or the list being browsed and a way back to the main feed -->
 		<div id="pic_header"<?= $context ? " data-context" : "" ?>>
 			<?php if(count($prefs) == 0) { ?>
