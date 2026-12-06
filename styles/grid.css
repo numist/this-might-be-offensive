@@ -141,13 +141,18 @@
     }
 
     /* who commented last and when, on a second line like the discussions
-       list's "commented" line */
+       list's "commented" line, then the start of that comment */
     #subscriptions ul li {
         align-items: baseline;
 
         time {
             grid-column: 1 / -1;
             color: var(--color-brand-medium);
+        }
+
+        /* that comment's start (oldskool.css styles it) */
+        > blockquote {
+            grid-column: 1 / -1;
         }
     }
 

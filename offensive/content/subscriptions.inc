@@ -21,20 +21,23 @@
 	}
 
 	/*
-	 * the newest comment with text in a thread: its id, time and author, the
-	 * author null if the viewer squelched them. votes alone don't count, as
+	 * the newest comment with text in a thread: its id, time, author and text,
+	 * the author and text null if the viewer squelched them. votes alone don't count, as
 	 * with the sort (offensive_count_cache.last_comment). walks the thread's
 	 * comments newest first, so it stops at the first one with text.
 	 */
 	function lastTextComment($fileid) {
 		$fileid = (int)$fileid;
-		$result = tmbo_query("SELECT c.id, c.userid, c.timestamp, u.username
+		$result = tmbo_query("SELECT c.id, c.userid, c.timestamp, c.comment, u.username
 		                      FROM offensive_comments c JOIN users u ON u.userid = c.userid
 		                      WHERE c.fileid = $fileid AND c.comment <> ''
 		                      ORDER BY c.id DESC LIMIT 1");
 		$row = mysqli_fetch_assoc($result);
 		if(!$row) return null;
-		if(me()->squelched((int)$row['userid'])) $row['username'] = null;
+		if(me()->squelched((int)$row['userid'])) {
+			$row['username'] = null;
+			$row['comment'] = null;
+		}
 		return $row;
 	}
 
@@ -102,6 +105,9 @@
 							</div>
 							<?php if($last) { ?>
 							<time datetime="<?= $last['timestamp'] ?>"><?= $last['username'] === null ? "" : htmlEscape($last['username'])." " ?><a href="<?= Link::thread($row['fileid']) ?>#<?= $last['id'] ?>">commented <?= time_ago($last['timestamp']) ?> ago</a></time>
+							<?php if($last['comment'] !== null) { ?>
+							<blockquote><?= htmlEscape(remarkPreview($last['comment'])) ?></blockquote>
+							<?php } ?>
 							<?php } ?>
 						</li>
 			<?php } ?>

@@ -272,13 +272,6 @@ function recentComments( $uid ) {
 <?php
 }
 
-// the start of a comment, about three lines of the 70ch preview, so the
-// profile stays small. CSS clamps it to three lines.
-function remarkPreview( $text ) {
-	$text = trim(preg_replace('/\s+/u', ' ', mb_scrub($text, "UTF-8")));
-	return mb_strimwidth($text, 0, 240, "…", "UTF-8");
-}
-
 
 function handleSetStatusSubmission() {
 	// an authenticated request is not the same as a request we asked for.
