@@ -113,6 +113,12 @@
     --columns: minmax(200px, 1fr) max-content;
     overflow-x: auto;
 
+    /* thumbnails always fit their columns, and a scroll box would clip
+       the ring around where you left off (PickupLink::rowAttr()) */
+    &:has(> .grid_thumbs) {
+        overflow-x: visible;
+    }
+
     #discussions {
         /* --columns: minmax(200px, 1fr) max-content max-content; */
         --columns: min-content 1fr;
@@ -448,33 +454,28 @@
     }
 }
 
-/* the same thumbnails in the thumbnail views: a frame, and the label
-   over the thumbnail's corner. both are drawn over the thumbnail, which is
-   positioned, so an outline would go under it. isolated, so they stay
-   under the phone's fixed tab bar */
+/* the same thumbnails in the thumbnail views: a ring around the
+   thumbnail, set off by a dark gap, and the label over its corner. the
+   ring is an outline outside the box, so the thumbnail (positioned) can't
+   cover it, and a dashed one for this device works the same way */
 .grid_thumbs li:is([data-pickup], [data-pickup-device]) {
     position: relative;
+    /* so the label stays under the phone's fixed tab bar */
     isolation: isolate;
+    border-radius: 4px;
+    box-shadow: 0 0 0 8px var(--color-brand-dark);
+    outline: 2px solid var(--orange);
+    outline-offset: 8px;
 
-    &::after {
-        content: "";
-        position: absolute;
-        z-index: 1;
-        inset: 0;
-        border: 2px solid var(--orange);
-        pointer-events: none;
-    }
-
-    &[data-pickup-device]::after {
-        border: 2px dashed var(--color-brand-medium);
+    &[data-pickup-device] {
+        outline: 2px dashed var(--color-brand-medium);
     }
 
     &::before {
         content: attr(data-pickup);
         position: absolute;
-        z-index: 2;
-        /* inside the frame */
-        inset: 2px auto auto 2px;
+        z-index: 1;
+        inset: 0 auto auto 0;
         padding: 0.2em 0.5em;
         font-size: 0.85em;
         font-weight: bold;
@@ -492,7 +493,7 @@
        rather than covering the thumbnail. the count comes first */
     [data-thumbnail-size="small"] &::before {
         font-size: 0.75em;
-        max-width: calc(100% - 4px);
+        max-width: 100%;
         box-sizing: border-box;
         white-space: nowrap;
         overflow: hidden;
