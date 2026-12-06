@@ -14,7 +14,6 @@
 
 	function head() {
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/pickuplink_visibility.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
 
@@ -73,6 +72,9 @@
 		if($sort != $defaultSort) {
 			me()->setPref("sortorder_yearbook", $sort);
 		}
+
+		// newest first, the photos where you left off are marked
+		PickupLink::markRows($sort == "date_desc");
 
 		$list = !listViewThumbs();
 		$page = isset($_REQUEST["p"]) && is_intger($_REQUEST["p"]) ? (int)$_REQUEST["p"] : 0;

@@ -95,24 +95,105 @@ class PickupLink {
 		return $ret;
 	}
 	
-	public static function emit() {
-		$links = PickupLink::get();
-		$dbpic = array_key_exists("db", $links) ? $links["db"] : false;
-		$cookiepic = array_key_exists("cookie", $links) ? $links["cookie"] : false;
-		
-		// output correct pickuplink
-		if($dbpic == $cookiepic && $dbpic !== false) {
-			?><div id="pickuplink" data-fileid="<?= $dbpic ?>" style="display: none;"><b><a href="<?= Link::upload($dbpic) ?>" id="pickUp">click here to pick up where you left off</a></b></div><?php
-		} else if ($dbpic && $cookiepic){
-			?><div id="pickuplink"><b>pick up where you left off 
-				(<a href="<?= Link::upload($cookiepic) ?>" data-fileid="<?= $cookiepic ?>" id="pickUp">on this computer</a> | 
-				<a href="<?= Link::upload($dbpic) ?>" data-fileid="<?= $dbpic ?>" id="pickUp">on this account</a>)</b></div><?php
-		} else if ($cookiepic !== false) {
-			trigger_error("this shouldn't ever happen anymore...", E_USER_NOTICE);
-			?><div id="pickuplink" data-fileid="<?= $cookiepic ?>" style="display: none;"><b><a href="<?= Link::upload($cookiepic) ?>" id="pickUp">pick up where you left off on this computer</a></b></div><?php
-		} else if ($dbpic !== false) {
-			?><div id="pickuplink" data-fileid="<?= $dbpic ?>" style="display: none;"><b><a href="<?= Link::upload($dbpic) ?>" id="pickUp">pick up where you left off on this account</a></b></div><?php
+	// the upload type each content's pickup link steps through
+	private static function type() {
+		switch(PickupLink::content()) {
+			case "yearbook":
+			case "avatar":
+				return "avatar";
+			case "audio":
+				return "audio";
+			case "main":
+			case "thumbs":
+			case "image":
+				return "image";
+			case "discussions":
+			case "topic":
+				return "topic";
 		}
+		return false;
+	}
+
+	// where to pick up: the account's link, and this device's when it is
+	// older. update() raises both, so the account's is never older than the
+	// device's, and an equal device link adds nothing. returns
+	// array("account" => id or false, "device" => id or false).
+	private static function links() {
+		$links = PickupLink::get();
+		$account = array_key_exists("db", $links) ? (int)$links["db"] : false;
+		$device = array_key_exists("cookie", $links) ? (int)$links["cookie"] : false;
+		if($account === false) {
+			$account = $device;
+			$device = false;
+		}
+		if($device !== false && $device >= $account) {
+			$device = false;
+		}
+		return array("account" => $account, "device" => $device);
+	}
+
+	// how many uploads there are after $id, as text: "7", or "100+" past a
+	// hundred, the length of a page. leaves out squelched uploaders, like
+	// the lists do. 0 if there are none. one indexed range scan
+	// (status_type_id) of at most 101 rows.
+	private static function newCount($id) {
+		static $counts = array();
+		if(array_key_exists($id, $counts)) return $counts[$id];
+
+		$limit = 100;
+		$sql = "SELECT userid FROM offensive_uploads
+		        WHERE status = 'normal' AND type = '".sqlEscape(PickupLink::type())."' AND id > ".(int)$id."
+		        ORDER BY id LIMIT ".($limit + 1);
+		$result = tmbo_query($sql);
+		$rows = mysqli_num_rows($result);
+		$count = 0;
+		while($row = mysqli_fetch_assoc($result)) {
+			if(!me()->squelched($row["userid"])) $count++;
+		}
+		$counts[$id] = $rows > $limit ? "$limit+" : $count;
+		return $counts[$id];
+	}
+
+	// the "catch up" link above a list, with how many uploads are new since
+	// the account's pickup link, and this device's when it is older. nothing
+	// when there is nothing new. styles/grid.css draws it.
+	public static function emit() {
+		$links = PickupLink::links();
+		if($links["account"] === false || PickupLink::type() === false) return;
+		$count = PickupLink::newCount($links["account"]);
+		if($count === 0) return;
+?><div id="pickuplink"><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">catch up</a> <span><?= $count ?> new</span><?php
+		if($links["device"] !== false) {
+			?> <a href="<?= Link::upload($links["device"]) ?>">this device: <?= PickupLink::newCount($links["device"]) ?> new</a><?php
+		}
+?></div><?php
+	}
+
+	// whether the list on this page marks the rows the pickup links point
+	// at. only lists in upload order, newest first, should.
+	private static $markRows = false;
+
+	public static function markRows($mark = true) {
+		PickupLink::$markRows = $mark;
+	}
+
+	// the attribute marking $upload's row in a list as where the account
+	// (data-pickup) or this device (data-pickup-device) left off, holding
+	// its label. "" for any other row, or when the list doesn't mark rows.
+	// styles/grid.css draws it.
+	public static function rowAttr($upload) {
+		if(!PickupLink::$markRows || PickupLink::type() === false) return "";
+		$links = PickupLink::links();
+		$id = $upload->id();
+		if($links["account"] !== false && $id == $links["account"]) {
+			$count = PickupLink::newCount($id);
+			return $count === 0 ? "" : ' data-pickup="'.htmlEscape("$count new since you were here").'"';
+		}
+		if($links["device"] !== false && $id == $links["device"]) {
+			$count = PickupLink::newCount($id);
+			return $count === 0 ? "" : ' data-pickup-device="'.htmlEscape("$count new since this device was here").'"';
+		}
+		return "";
 	}
 }
 ?>
