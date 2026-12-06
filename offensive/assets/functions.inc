@@ -312,7 +312,7 @@ function listOptions($listHref, $thumbsHref, $view, $sorts = array(), $sort = nu
 	ob_start();
 ?>
 <div class="listOptions">
-	<button type="button" class="linkbutton" popovertarget="listOptions" popovertargetaction="toggle" aria-label="view options: <?= htmlEscape(implode(", ", $summary)) ?>"><?= htmlEscape(implode(" · ", $summary)) ?></button>
+	<button type="button" popovertarget="listOptions" popovertargetaction="toggle" aria-label="view options: <?= htmlEscape(implode(", ", $summary)) ?>"><?= htmlEscape(implode(" · ", $summary)) ?></button>
 	<div id="listOptions" popover>
 <?php foreach($groups as $heading => $options) { ?>
 		<p id="listOptions-<?= str_replace(" ", "-", $heading) ?>"><?= $heading ?></p>

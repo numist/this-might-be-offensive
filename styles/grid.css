@@ -4,6 +4,8 @@
   overflow: hidden;
   display: flex;
   justify-content: space-between;
+  /* text lines up with the view options button's label */
+  align-items: baseline;
   flex-wrap: wrap;
   gap: 4px var(--spacing-lg);
   margin-bottom: var(--spacing, 10px);
@@ -30,19 +32,34 @@
 
 /* the view options menu (listOptions() in functions.inc): a button showing
    the current view and sort, at the end of #commands, opening a popover of
-   links. where anchor positioning isn't supported the popover stays
-   centered in the viewport, as popovers are by default. */
+   links. both look like the phone tab bar's menus (main_nav.css): a dark
+   button with an orange underline and a caret, and a light menu of bold
+   links with a bullet on the current one. where anchor positioning isn't
+   supported the popover stays centered in the viewport, as popovers are by
+   default. */
 .listOptions {
   margin-left: auto;
 
   > button {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    appearance: none;
+    border: none;
+    border-bottom: 2px solid orange;
+    padding: var(--spacing-sm) var(--spacing);
+    background: var(--color-brand-dark);
+    color: var(--color-brand-light);
+    font: inherit;
     font-weight: bold;
+    cursor: pointer;
 
+    /* the menu opens downward, so the caret points down */
     &::after {
-      content: " ▾";
-      text-decoration: none;
-      display: inline-block;
-      margin-left: 0.25em;
+      content: '';
+      border: 4px solid transparent;
+      border-top-color: currentColor;
+      border-bottom-width: 0;
     }
   }
 
@@ -64,20 +81,19 @@
 
   > [popover] {
     padding: var(--spacing-sm) 0;
-    background: var(--color-brand-lighter);
+    background: var(--color-brand-light);
     color: var(--color-brand-dark);
+    font-weight: bold;
     white-space: nowrap;
 
+    /* the group labels, "view" and "sort by" */
     p {
       margin: 0;
-      padding: var(--spacing-xs) var(--spacing-lg) 0;
+      padding: var(--spacing-xs) var(--spacing-lg);
       color: var(--color-brand-medium);
-      font-size: smaller;
 
       &:not(:first-child) {
         margin-top: var(--spacing-sm);
-        border-top: 1px solid var(--color-brand-light);
-        padding-top: var(--spacing-sm);
       }
     }
 
@@ -90,14 +106,11 @@
     a {
       display: block;
       padding: var(--spacing-xs) var(--spacing-lg);
+      color: var(--color-brand-dark);
       text-decoration: none;
 
-      &:hover {
-        background: var(--color-brand-light);
-      }
-
       &[aria-current]::before {
-        content: "• ";
+        content: '• ';
         margin-left: -1em;
       }
     }
