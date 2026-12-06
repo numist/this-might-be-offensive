@@ -205,6 +205,11 @@ $timelimit = 10;
 			<div class="contentbox">
 				<div class="heading">bandwidth isn't free:</div>
 				<div class="bluebox">
+					<?php /* a plain link, no widget script: buymeacoffee.com's own checkout
+					   takes cards, apple pay and google pay, so nothing loads from them here. */ ?>
+					<p><a href="https://buymeacoffee.com/rayhatfield">buy me a coffee</a><br/>
+						card, apple pay or google pay</p>
+					<p>or with paypal:</p>
 					<div style="text-align:center">						
 						<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
 							<input type="hidden" name="cmd" value="_xclick">

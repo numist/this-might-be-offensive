@@ -93,7 +93,10 @@
 		<div class="contentbox">
 			<div class="heading">bandwidth isn't free:</div>
 			<div class="bluebox">
-				<p>help keep this thing running. please make a small donation to help pay for bandwidth.<p>
+				<p>help keep this thing running. please make a small donation to help pay for bandwidth.</p>
+				<p><a href="https://buymeacoffee.com/rayhatfield">buy me a coffee</a><br/>
+					card, apple pay or google pay</p>
+				<p>or with paypal:</p>
 				<div style="text-align:center">
 										
 					<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
@@ -105,7 +108,7 @@
 						<input type="hidden" name="no_note" value="1">
 						<input type="hidden" name="currency_code" value="USD">
 						<input type="hidden" name="tax" value="0">
-						<input type="image" src="https://www.paypal.com/en_US/i/btn/x-click-but04.gif" border="0" name="submit" alt="Make payments with PayPal - it's fast, free and secure!">
+						<input type="image" src="graphics/paypal.gif" border="0" name="submit" alt="Make payments with PayPal - it's fast, free and secure!">
 					</form>
 						
 				</div>
