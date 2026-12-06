@@ -19,7 +19,7 @@
 	<div class="<?= cssFor('search') ?>"><a href="<?= Link::content("search") ?>">search</a></div>
 	
 	<button class="menuButton moreButton <?= cssFor($activeTab) ?>" popovertarget="moreMenu" popovertargetaction="toggle"><?= $activeTab ?></button>
-	<button class="menuButton youButton" popovertarget="youMenu" popovertargetaction="toggle">you</button>
+	<button class="menuButton youButton" popovertarget="youMenu" popovertargetaction="toggle">other stuff</button>
 
 	<button class="menuButton unreadButton" popovertarget="unreadMenu" popovertargetaction="toggle">unread</button>
 </div>
@@ -34,10 +34,15 @@
 	<div class="<?= cssFor('search') ?>"><a href="<?= Link::content("search") ?>">search</a></div>
 	<?php /* desktop reaches the map from the sidebar, which phones hide */ ?>
 	<div class="<?= cssFor('map') ?>"><a href="<?= Link::content("map") ?>">map</a></div>
+	<div class="<?= cssFor('upload') ?>"><a href="<?= Link::content("upload") ?>">upload</a></div>
 </div>
 
 <div id="youMenu" class="menu youMenu" popover>
-	<?php include __DIR__ . '/../content/your_stuff.inc'; ?>
+	<?php
+		/* upload is in #moreMenu on phones; the desktop sidebar copy keeps it */
+		$omitUpload = true;
+		include __DIR__ . '/../content/your_stuff.inc';
+	?>
 </div>
 
 <div id="unreadMenu" class="menu unreadMenu" popover>
