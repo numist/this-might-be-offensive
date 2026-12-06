@@ -94,7 +94,7 @@
 			<div class="heading">bandwidth isn't free:</div>
 			<div class="bluebox">
 				<p>help keep this thing running. please make a small donation to help pay for bandwidth.</p>
-				<p><a href="https://buymeacoffee.com/rayhatfield"><img src="graphics/buymeacoffee.svg" alt="" width="22" height="32"> buy me a coffee</a><br/>
+				<p><a href="https://buymeacoffee.com/rayhatfield"><img src="graphics/buymeacoffee.svg" alt="" width="22" height="32"> buy ray a coffee</a><br/>
 					card, apple pay or google pay</p>
 				<p>or with paypal:</p>
 				<div style="text-align:center">
