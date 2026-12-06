@@ -350,6 +350,15 @@ form.fieldform > [type="submit"] {
 	}
 }
 
+/* profile page yearbook upload and admin account forms: keep a gap between
+   rows when the controls wrap */
+form:has(> :is([name=avatar], [name=set_account_status])) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--spacing-sm);
+}
+
 /* a heading with a link on the right, like "hide previews". the gap keeps
    them apart, and the link wraps to its own line when they don't fit. */
 .toggle-heading {
