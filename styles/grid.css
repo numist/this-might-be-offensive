@@ -32,31 +32,23 @@
 
 /* the view options menu (listOptions() in functions.inc): a button showing
    the current view and sort, at the end of #commands, opening a popover of
-   links. both look like the phone tab bar's menus (main_nav.css): a dark
-   button with an orange underline and a caret, and a light menu of bold
-   links with a bullet on the current one. where anchor positioning isn't
+   links. the menu looks like the phone tab bar's menus (main_nav.css): a
+   light menu of bold links with a bullet on the current one. where anchor positioning isn't
    supported the popover stays centered in the viewport, as popovers are by
    default. */
 .listOptions {
   margin-left: auto;
 
   > button {
-    display: flex;
-    gap: var(--spacing-sm);
-    align-items: center;
-    appearance: none;
-    border: none;
-    border-bottom: 2px solid orange;
-    padding: var(--spacing-sm) var(--spacing);
-    background: var(--color-brand-dark);
-    color: var(--color-brand-light);
-    font: inherit;
     font-weight: bold;
-    cursor: pointer;
 
-    /* the menu opens downward, so the caret points down */
+    /* the caret of the tab bar's menu buttons (main_nav.css), pointing
+       down since this menu opens downward */
     &::after {
       content: '';
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: var(--spacing-xs);
       border: 4px solid transparent;
       border-top-color: currentColor;
       border-bottom-width: 0;
