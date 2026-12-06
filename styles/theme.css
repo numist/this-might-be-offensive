@@ -685,3 +685,17 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
 	color: var(--color-brand-medium);
 	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }
+
+/* unread() (offensive/assets/unread.inc) ends both unread lists, sidebar and
+	popover, with a link to recent activity in subscribed threads, set apart so
+	it doesn't read as one more unread thread */
+:is(#unread, #unreadMenu-unread) .bluebox > p:last-child {
+	margin: var(--spacing-sm) 0 0;
+	padding-top: var(--spacing-sm);
+	border-top: 1px solid var(--color-brand-medium);
+	font-size: smaller;
+
+	a::after {
+		content: " »";
+	}
+}

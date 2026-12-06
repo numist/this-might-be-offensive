@@ -316,10 +316,6 @@ form.fieldform > [type="submit"] {
 
 }
 
-#leftcol .contentbox.empty {
-	display: none;
-}
-
 .bluebox {
 	background: var(--color-brand-light);
 	padding: var(--spacing);
