@@ -11,6 +11,7 @@ input[type=file]::file-selector-button, select {
 	background: var(--color-brand-lighter, #eef);
 	color: var(--color-brand-dark, #003);
 	display: inline-flex;
+	justify-content: center;
 	text-align: center;
 	text-decoration: none;
 	vertical-align: middle;
