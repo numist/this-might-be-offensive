@@ -27,7 +27,6 @@
 		<link rel="alternate" type="application/rss+xml" title="daily archives" href="<?= Link::rss("zip") ?>" />
 		<?php
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/pickuplink_visibility.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
 
@@ -70,7 +69,6 @@
 					if($.inArray(image.userid, me.squleched) == -1) {
 						$('#thumbnails > ul').prepend(image.html.thumb);
 						$().hideFilteredThumbnails();
-						pickuplink_set_visibility();
 					}
 				});
 				socket.emit('subscribe', '/uploads/*');
@@ -117,6 +115,9 @@
 		if($args["type"] == "topic") {
 			trigger_error("topics do not have thumbnails", E_USER_ERROR);
 		}
+
+		// newest first, the thumbnails where you left off are marked
+		PickupLink::markRows($sort == "date_desc");
 ?>
 <div class="contentbox">
 	<div class="heading">

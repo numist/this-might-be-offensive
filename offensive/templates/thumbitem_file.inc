@@ -10,7 +10,7 @@ if(!defined("TMBO") || !isset($upload)) {
 }
 
 ?>
-<li data-fileid="<?= $upload->id() ?>">
+<li data-fileid="<?= $upload->id() ?>"<?= PickupLink::rowAttr($upload) ?>>
   <div class="thumbcontainer">
 		<div>
 			<a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"
