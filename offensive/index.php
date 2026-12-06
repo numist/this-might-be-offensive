@@ -163,6 +163,7 @@ $timelimit = 10;
 
 ?>
 <br>
+<?php oldBrowserNotice(); ?>
 
 	<div id="content">
 	

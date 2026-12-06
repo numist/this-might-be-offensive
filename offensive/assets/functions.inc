@@ -381,4 +381,12 @@ function collapseVotesMin()
 	return is_intger($min) && $min >= 1 ? (int)$min : 5;
 }
 
+
+/* a warning for browsers too old for the site's CSS. it's always in the page
+	and theme.css hides it, so only a browser that can't parse the hiding rule
+	sees it. no JS or user agent sniffing. */
+function oldBrowserNotice() { ?>
+	<p class="oldBrowser">your browser is too old for this site: pages will look broken and some menus won't open. a current Safari, Chrome or Firefox fixes it. if your computer can't run one, we're sorry, but not sorry enough to stop using new CSS.</p>
+<?php }
+
 ?>
