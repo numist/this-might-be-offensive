@@ -99,7 +99,7 @@
 					<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
 						<input type="hidden" name="cmd" value="_xclick">
 		
-						<input type="hidden" name="business" value="bandwidth@themaxx.com">
+						<input type="hidden" name="business" value="bandwidth@thismight.be">
 						<input type="hidden" name="item_name" value="[ this might be offensive ] bandwidth">
 						<input type="hidden" name="no_shipping" value="1">
 						<input type="hidden" name="no_note" value="1">

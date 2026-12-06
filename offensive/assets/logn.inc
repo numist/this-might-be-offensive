@@ -315,7 +315,18 @@ function loginWithCookie() {
 				if(!is_null($row['password']) && strlen($row['password'])) {
 					$cookiemac = rememberCookieMac($row['userid'], $nonce, $row['password']);
 					if(tmbo_hash_equals($cookiemac, $mac)) {
-						return logInUser(new User($row));
+						if(!logInUser(new User($row))) {
+							return false;
+						}
+						/* browsers never extend a cookie on use, and Chrome caps any
+						 * expiry at 400 days, so a remembered browser used to be logged
+						 * out 400 days after its last password login however often it
+						 * visited. reissuing here, once per new session, counts that
+						 * from the last visit instead. the old value stays valid, so
+						 * parallel requests that both reissue can't log anyone out.
+						 */
+						issueRememberCookie(me());
+						return true;
 					}
 				}
 			}

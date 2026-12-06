@@ -13,37 +13,6 @@ body {
 	}
 }
 
-/* buttons that open a popover (the tab bar menus, link previews, collapsed vote
-   totals) and .linkbutton look like links or icons, not buttons */
-a.button.button, button:not([popovertarget], .linkbutton), input[type=submit],
-input[type=file]::file-selector-button {
-	appearance: none;
-	border: none;
-	padding: 0.5em 1em;
-	min-width: 6em;
-	border-radius: 5px;
-	font-weight: bold;
-	
-
-	background: #eef;
-	color: #003;
-	box-shadow: inset 0px 0px 2px 0px black;
-	display: inline-block;
-	text-align: center;
-	text-decoration: none;
-	vertical-align: middle;
-	font: bold 13.333px / normal verdana, system-ui, sans-serif;
-	font-family: verdana;
-	cursor: pointer;
-	transition: all 0.2s;
-
-	&:hover {
-		background: #003;
-		color: #ccf;
-		box-shadow: inset 0px 2px 0 #669, inset 0 -1px 2px var(--link-accent, #f60);
-	}
-}
-
 /* & can't stand for a pseudo-element, so the nested :hover above skips the
    file picker's button */
 input[type=file]::file-selector-button:hover {
@@ -179,6 +148,99 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
+/* settings, keyboard navigation: one row per key binding (action, key,
+   delete), columns lined up across rows with subgrid. on
+   narrow phones the key column shrinks to fit. */
+#keynav_rows {
+	display: grid;
+	grid-template-columns: max-content minmax(0, max-content) max-content;
+	justify-content: center;
+	gap: 6px 8px;
+
+	> div {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
+	/* the label text is for screen readers, the row reads fine without it */
+	label > span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* labels stretch to the row, and so do their controls, so a key box is
+	   as tall as the select beside it */
+	label {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
+	}
+
+	/* every select as wide as the widest, so the column reads as one. the
+	   action names stay on one line. */
+	select {
+		width: 100%;
+		white-space: nowrap;
+	}
+
+	/* the longest key label settings.js writes, like "(shift) 0 (num)" */
+	input {
+		box-sizing: border-box;
+		width: 16ch;
+		max-width: 100%;
+	}
+
+	/* delete is a × knocked out of a filled circle: the fill darkens
+	   whatever box it sits on, the strokes are that box's color. drawn
+	   with two gradient strokes so it sits dead center whatever the font.
+	   the × in the markup is the fallback without CSS, pushed out of the
+	   box here. */
+	.key_delete {
+		--stroke: linear-gradient(var(--bg-content), var(--bg-content)) center / 50% 2px no-repeat;
+		box-sizing: border-box;
+		width: 1.6rem;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: rgb(0 0 0 / 0.3);
+		overflow: hidden;
+		text-indent: 100%;
+		white-space: nowrap;
+		position: relative;
+		align-self: center;
+
+		&::before, &::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background: var(--stroke);
+			rotate: 45deg;
+		}
+
+		&::after {
+			rotate: -45deg;
+		}
+
+		&:hover {
+			background: rgb(0 0 0 / 0.5);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
+	}
+
+	/* the last binding can't be deleted, only set to "Select key function..." */
+	> div:only-child .key_delete {
+		visibility: hidden;
+	}
+}
+
 #content {
 	display: grid;
 	/* minmax(0, …) so a long unbroken word can't stretch the column past max-width */
@@ -261,6 +323,17 @@ form.fieldform > [type="submit"] {
 .bluebox {
 	background: var(--color-brand-light);
 	padding: var(--spacing);
+
+	/* a box that folds away, like the search forms above results */
+	> summary {
+		color: var(--color-brand-dark, #003);
+		font-weight: bold;
+		cursor: pointer;
+	}
+
+	&[open] > summary {
+		margin-bottom: var(--spacing);
+	}
 
 	.header {
 		color: var(--color-brand-dark, #003);
@@ -384,11 +457,13 @@ form.fieldform > [type="submit"] {
 
 /* the row standing in for collapsed votes (div.entry, theme.css) only counts
 	while it's shown */
-.entry:nth-child(odd of :not(#commentList > div.entry)) {
+.entry:nth-child(odd of :not(#commentList > div.entry, summary)) {
 	background: var(--color-brand-light-alt);
 }
 
-#commentList {
+/* comments on the comments page, and comment search results, which show
+	each comment in its own box under the thread's heading (content/search.inc) */
+:is(#commentList, .contentbox > article.entry) {
 	.userLink {
 		color: var(--color-brand-medium, #669);
 	}
@@ -404,7 +479,7 @@ form.fieldform > [type="submit"] {
 		}
 	}
 
-	.entry {
+	&:is(article), .entry {
 		.comment_votes {
 			color: var(--color-brand-medium, #669);
 		}

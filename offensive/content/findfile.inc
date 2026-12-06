@@ -4,12 +4,27 @@
 	if(!isset($link) || !$link) $link = openDbConnection();
 	require_once( 'offensive/assets/functions.inc' );
 	require_once('offensive/assets/classes.inc');
+	require_once('offensive/assets/tabs.inc');
+	require_once('offensive/assets/searchForms.inc');
 
 	function start() {
 		mustLogIn();
 		
 		if(!isset($_REQUEST['findfile']))
 			header("Location: ./");
+	}
+
+	function head() {
+		JS::add("/offensive/js/finduser.js");
+	}
+
+	function head_post_js() {
+		?>
+		<script type="text/javascript">
+			// the viewer's thumbnail filters (tmbolib.js)
+			document.addEventListener("DOMContentLoaded", hideFilteredThumbnails);
+		</script>
+		<?php
 	}
 
 	function body() {
@@ -20,6 +35,8 @@
 			    $_REQUEST['p'] : 0;
 		$start = $page * $numPerPage;
 		$find = $_REQUEST['findfile'];
+		$thumbs = listViewThumbs();
+		$here = Link::content("findfile")."&".http_build_query(array("findfile" => $find));
 	
 		$sql = "SELECT offensive_uploads.*,
 					users.username AS user_username,
@@ -39,49 +56,48 @@
 		
 ?>
 <div class="contentbox">
-	<div class="heading">search results</div>
-	<div class="bluebox">
+	<div class="heading"><?php
+		require("offensive/data/searchQuips.inc");
+		echo htmlEscape($quip);
+	?></div>
+	<?php
+		global $activeTab;
+		$activeTab = "search";
+		tabs();
+		searchFormsBox("", "date_desc", $quips[$quip], true);
+	?>
+</div>
+<div class="contentbox">
+	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
+		<div id="commands">
+			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
+		</div>
 <?php
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
 		} else {
-			?><ul class="imagelist"><?php
+			?><ul<?= $thumbs ? "" : ' class="imagelist"' ?>><?php
 		}
 
+		// rows like the images tab's list and thumbnails. a discussion has
+		// no votes and no thumbnail: in the list its bubble goes before the
+		// title, like a user's contributions, and among the thumbnails a big
+		// bubble stands in for its thumbnail.
 		while( $row = mysqli_fetch_assoc( $result ) ) {
 			$upload = new Upload($row);
-
-			$filename = $upload->htmlFilename($upload->type() != 'image');
-			$date = date( "Y-m-d", strtotime( $upload->timestamp() ) );
+			if($upload->type() != 'topic') {
+				require($thumbs ? "offensive/templates/thumbitem_file.inc" : "offensive/templates/listitem_file.inc");
+				continue;
+			}
+			if($thumbs) {
+				require("offensive/templates/thumbitem_topic.inc");
+				continue;
+			}
 ?>
-			<li>
-				<?php if( $upload->type() == 'topic') { ?>
-					<div><a href="<?= Link::thread($upload) ?>"><?= $filename ?></a></div>
-					<div>
-						<a href="<?= Link::thread($upload) ?>"><?= $upload->commentLabel(false) ?></a><br />
-						<?= $date ?>
-					</div>
-				<?php } else { ?>
-					<div>
-						<a href="<?= Link::upload($upload) ?>"
-							<?php if($upload->filtered()) { ?>
-								onMouseOver='changesrc("th<?= $upload->id()?>","<?= $upload->thumbURL() ?>")'
-								onMouseOut='changesrc("th<?= $upload->id() ?>","/offensive/graphics/th-filtered.gif")'
-							<?php } ?>
-						><img name="th<?= $upload->id()?>" alt=""
-							src="<?= $upload->filtered()
-								? "/offensive/graphics/th-filtered.gif"
-								: $upload->thumbURL() ?>"
-						/></a><br />
-						<a href="<?= Link::upload($upload) ?>"><?= $filename ?></a>
-						(uploaded by <?= htmlEscape($upload->uploader()->username()) ?>)
-						<?= $upload->expired() ? "(expired)" : "" ?>
-					</div>
-					<div>
-						<a href="<?= Link::thread($upload) ?>"><?= $upload->commentLabel() ?></a><br />
-						<?= $date ?>
-					</div>
-				<?php } ?>
+			<li data-fileid="<?= $upload->id() ?>">
+				<div><a href="<?= Link::thread($upload) ?>" title="<?= $upload->timestamp() ?>"><?= $upload->commentLabel(false) ?></a> <a href="<?= Link::upload($upload) ?>"><?= $upload->htmlFilename() ?></a></div>
+				<div></div>
+				<time datetime="<?= $upload->timestamp() ?>">started by <?= htmlEscape($upload->uploader()->username()) ?> <?= time_ago($upload->timestamp()) ?> ago</time>
 			</li>
 <?php
 		}

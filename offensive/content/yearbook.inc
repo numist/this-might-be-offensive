@@ -14,7 +14,6 @@
 
 	function head() {
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/pickuplink_visibility.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
 
@@ -74,6 +73,9 @@
 			me()->setPref("sortorder_yearbook", $sort);
 		}
 
+		// newest first, the photos where you left off are marked
+		PickupLink::markRows($sort == "date_desc");
+
 		$list = !listViewThumbs();
 		$page = isset($_REQUEST["p"]) && is_intger($_REQUEST["p"]) ? (int)$_REQUEST["p"] : 0;
 
@@ -83,21 +85,13 @@
 		<div id="grid-container">
 			<div id="commands">
 				<div><?php PickupLink::emit() ?></div>
-				<div><?= viewLinks(yearbookLink($sort, true), yearbookLink($sort)."&view=thumbs", $list ? "list" : thumbnailSize()) ?></div>
-				<div>sort by:
 <?php
-		$first = true;
+		$sortOptions = array();
 		foreach($sorts as $key => $label) {
-			echo $first ? "" : " · ";
-			$first = false;
-			if($key === $sort) {
-				?><strong><?= $label ?></strong><?php
-			} else {
-				?><a href="<?= yearbookLink($key, $list) ?>"><?= $label ?></a><?php
-			}
+			$sortOptions[$key] = array($label, yearbookLink($key, $list));
 		}
 ?>
-				</div>
+				<?= listOptions(yearbookLink($sort, true), yearbookLink($sort)."&view=thumbs", $list ? "list" : thumbnailSize(), $sortOptions, $sort) ?>
 			</div>
 <?php
 		// the pic page steps through the yearbook in this sort, and its

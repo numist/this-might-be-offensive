@@ -22,7 +22,30 @@
 	}
 
 	function body() {
-		return upload();
+		global $activeTab;
+
+		/* the tab bar is the only nav on phones (the sidebar is hidden). on
+		   desktop it belongs inside the first box, between its heading and its
+		   body, like the images page. upload() draws a different first box
+		   for each step (the form, a prompt, an error, the result), so capture
+		   its output and put the tabs after the first heading. */
+		ob_start();
+		$result = upload();
+		$html = ob_get_clean();
+
+		ob_start();
+		$activeTab = "images";
+		tabs();
+		$tabs = ob_get_clean();
+
+		$heading = preg_match('#<div class="heading[^"]*">.*?</div>#s', $html, $m, PREG_OFFSET_CAPTURE);
+		if($heading) {
+			$at = $m[0][1] + strlen($m[0][0]);
+			echo substr($html, 0, $at).$tabs.substr($html, $at);
+		} else {
+			echo $tabs.$html;
+		}
+		return $result;
 	}
 
 	function uploadForm($fileuploaded=false, $avatar=false) {

@@ -9,16 +9,24 @@
 	--color-brand-light: #ccccff;
 	--color-link: #000099;
 
-	/* Modern browsers: derive from brand color */
-	/* --color-brand-dark: oklch(from var(--color-brand) 0.15 c h); */
-	--color-brand-dark-tab: oklch(from var(--color-brand) 0.57 c h);
-	--color-brand-light-alt: oklch(from var(--color-brand) 0.80 c h);
-	--color-brand-light: oklch(from var(--color-brand) 0.86 c h);
-	--color-link: oklch(from var(--color-brand) 0.35 0.15 h);
-	/* dark enough for 4.5:1 on both row stripes. that leaves too little room
-		to tell it from --color-link by lightness alone, so list titles also
-		fade the underline once visited (oldskool.css) */
-	--color-link-visited: oklch(from var(--color-link) 0.42 calc(c * 0.25) h);
+	--color-brand-lighter: #edeeff;
+	--color-link-visited: #494b61;
+
+	/* Modern browsers: derive from brand color. Inside @supports because a
+		custom property takes any value, so in older browsers these would
+		replace the hex values above and then be invalid wherever they are used. */
+	@supports (color: oklch(from red l c h)) {
+		/* --color-brand-dark: oklch(from var(--color-brand) 0.15 c h); */
+		--color-brand-dark-tab: oklch(from var(--color-brand) 0.57 c h);
+		--color-brand-light-alt: oklch(from var(--color-brand) 0.80 c h);
+		--color-brand-light: oklch(from var(--color-brand) 0.86 c h);
+		--color-brand-lighter: oklch(from var(--color-brand) 0.954 0.023 h);
+		--color-link: oklch(from var(--color-brand) 0.35 0.15 h);
+		/* dark enough for 4.5:1 on both row stripes. that leaves too little room
+			to tell it from --color-link by lightness alone, so list titles also
+			fade the underline once visited (oldskool.css) */
+		--color-link-visited: oklch(from var(--color-link) 0.42 calc(c * 0.25) h);
+	}
 
 	/* maybe trying to derive the palette from a single color isn't a good idea. */
 	--orange: #ff6600;
@@ -73,6 +81,32 @@ textarea {
 	width: 100%;
 }
 
+/* ios zooms the page into any text field under 16px when it gets focus, and
+	leaves it zoomed. comment boxes were 13.3px (the browser default) and 10px
+	in the quick comment window. doubled :root to beat the jquery ui stylesheet,
+	which loads after this one on the pic page. */
+@media (width < 800px) {
+	:root:root textarea {
+		font-size: max(16px, 1em);
+	}
+}
+
+/* functions.inc oldBrowserNotice(). browsers without CSS nesting drop the
+	nested @supports and show it, and so do browsers missing popover, :has() or
+	relative colors, which the rest of the site's CSS relies on. */
+.oldBrowser {
+	margin: 0 0 var(--spacing);
+	padding: var(--spacing-sm) var(--spacing);
+	background: var(--orange);
+	color: var(--color-brand-dark);
+	font-size: 1.2rem;
+	font-weight: bold;
+
+	@supports selector(:popover-open) and selector(:has(*)) and (color: oklch(from red l c h)) {
+		display: none;
+	}
+}
+
 /* a button that reads as a link, for an action that isn't navigation:
    "take me off the map" (a form button so it works without JS and can't be
    triggered from another site), "discard" on a restored comment draft */
@@ -81,6 +115,20 @@ textarea {
 	color: var(--color-link);
 	text-decoration: underline;
 	cursor: pointer;
+}
+
+/* comment boxes start a few lines tall and grow as you type, up to a limit
+	that leaves the rest of the page (or the quick comment window's comment
+	list) in view, then scroll. browsers without field-sizing keep the rows
+	attribute's fixed size. */
+:is(#comment_form, #qc_form) textarea {
+	field-sizing: content;
+	min-block-size: 5lh;
+	max-block-size: 50dvh;
+}
+
+#qc_form textarea {
+	max-block-size: 30dvh;
 }
 
 /* the line under a comment with its author and time (templates/comment.inc).
@@ -635,4 +683,5 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
    the discussions list */
 #find-hint {
 	color: var(--color-brand-medium);
+	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }

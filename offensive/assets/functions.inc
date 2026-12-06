@@ -284,21 +284,75 @@ function thumbnailSizeAttr()
 	return thumbnailSize() == "small" ? ' data-thumbnail-size="small"' : "";
 }
 
-// the "view:" control above a list: the list, or its thumbnails at either
-// size. $current is "list", "large" or "small".
-function viewLinks($listHref, $thumbsHref, $current)
+// the view options menu above a list: a button showing the current view
+// and sort, which opens a popover listing the choices as links. it works
+// without JavaScript (popovertarget), and styles/grid.css anchors it to
+// the button. $listHref and $thumbsHref link to the list and to the
+// thumbnails (&size= is added), $view is "list", "large" or "small", or
+// null for a list without thumbnails, which gets no view choices.
+// $sorts, if any, is key => array(label, href), and $sort is the current
+// key. a page has one of these.
+function listOptions($listHref, $thumbsHref, $view, $sorts = array(), $sort = null)
 {
 	$views = array("list" => "list", "large" => "large thumbnails", "small" => "small thumbnails");
-	$links = array();
-	foreach($views as $view => $label) {
-		if($view == $current) {
-			$links[] = "<strong>$label</strong>";
-		} else {
-			$href = $view == "list" ? $listHref : $thumbsHref."&size=".$view;
-			$links[] = '<a href="'.htmlEscape($href).'">'.$label.'</a>';
+	$groups = array();
+	$summary = array();
+	if($view !== null) {
+		$groups["view"] = array();
+		foreach($views as $key => $label) {
+			$href = $key == "list" ? $listHref : $thumbsHref."&size=".$key;
+			$groups["view"][] = array($label, $href, $key == $view);
+		}
+		$summary[] = $views[$view];
+	}
+	if(count($sorts) > 0) {
+		$groups["sort by"] = array();
+		foreach($sorts as $key => $option) {
+			$groups["sort by"][] = array($option[0], $option[1], $key === $sort);
+			if($key === $sort) {
+				$summary[] = $option[0];
+			}
 		}
 	}
-	return "view: ".implode(" · ", $links);
+	// a sort the menu doesn't offer (an old link's) leaves nothing to show
+	if(count($summary) == 0) {
+		$summary[] = "view options";
+	}
+	ob_start();
+?>
+<div class="listOptions">
+	<button type="button" class="linkbutton" popovertarget="listOptions" popovertargetaction="toggle" aria-label="view options: <?= htmlEscape(implode(", ", $summary)) ?>"><?= htmlEscape(implode(" · ", $summary)) ?></button>
+	<div id="listOptions" popover>
+<?php foreach($groups as $heading => $options) { ?>
+		<p id="listOptions-<?= str_replace(" ", "-", $heading) ?>"><?= $heading ?></p>
+		<ul aria-labelledby="listOptions-<?= str_replace(" ", "-", $heading) ?>">
+<?php	foreach($options as $option) {
+		list($label, $href, $current) = $option; ?>
+			<li><a href="<?= htmlEscape($href) ?>"<?= $current ? ' aria-current="true"' : "" ?>><?= htmlEscape($label) ?></a></li>
+<?php	} ?>
+		</ul>
+<?php } ?>
+	</div>
+</div>
+<?php
+	return ob_get_clean();
+}
+
+// the images tab's view options. $page is "main" (the list) or "thumbs",
+// and $sort is "date_desc" or "commented_desc". each link keeps the rest of
+// the query.
+function imagesListOptions($page, $sort)
+{
+	$keep = query_string("c p size", "&");
+	return listOptions(
+		Link::content("main").$keep,
+		Link::content("thumbs").$keep,
+		$page == "main" ? "list" : thumbnailSize(),
+		array(
+			"date_desc" => array("newest", Link::content($page).query_string("c p sort", "&")),
+			"commented_desc" => array("latest comment", Link::content($page).query_string("c p sort", "&")."&sort=commented_desc"),
+		),
+		$sort);
 }
 
 // whether a list of images shows thumbnails. the images tab, the hall of
@@ -326,5 +380,13 @@ function collapseVotesMin()
 	$min = me()->getPref("collapse_votes_min");
 	return is_intger($min) && $min >= 1 ? (int)$min : 5;
 }
+
+
+/* a warning for browsers too old for the site's CSS. it's always in the page
+	and theme.css hides it, so only a browser that can't parse the hiding rule
+	sees it. no JS or user agent sniffing. */
+function oldBrowserNotice() { ?>
+	<p class="oldBrowser">your browser is too old for this site: pages will look broken and some menus won't open. a current Safari, Chrome, Firefox, or any other modern browser fixes it. Ray personally likes Vivaldi. if your computer can't run one, we're sorry, but not sorry enough to stop using new CSS.</p>
+<?php }
 
 ?>

@@ -26,7 +26,6 @@
 		<link rel="alternate" type="application/rss+xml" title="daily archives" href="<?= Link::rss("zip") ?>" />
 		<?php
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/pickuplink_visibility.js");
 		JS::add("/offensive/js/prep_evenodd.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
@@ -72,7 +71,6 @@
 					if($.inArray(image.userid, me.squleched) == -1) {
 						$('#main > ul').prepend(image.html.list);
 						recolorRows();
-						pickuplink_set_visibility();
 					}
 				});
 				socket.emit('subscribe', '/uploads/*');
@@ -117,6 +115,8 @@
 		// newest first, or by latest comment (core_getuploads() checks it)
 		$sort = isset($args["sort"]) && is_string($args["sort"]) ? $args["sort"] : "date_desc";
 
+		// newest first, the rows where you left off are marked
+		PickupLink::markRows($sort == "date_desc");
 ?>
 <div class="contentbox">
 <div class="heading mainheading">
@@ -144,11 +144,7 @@
 	<div id="grid-container">
 		<div id="commands">
 			<div><?php PickupLink::emit(); ?></div>
-			<div><?= viewLinks("", Link::content("thumbs").query_string("c p size", "&"), "list") ?></div>
-			<div>sort by:
-				<?= $sort == "date_desc" ? "<strong>newest</strong>" : '<a href="'.Link::content("main").query_string("c p sort", "&").'">newest</a>' ?>
-				· <?= $sort == "commented_desc" ? "<strong>latest comment</strong>" : '<a href="'.Link::content("main").query_string("c p sort", "&").'&sort=commented_desc">latest comment</a>' ?>
-			</div>
+			<?= imagesListOptions("main", $sort) ?>
 		</div>
 		<div class="grid" id="main">
 			<ul class="imagelist">

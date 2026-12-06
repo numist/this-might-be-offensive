@@ -4,6 +4,8 @@
   overflow: hidden;
   display: flex;
   justify-content: space-between;
+  /* text lines up with the view options button's label */
+  align-items: baseline;
   flex-wrap: wrap;
   gap: 4px var(--spacing-lg);
   margin-bottom: var(--spacing, 10px);
@@ -28,9 +30,94 @@
   }
 }
 
+/* the view options menu (listOptions() in functions.inc): a button showing
+   the current view and sort, at the end of #commands, opening a popover of
+   links. the menu looks like the phone tab bar's menus (main_nav.css): a
+   light menu of bold links with a bullet on the current one. where anchor positioning isn't
+   supported the popover stays centered in the viewport, as popovers are by
+   default. */
+.listOptions {
+  margin-left: auto;
+
+  > button {
+    font-weight: bold;
+
+    /* the caret of the tab bar's menu buttons (main_nav.css), pointing
+       down since this menu opens downward */
+    &::after {
+      content: '';
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: var(--spacing-xs);
+      border: 4px solid transparent;
+      border-top-color: currentColor;
+      border-bottom-width: 0;
+    }
+  }
+
+  @supports (anchor-name: --a) {
+    > button {
+      anchor-name: --listOptions;
+    }
+
+    > [popover] {
+      position-anchor: --listOptions;
+      position: absolute;
+      inset: auto;
+      top: anchor(bottom);
+      right: anchor(right);
+      margin: var(--spacing-xs) 0 0;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  > [popover] {
+    padding: var(--spacing-sm) 0;
+    background: var(--color-brand-light);
+    color: var(--color-brand-dark);
+    font-weight: bold;
+    white-space: nowrap;
+
+    /* the group labels, "view" and "sort by" */
+    p {
+      margin: 0;
+      padding: var(--spacing-xs) var(--spacing-lg);
+      color: var(--color-brand-medium);
+
+      &:not(:first-child) {
+        margin-top: var(--spacing-sm);
+      }
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      display: block;
+      padding: var(--spacing-xs) var(--spacing-lg);
+      color: var(--color-brand-dark);
+      text-decoration: none;
+
+      &[aria-current]::before {
+        content: '• ';
+        margin-left: -1em;
+      }
+    }
+  }
+}
+
 #grid-container {
     --columns: minmax(200px, 1fr) max-content;
     overflow-x: auto;
+
+    /* thumbnails always fit their columns, and a scroll box would clip
+       the ring around where you left off (PickupLink::rowAttr()) */
+    &:has(> .grid_thumbs) {
+        overflow-x: visible;
+    }
 
     #discussions {
         /* --columns: minmax(200px, 1fr) max-content max-content; */
@@ -101,10 +188,6 @@
 
     .grid {
         margin: 5px 0 15px 0;
-
-        .header {
-            font-weight: bold;
-        }
     
         > :is(ul, ol) {
             display: grid;
@@ -173,6 +256,51 @@
         overflow: hidden;
     }
 
+    /* a discussion (thumbitem_topic.inc): its comment count, as a bigger,
+       thicker bubble in a box the thumbnail's size, stands in for the
+       thumbnail it doesn't have */
+    li > a:has(> span > .comments) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-xs);
+        text-align: center;
+        /* only the title is underlined, like a thumbnail's */
+        text-decoration: none;
+
+        > :first-child {
+            align-self: stretch;
+            aspect-ratio: 4 / 3;
+            display: grid;
+            place-items: center;
+            background: var(--color-brand-light-alt);
+            /* the bubble scales with the box, like a thumbnail */
+            container-type: inline-size;
+
+            .comments {
+                font-size: 16cqi;
+                border-width: 3px;
+                border-radius: 0.2em;
+
+                &::after {
+                    border-width: 0 3px 3px 0;
+                }
+            }
+        }
+
+        /* the title, two lines at most like a thumbnail's */
+        > :last-child {
+            text-decoration: underline;
+            max-width: 100%;
+            overflow-wrap: break-word;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            overflow: hidden;
+        }
+    }
+
     .thumbcontainer {
         display: flex;
         flex-direction: column;
@@ -235,5 +363,136 @@
                 --bubble-fill: white;
             }
         }
+    }
+}
+/* the "catch up" link above a list (PickupLink::emit()): a pill linking
+   to the last upload you saw, how many are new since, and a plain link to
+   this device's last one when that's older */
+#pickuplink {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-xs) 0.6em;
+
+    > a:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        text-decoration: none;
+        background: var(--color-brand);
+        color: var(--color-brand-light);
+        padding: 0.15em 0.6em;
+        border-radius: 999px;
+
+        /* an equilateral triangle pointing right */
+        &::after {
+            content: "";
+            width: calc(0.8em * 0.8660254);
+            aspect-ratio: 1.7320508 / 2;
+            background: currentColor;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+    }
+
+    > span {
+        font-weight: normal;
+        color: var(--color-brand-medium);
+    }
+
+    > a + span + a {
+        font-weight: normal;
+        font-size: 0.9em;
+    }
+}
+
+/* the rows the pickup links point at in a list, newest first
+   (PickupLink::rowAttr()): a rule above, and a label under it saying how
+   many are new since, after an equilateral triangle pointing up at them.
+   the account's is solid orange, this device's dashed and grey */
+.imagelist li:is([data-pickup], [data-pickup-device]) {
+    --pickup-color: var(--color-brand);
+    border-top: 2px solid var(--orange);
+
+    &[data-pickup-device] {
+        --pickup-color: var(--color-brand-medium);
+        border-top-style: dashed;
+        border-top-color: var(--color-brand-medium);
+    }
+
+    &::before {
+        content: attr(data-pickup);
+        grid-row: 1;
+        grid-column: 1 / -1;
+        padding: 0 0 var(--spacing-xs) 1.4em;
+        font-size: 0.85em;
+        font-weight: bold;
+        color: var(--pickup-color);
+    }
+
+    &[data-pickup-device]::before {
+        content: attr(data-pickup-device);
+        font-weight: normal;
+    }
+
+    /* in the label's row, centered on its line */
+    &::after {
+        content: "";
+        grid-row: 1;
+        grid-column: 1;
+        justify-self: start;
+        align-self: center;
+        margin: 0 0 var(--spacing-xs) 0.1em;
+        font-size: 0.85em;
+        width: 0.8em;
+        aspect-ratio: 2 / 1.7320508;
+        background: var(--pickup-color);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+}
+
+/* the same thumbnails in the thumbnail views: a ring around the
+   thumbnail, set off by a dark gap, and the label over its corner. the
+   ring is an outline outside the box, so the thumbnail (positioned) can't
+   cover it, and a dashed one for this device works the same way */
+.grid_thumbs li:is([data-pickup], [data-pickup-device]) {
+    position: relative;
+    /* so the label stays under the phone's fixed tab bar */
+    isolation: isolate;
+    border-radius: 4px;
+    box-shadow: 0 0 0 8px var(--color-brand-dark);
+    outline: 2px solid var(--orange);
+    outline-offset: 8px;
+
+    &[data-pickup-device] {
+        outline: 2px dashed var(--color-brand-medium);
+    }
+
+    &::before {
+        content: attr(data-pickup);
+        position: absolute;
+        z-index: 1;
+        inset: 0 auto auto 0;
+        padding: 0.2em 0.5em;
+        font-size: 0.85em;
+        font-weight: bold;
+        background: var(--color-brand-light);
+        color: var(--color-brand);
+    }
+
+    &[data-pickup-device]::before {
+        content: attr(data-pickup-device);
+        font-weight: normal;
+        color: var(--color-brand-medium);
+    }
+
+    /* the smaller thumbnails are narrow on a phone: one line, cut short
+       rather than covering the thumbnail. the count comes first */
+    [data-thumbnail-size="small"] &::before {
+        font-size: 0.75em;
+        max-width: 100%;
+        box-sizing: border-box;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }

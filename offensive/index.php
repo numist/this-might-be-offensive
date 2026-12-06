@@ -115,6 +115,7 @@ $timelimit = 10;
 	CSS::add("/styles/main_nav.css");
 	CSS::add("/styles/grid.css");
 	CSS::add("/styles/oldskool.css");
+	CSS::add("/styles/forms.css");
 	JS::add("/offensive/js/jquery-1.7.1.min.js");
 	JS::add("/offensive/js/tmbolib.js");
 	JS::add("/offensive/js/unread.js");
@@ -162,6 +163,7 @@ $timelimit = 10;
 
 ?>
 <br>
+<?php oldBrowserNotice(); ?>
 
 	<div id="content">
 	
@@ -318,6 +320,7 @@ $timelimit = 10;
 	<div style="margin: 1em;">Ingredients:
 		<a href="http://php.net/" title="to talk to the computer">PHP</a>,
 		<a href="http://www.mysql.com/" title="for things of importance">MySQL</a>,
+		<a href="https://mariadb.org/" title="for the same things, these days">MariaDB</a>,
 		<a href="http://redis.io/" title="for things that need to be fast">Redis</a>,
 		<a href="https://github.com/nrk/predis" title="to get to things">Predis</a>,
 		<a href="http://jquery.com/" title="for fancy dynamic things">jQuery</a>,

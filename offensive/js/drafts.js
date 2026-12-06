@@ -176,8 +176,8 @@
 
 	// drafts belong to whoever is logged in; don't leave them for the next
 	// person on a shared computer
-	document.addEventListener("click", function(e) {
-		if(e.target.closest("a[href$='logout.php']")) {
+	document.addEventListener("submit", function(e) {
+		if(e.target.matches("form[action$='logout.php']")) {
 			draftKeys().forEach(remove);
 		}
 	});

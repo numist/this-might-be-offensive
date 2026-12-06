@@ -13,7 +13,6 @@
 
 	function head() {
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/pickuplink_visibility.js");
 		JS::add("/offensive/js/prep_evenodd.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 		?>
@@ -84,6 +83,8 @@
 		if(!array_key_exists("type", $args)) {
 			$args["type"] = "audio";
 		}
+		// newest first (the default), the tracks where you left off are marked
+		PickupLink::markRows(!isset($args["sort"]) || $args["sort"] === "date_desc");
 
 ?>
 <div class="contentbox">

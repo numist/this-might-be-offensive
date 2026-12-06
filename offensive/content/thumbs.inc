@@ -27,7 +27,6 @@
 		<link rel="alternate" type="application/rss+xml" title="daily archives" href="<?= Link::rss("zip") ?>" />
 		<?php
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/pickuplink_visibility.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
 
@@ -70,7 +69,6 @@
 					if($.inArray(image.userid, me.squleched) == -1) {
 						$('#thumbnails > ul').prepend(image.html.thumb);
 						$().hideFilteredThumbnails();
-						pickuplink_set_visibility();
 					}
 				});
 				socket.emit('subscribe', '/uploads/*');
@@ -117,6 +115,9 @@
 		if($args["type"] == "topic") {
 			trigger_error("topics do not have thumbnails", E_USER_ERROR);
 		}
+
+		// newest first, the thumbnails where you left off are marked
+		PickupLink::markRows($sort == "date_desc");
 ?>
 <div class="contentbox">
 	<div class="heading">
@@ -144,11 +145,7 @@
 		<div id="grid-container">
 			<div id="commands">
 				<div><?php PickupLink::emit(); ?></div>
-				<div><?= viewLinks(Link::content("main").query_string("c p size", "&"), Link::content("thumbs").query_string("c p size", "&"), thumbnailSize()) ?></div>
-				<div>sort by:
-					<?= $sort == "date_desc" ? "<strong>newest</strong>" : '<a href="'.Link::content("thumbs").query_string("c p sort", "&").'">newest</a>' ?>
-					· <?= $sort == "commented_desc" ? "<strong>latest comment</strong>" : '<a href="'.Link::content("thumbs").query_string("c p sort", "&").'&sort=commented_desc">latest comment</a>' ?>
-				</div>
+				<?= imagesListOptions("thumbs", $sort) ?>
 			</div>
 			<div class="grid_thumbs" id="thumbnails"<?= thumbnailSizeAttr() ?>>
 				<ul>

@@ -21,7 +21,7 @@ if(isset($css) && substr($css, 0, 1) != " ") {
 $avatar = $upload->type() == "avatar";
 
 ?>
-<li data-fileid="<?= $upload->id() ?>">
+<li data-fileid="<?= $upload->id() ?>"<?= PickupLink::rowAttr($upload) ?>>
   <div class="col<?= $row_class ?>">
     <a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"><?= $avatar ? htmlEscape($upload->uploader()->username()) : $upload->htmlFilename() ?></a>
     <?php if(!file_exists($upload->file())) { echo "(expired)"; } ?>
