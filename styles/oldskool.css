@@ -148,6 +148,99 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
+/* settings, keyboard navigation: one row per key binding (action, key,
+   delete), columns lined up across rows with subgrid. on
+   narrow phones the key column shrinks to fit. */
+#keynav_rows {
+	display: grid;
+	grid-template-columns: max-content minmax(0, max-content) max-content;
+	justify-content: center;
+	gap: 6px 8px;
+
+	> div {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
+	/* the label text is for screen readers, the row reads fine without it */
+	label > span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* labels stretch to the row, and so do their controls, so a key box is
+	   as tall as the select beside it */
+	label {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
+	}
+
+	/* every select as wide as the widest, so the column reads as one. the
+	   action names stay on one line. */
+	select {
+		width: 100%;
+		white-space: nowrap;
+	}
+
+	/* the longest key label settings.js writes, like "(shift) 0 (num)" */
+	input {
+		box-sizing: border-box;
+		width: 16ch;
+		max-width: 100%;
+	}
+
+	/* delete is a × knocked out of a filled circle: the fill darkens
+	   whatever box it sits on, the strokes are that box's color. drawn
+	   with two gradient strokes so it sits dead center whatever the font.
+	   the × in the markup is the fallback without CSS, pushed out of the
+	   box here. */
+	.key_delete {
+		--stroke: linear-gradient(var(--bg-content), var(--bg-content)) center / 50% 2px no-repeat;
+		box-sizing: border-box;
+		width: 1.6rem;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: rgb(0 0 0 / 0.3);
+		overflow: hidden;
+		text-indent: 100%;
+		white-space: nowrap;
+		position: relative;
+		align-self: center;
+
+		&::before, &::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background: var(--stroke);
+			rotate: 45deg;
+		}
+
+		&::after {
+			rotate: -45deg;
+		}
+
+		&:hover {
+			background: rgb(0 0 0 / 0.5);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
+	}
+
+	/* the last binding can't be deleted, only set to "Select key function..." */
+	> div:only-child .key_delete {
+		visibility: hidden;
+	}
+}
+
 #content {
 	display: grid;
 	/* minmax(0, …) so a long unbroken word can't stretch the column past max-width */
