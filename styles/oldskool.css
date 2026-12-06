@@ -395,15 +395,25 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 	list-style-type: none;
 	margin: 0;
 	padding: 0;
+	/* bigger than the site's 10px, with bold titles and room between a
+	   row's lines, like the lists in styles/grid.css. phones are already
+	   14px. */
+	font-size: max(12px, 1em);
 
 	li {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
-		padding: var(--spacing-xs);
+		padding: var(--spacing-sm) var(--spacing-xs);
+		row-gap: var(--spacing-sm);
 		/* unbroken filenames otherwise spill into the comments column */
 		> :first-child {
 			overflow-wrap: anywhere;
+
+			/* the title. a discussion's comment count comes before it */
+			> a:last-of-type {
+				font-weight: bold;
+			}
 		}
 
 		/* the counts, right-aligned like the other lists' score column */
