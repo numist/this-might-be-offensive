@@ -143,12 +143,6 @@ function key_value(keycode) {
 		case 121:	return meta+"F10";
 		case 122:	return meta+"F11";
 		case 123:	return meta+"F12";
-		case 170: return meta+"- (Wii)";
-		case 174: return meta+"+ (Wii)";
-		case 175: return meta+"↑ (Wii)";
-		case 176: return meta+"↓ (Wii)";
-		case 177: return meta+"→ (Wii)";
-		case 178: return meta+"← (Wii)";
 		case 187: return meta+"=";
 		case 189: return meta+"-";
 
