@@ -99,7 +99,9 @@
 			if($thumbs) {
 				// a discussion has no thumbnail: a big comment bubble stands in
 				$upload = new Upload($row);
-				$latestComment = latestTextComment($upload->id());
+				// the latest comment only when the list is sorted by it: the
+				// list view always shows it, but it crowds a thumbnail
+				$latestComment = $sort == "commented_desc" ? latestTextComment($upload->id()) : null;
 				require($upload->type() == "topic" ? "offensive/templates/thumbitem_topic.inc" : "offensive/templates/thumbitem_file.inc");
 				continue;
 			}
