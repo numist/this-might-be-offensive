@@ -353,7 +353,13 @@ class Upload {
 	// the comments from the one with id $from on, oldest first. for showing
 	// the end of a long thread without reading the rest of it.
 	public function getCommentsFrom($from) {
+		return $this->getCommentsBetween($from, PHP_INT_MAX);
+	}
+
+	// the comments with ids from $from to $to, oldest first.
+	public function getCommentsBetween($from, $to) {
 		$from = (int)$from;
+		$to = (int)$to;
 		$sql = "SELECT com.*,
 		               u.userid AS user_userid,
 		               u.username AS user_username,
@@ -361,7 +367,7 @@ class Upload {
 		               u.account_status AS user_account_status,
 		               u.timestamp AS user_timestamp
 		        FROM offensive_comments com, users u
-		        WHERE u.userid = com.userid AND fileid = ".$this->id()." AND com.id >= $from
+		        WHERE u.userid = com.userid AND fileid = ".$this->id()." AND com.id BETWEEN $from AND $to
 		        ORDER BY com.id ASC";
 		$result = tmbo_query($sql);
 		$comments = array();
@@ -378,6 +384,16 @@ class Upload {
 		$sql = "SELECT id FROM offensive_comments
 		        WHERE fileid = ".$this->id()." AND id < ".(int)$id."
 		        ORDER BY id DESC LIMIT 1 OFFSET ".(int)$skip;
+		$row = mysqli_fetch_assoc(tmbo_query($sql));
+		return $row ? (int)$row["id"] : null;
+	}
+
+	// the id of the comment $skip comments after the one with id $id (0 is
+	// the one right after it), or null if there aren't that many.
+	public function commentIdAfter($id, $skip = 0) {
+		$sql = "SELECT id FROM offensive_comments
+		        WHERE fileid = ".$this->id()." AND id > ".(int)$id."
+		        ORDER BY id ASC LIMIT 1 OFFSET ".(int)$skip;
 		$row = mysqli_fetch_assoc(tmbo_query($sql));
 		return $row ? (int)$row["id"] : null;
 	}
