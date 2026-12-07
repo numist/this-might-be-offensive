@@ -495,7 +495,7 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 #unread {
 	line-height: 1.8;
 
-	a {
+	a:not(.orange) {
 		color: var(--color-brand-medium);
 	}
 }

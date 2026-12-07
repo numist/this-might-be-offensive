@@ -168,7 +168,8 @@
         border: none;
     }
 
-    .heading {
+    /* the title is the button's job. the bottom bar's recent activity link stays */
+    .heading:first-child {
         display: none;
     }
 }
