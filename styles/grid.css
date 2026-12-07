@@ -422,6 +422,8 @@
    to the last upload you saw, how many are new since, and a plain link to
    this device's last one when that's older */
 #pickuplink {
+    /* the same size as the list under it */
+    font-size: max(12px, 1em);
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -454,7 +456,6 @@
 
     > a + span + a {
         font-weight: normal;
-        font-size: 0.9em;
     }
 }
 
@@ -477,8 +478,7 @@
         grid-row: 1;
         grid-column: 1 / -1;
         padding: 0 0 var(--spacing-xs) 1.4em;
-        font-size: 0.85em;
-        font-weight: bold;
+                font-weight: bold;
         color: var(--pickup-color);
     }
 
@@ -495,8 +495,7 @@
         justify-self: start;
         align-self: center;
         margin: 0 0 var(--spacing-xs) 0.1em;
-        font-size: 0.85em;
-        width: 0.8em;
+                width: 0.8em;
         aspect-ratio: 2 / 1.7320508;
         background: var(--pickup-color);
         clip-path: polygon(50% 0, 100% 100%, 0 100%);
@@ -526,7 +525,6 @@
         z-index: 1;
         inset: 0 auto auto 0;
         padding: 0.2em 0.5em;
-        font-size: 0.85em;
         font-weight: bold;
         background: var(--color-brand-light);
         color: var(--color-brand);
@@ -541,7 +539,7 @@
     /* the smaller thumbnails are narrow on a phone: one line, cut short
        rather than covering the thumbnail. the count comes first */
     [data-thumbnail-size="small"] &::before {
-        font-size: 0.75em;
+        font-size: 0.9em;
         max-width: 100%;
         box-sizing: border-box;
         white-space: nowrap;
