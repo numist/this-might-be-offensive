@@ -36,7 +36,7 @@
 				<?php } ?>
 				<?php /* a thread drops off this list once it's read. the subscriptions
 				   page lists them by latest comment, so it's near the top there. */ ?>
-				<p><a href="<?= Link::content("subscriptions") ?>">recent activity in your threads</a></p>
+				<p><a href="<?= Link::content("subscriptions") ?>">recent activity</a></p>
 			</div>
 		</div>
 	<?php }
