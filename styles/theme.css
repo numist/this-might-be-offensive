@@ -695,12 +695,13 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
 	a::after {
 		content: '';
 		display: inline-block;
+		vertical-align: middle;
 		width: 0.4em;
 		aspect-ratio: 1;
 		margin-left: var(--spacing-xs);
 		border: solid currentColor;
 		border-width: 2px 2px 0 0;
-		transform: translateY(-0.1em) rotate(45deg);
+		transform: rotate(45deg);
 	}
 }
 
