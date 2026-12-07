@@ -406,6 +406,11 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 		grid-template-columns: subgrid;
 		padding: var(--spacing-sm) var(--spacing-xs);
 		row-gap: var(--spacing-sm);
+
+		/* phones are 14px with taller lines, so less gap is needed */
+		@media (width < 800px) {
+			row-gap: var(--spacing-xs);
+		}
 		/* unbroken filenames otherwise spill into the comments column */
 		> :first-child {
 			overflow-wrap: anywhere;
@@ -433,6 +438,25 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 		> time {
 			grid-column: 1 / -1;
 			color: var(--color-brand-medium);
+		}
+
+		/* the comment bubble is taller than the title. on phones the counts
+		   span both lines, on the title's baseline, so the "uploaded by"
+		   line sits right under the title */
+		@media (width < 800px) {
+			> :first-child,
+			> :nth-child(2) {
+				align-self: first baseline;
+			}
+
+			/* not in lists without the line, like contributions */
+			> :nth-child(2):has(~ time) {
+				grid-row: span 2;
+			}
+
+			> time {
+				grid-column: 1;
+			}
 		}
 
 		@media (width < 800px) {

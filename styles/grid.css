@@ -135,6 +135,13 @@
 
             > :has(.comments) { /* the comment count */
                 justify-self: end;
+
+                /* the bubble is taller than the title. on phones let it
+                   reach into the "commented" line instead of pushing it
+                   down */
+                @media (width < 800px) {
+                    grid-row: span 2;
+                }
             }
 
             /* the title, after the comment count */
@@ -233,6 +240,11 @@
                 grid-template-columns: subgrid;
                 padding: var(--spacing-sm) var(--spacing-xs);
                 row-gap: var(--spacing-sm);
+
+                /* phones are 14px with taller lines, so less gap is needed */
+                @media (width < 800px) {
+                    row-gap: var(--spacing-xs);
+                }
                 overflow-wrap: break-word;
                 align-items: center;
         
