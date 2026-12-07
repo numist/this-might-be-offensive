@@ -36,9 +36,4 @@ if(!defined("TMBO") || !isset($upload)) {
 			</span>
 		</div>
   </div>
-  <?php
-  // the thread's latest comment, where the list is about comments
-  // (latestTextComment()). the page sets this for every row, or never.
-  if(isset($latestComment)) latestCommentLines($upload->id(), $latestComment);
-  ?>
 </li>
