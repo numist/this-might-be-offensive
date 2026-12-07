@@ -26,7 +26,7 @@ $prefnames = array(
 	"collapse_votes",
 	// how many consecutive comments without text it takes for collapse_votes to collapse them
 	"collapse_votes_min",
-	// how many earlier comments a link to one comment in a thread shows (0 shows the whole thread)
+	// how many earlier comments a link to one comment in a thread shows, and how many more "load more" adds (0 always shows the whole thread)
 	"comment_window",
 	// size of the thumbnails in thumbnail views, "large" or "small"
 	"thumbnail_size",

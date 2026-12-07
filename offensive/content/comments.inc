@@ -360,53 +360,114 @@
 <?php
 	}
 
-	// the comments to show: the whole thread, or when the link was to one
-	// comment (&comment=, Link::comment()) only the commentWindowSize() before
-	// it and everything after, unless that would leave out fewer than
-	// COMMENT_WINDOW_MIN_HIDDEN. &from= starts the window at a comment, for the
-	// "load more" link. returns array(comments, how many were left out,
-	// first comment id shown).
+	// the comments to show, as array(head, tail, how many were left out
+	// between them, last id of the head, first id of the tail, why). left
+	// out are:
+	// - a link to one comment (&comment=, Link::comment()): all but the
+	//   commentWindowSize() before it, and everything after. &from= starts
+	//   that window at a comment, for its "load more" link. no head.
+	// - a plain thread link: all but the first and last half of
+	//   commentWindowSize(). &head= ends the head and &tail= starts the
+	//   tail at a comment, for the "load more" links.
+	// fewer than COMMENT_WINDOW_MIN_HIDDEN aren't left out, and neither is
+	// anything when the pref is 0: then it's the whole thread as the tail.
 	function commentWindow($upload)
 	{
-		$from = 0;
-		if(isset($_GET["from"]) && is_intger($_GET["from"])) {
-			$from = (int)$_GET["from"];
-		} else if(isset($_GET["comment"]) && is_intger($_GET["comment"]) && commentWindowSize() > 0 &&
-		          $upload->hasComment($_GET["comment"])) {
-			$from = $upload->commentIdBefore($_GET["comment"], commentWindowSize() - 1) ?? 0;
+		$whole = array(array(), $upload->getComments(), 0, 0, 0, null);
+		$size = commentWindowSize();
+		$param = function($name) {
+			return isset($_GET[$name]) && is_intger($_GET[$name]) ? (int)$_GET[$name] : null;
+		};
+		if($size == 0 && $param("from") === null && $param("head") === null && $param("tail") === null) {
+			return $whole;
 		}
-		$hidden = $from > 0 ? $upload->commentCountBefore($from) : 0;
+
+		// what a link to one comment shows
+		$from = $param("from") ?? 0;
+		if($from == 0 && $param("comment") !== null && $upload->hasComment($param("comment"))) {
+			$from = $upload->commentIdBefore($param("comment"), $size - 1) ?? 0;
+		}
+		if($from > 0 || isset($_GET["comment"])) {
+			$hidden = $from > 0 ? $upload->commentCountBefore($from) : 0;
+			if($hidden < COMMENT_WINDOW_MIN_HIDDEN) {
+				return $whole;
+			}
+			return array(array(), $upload->getCommentsFrom($from), $hidden, 0, $from, "previous");
+		}
+
+		// the ends of a plain thread link: half the window each, the tail
+		// the bigger half if it's odd
+		$half = max(1, intdiv($size, 2));
+		$headEnd = $param("head") ?? $upload->commentIdAfter(0, $half - 1);
+		$tail = $param("tail") ?? $upload->commentIdBefore(PHP_INT_MAX, max(1, $size - $half) - 1);
+		if(!$tail || !$headEnd || $tail <= $headEnd) {
+			return $whole;
+		}
+		$hidden = $upload->commentCountBefore($tail) - $upload->commentCountBefore($headEnd + 1);
 		if($hidden < COMMENT_WINDOW_MIN_HIDDEN) {
-			return array($upload->getComments(), 0, 0);
+			return $whole;
 		}
-		return array($upload->getCommentsFrom($from), $hidden, $from);
+		return array($upload->getCommentsBetween(0, $headEnd), $upload->getCommentsFrom($tail),
+		             $hidden, $headEnd, $tail, "additional");
 	}
 
 	// stands in for the comments left out by commentWindow(), drawn like the
-	// row for collapsed votes. "load more" adds another window's worth. plain
-	// links, so it works without javascript; each lands on the comment that
-	// was first before, so you keep your place.
-	function collapsedComments($upload, $hidden, $from)
+	// row for collapsed votes. its links load another window's worth: ▲ the
+	// comments just before the ones after the row, reading back up, and ▼
+	// (in the middle of a thread) the ones just after those above it,
+	// reading on down. plain links, so it works without javascript; each
+	// lands where the comments it loads meet the ones you were reading.
+	function collapsedComments($upload, $hidden, $headEnd, $tail, $why)
 	{
 		global $context;
 		$base = $context ? $context->threadLink($upload) : Link::thread($upload);
-		// where the next window would start, if it would leave enough out
-		// to stay collapsed
 		$size = max(1, commentWindowSize());
-		$more = $hidden - $size >= COMMENT_WINDOW_MIN_HIDDEN ? $upload->commentIdBefore($from, $size - 1) : null;
-		?><nav class="entry" aria-label="earlier comments"><span><?= number_format($hidden) ?> previous <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span><span><?php
-			if($more) {
-				?><a href="<?= $base ?>&from=<?= $more ?>#<?= $from ?>">load <?= number_format($size) ?> more</a> <?php
+		// only if there'd be enough left out after to stay collapsed
+		$more = $hidden - $size >= COMMENT_WINDOW_MIN_HIDDEN;
+		$up = $more ? $upload->commentIdBefore($tail, $size - 1) : null;
+		$down = $more && $headEnd ? $upload->commentIdAfter($headEnd, $size - 1) : null;
+		$label = "load ".number_format($size)." more";
+		// each "load more" sits beside the comments it adds to: ▼ under the
+		// ones above, ▲ over the ones below
+		?><nav class="entry" aria-label="<?= $why == "previous" ? "earlier" : "more" ?> comments"><?php
+			if($down) {
+				?><a href="<?= $base ?>&head=<?= $down ?>&tail=<?= $tail ?>#<?= $upload->commentIdAfter($headEnd) ?>">▼ <?= $label ?></a><?php
 			}
-			?><a href="<?= $base ?>#<?= $from ?>">load full thread</a></span></nav>
+			?><span><span><?= number_format($hidden) ?> <?= $why ?> <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span> <a href="<?= $base ?>#<?= $tail ?>">load full thread</a></span><?php
+			if($up) {
+				$href = $why == "previous" ? "&from=$up" : "&head=$headEnd&tail=$up";
+				?><a href="<?= $base.$href ?>#<?= $tail ?>">▲ <?= $label ?></a><?php
+			}
+		?></nav>
 <?php
+	}
+
+	// the comments, with a row for each run of votes ($runs, from
+	// voteOnlyRuns()). returns the id of the last one.
+	function renderComments($comments, $runs)
+	{
+		$lastcomment = 0;
+		// comment.inc marks the comments in a run with data-collapsible
+		$collapsible = false;
+		foreach($comments as $i => $comment) {
+			if(isset($runs[$i])) {
+				collapsedVotes($runs[$i]);
+				$collapsible = true;
+			}
+			if(strlen($comment->text())) {
+				$collapsible = false;
+			}
+			$lastcomment = $comment->id();
+			require("offensive/templates/comment.inc");
+		}
+		return $lastcomment;
 	}
 
 	function body() {
 		global $upload, $uploader, $context;
 
-		list($comments, $hidden, $from) = commentWindow($upload);
-		$comments_exist = $hidden > 0 || count($comments) > 0;
+		list($head, $comments, $hidden, $headEnd, $from, $why) = commentWindow($upload);
+		$comments_exist = $hidden > 0 || count($head) > 0 || count($comments) > 0;
 	
 		$comments_heading = "the dorks who came before you said:";
 		$add_comment_heading = $comments_exist ? "and then you came along and were all:" : "you were first on the scene and were all:";
@@ -448,24 +509,28 @@
 
 	$lastcomment = 0;
 	if($comments_exist) {
+		// the runs stop at the collapsed row
+		$headRuns = voteOnlyRuns($head);
 		$voteRuns = voteOnlyRuns($comments);
 
 	// changeblog doesn't say anything demeaning about the people who posted.
 	if($upload->id() != "211604") { 
 			// one element, so it doesn't throw off the .entry:nth-child striping
 			?><div><b><?= $comments_heading ?></b><label><input type="checkbox" id="link_previews" name="link_previews" aria-label="show link previews" /><span>show</span><span>hide</span> link previews</label><?php
-			if(count($voteRuns)) {
+			if(count($headRuns) || count($voteRuns)) {
 				?><label><input type="checkbox" id="collapse_votes" name="collapse_votes" aria-label="collapse votes"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?> /><span>collapse</span><span>expand</span> votes</label><?php
 			}
 			?></div><?php
 		}
 
-		// the running tallies in the vote tooltips (comment_parts.inc) start
-		// with the votes left out, worked out from the thread's totals.
+		// the running tallies in the vote tooltips (comment_parts.inc) count
+		// from the start of the thread, so after the collapsed row they pick
+		// up with the votes left out, worked out from the thread's totals.
 		// comment.inc reads them as globals.
 		global $numgood, $numbad;
 		$numgood = 0;
 		$numbad = 0;
+		renderComments($head, $headRuns);
 		if($hidden > 0) {
 			$numgood = $upload->goods();
 			$numbad = $upload->bads();
@@ -475,21 +540,9 @@
 			}
 			$numgood = max(0, $numgood);
 			$numbad = max(0, $numbad);
-			collapsedComments($upload, $hidden, $from);
+			collapsedComments($upload, $hidden, $headEnd, $from, $why);
 		}
-		// comment.inc marks the comments in a run with data-collapsible
-		$collapsible = false;
-		foreach($comments as $i => $comment) {
-			if(isset($voteRuns[$i])) {
-				collapsedVotes($voteRuns[$i]);
-				$collapsible = true;
-			}
-			if(strlen($comment->text())) {
-				$collapsible = false;
-			}
-			$lastcomment = $comment->id();
-			require("offensive/templates/comment.inc");
-		}
+		$lastcomment = renderComments($comments, $voteRuns);
 	// end of "are there any comments"
 	}
 	
