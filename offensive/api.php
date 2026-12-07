@@ -562,6 +562,7 @@
 	 * •&nbsp;<b>remark_previews</b> - indicates if the user wants the start of each comment in a profile's recent remarks
 	 * •&nbsp;<b>collapse_votes</b> - indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
 	 * •&nbsp;<b>collapse_votes_min</b> - how many consecutive comments without text it takes for collapse_votes to collapse them (default 5)
+	 * •&nbsp;<b>comment_window</b> - how many earlier comments a link to one comment in a thread shows, 0 for the whole thread (default 200)
 	 * •&nbsp;<b>thumbnail_size</b> - size of the thumbnails in thumbnail views, "large" (default) or "small"
 	 * •&nbsp;<b>ipickup</b> - pickup id for images
 	 * •&nbsp;<b>tpickup</b> - pickup id for topics (no web interface implemented)
@@ -605,6 +606,7 @@
 	 * •&nbsp;<b>remark_previews</b> - indicates if the user wants the start of each comment in a profile's recent remarks
 	 * •&nbsp;<b>collapse_votes</b> - indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
 	 * •&nbsp;<b>collapse_votes_min</b> - how many consecutive comments without text it takes for collapse_votes to collapse them (default 5)
+	 * •&nbsp;<b>comment_window</b> - how many earlier comments a link to one comment in a thread shows, 0 for the whole thread (default 200)
 	 * •&nbsp;<b>thumbnail_size</b> - size of the thumbnails in thumbnail views, "large" (default) or "small"
 	 * •&nbsp;<b>ipickup</b> - pickup id for images
 	 * •&nbsp;<b>tpickup</b> - pickup id for topics (no web interface implemented)

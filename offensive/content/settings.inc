@@ -222,6 +222,16 @@
 		</div>
 	</div>
 
+	<div class="heading">long threads:</div>
+	<div class="bluebox">
+		<p>a link to a comment opens the thread a little before it, with the earlier comments collapsed and links to load more of them.</p>
+		<form style="text-align:center" action="/offensive/setPref.php">
+			<input type="hidden" name="p" value="comment_window"/>
+			<label>show <input type="number" name="v" min="0" value="<?= commentWindowSize() ?>" style="width:5em" aria-label="earlier comments to show"/> comments before the linked one (0 shows the whole thread)</label>
+			<input type="submit" value="save"/>
+		</form>
+	</div>
+
 	<div class="heading" id="mentions">mention notifications:</div>
 	<div class="bluebox">
 		<?php

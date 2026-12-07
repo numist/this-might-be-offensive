@@ -349,7 +349,54 @@ class Upload {
 		
 		return $this->data["thecomments"];
 	}
-	
+
+	// the comments from the one with id $from on, oldest first. for showing
+	// the end of a long thread without reading the rest of it.
+	public function getCommentsFrom($from) {
+		$from = (int)$from;
+		$sql = "SELECT com.*,
+		               u.userid AS user_userid,
+		               u.username AS user_username,
+		               u.created AS user_created,
+		               u.account_status AS user_account_status,
+		               u.timestamp AS user_timestamp
+		        FROM offensive_comments com, users u
+		        WHERE u.userid = com.userid AND fileid = ".$this->id()." AND com.id >= $from
+		        ORDER BY com.id ASC";
+		$result = tmbo_query($sql);
+		$comments = array();
+		while($row = mysqli_fetch_assoc($result)) {
+			$comments[] = new Comment($row);
+		}
+		return $comments;
+	}
+
+	// the id of the comment $skip comments before the one with id $id (0 is
+	// the one right before it), or null if there aren't that many. a short
+	// walk back along the fileid index, however long the thread is.
+	public function commentIdBefore($id, $skip = 0) {
+		$sql = "SELECT id FROM offensive_comments
+		        WHERE fileid = ".$this->id()." AND id < ".(int)$id."
+		        ORDER BY id DESC LIMIT 1 OFFSET ".(int)$skip;
+		$row = mysqli_fetch_assoc(tmbo_query($sql));
+		return $row ? (int)$row["id"] : null;
+	}
+
+	// how many comments came before the one with id $id. counted from the
+	// fileid index alone.
+	public function commentCountBefore($id) {
+		$sql = "SELECT COUNT(*) AS n FROM offensive_comments
+		        WHERE fileid = ".$this->id()." AND id < ".(int)$id;
+		$row = mysqli_fetch_assoc(tmbo_query($sql));
+		return (int)$row["n"];
+	}
+
+	// whether the comment with id $id is in this thread.
+	public function hasComment($id) {
+		$sql = "SELECT 1 FROM offensive_comments WHERE id = ".(int)$id." AND fileid = ".$this->id();
+		return mysqli_num_rows(tmbo_query($sql)) > 0;
+	}
+
 	/*
 	 * upload slinging code
 	 */

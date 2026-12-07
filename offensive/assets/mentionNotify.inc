@@ -81,7 +81,7 @@ function mentionEmail($username, $mentions, $total, $userid)
 	foreach($mentions as $m) {
 		$body .= $m["commenter"]." mentioned you in \"".$m["filename"]."\":\n\n";
 		$body .= "  ".mentionExcerpt($m["comment"], 200)."\n";
-		$body .= "  ".MENTION_NOTIFY_SITE."/offensive/?c=comments&fileid=".$m["fileid"]."#".$m["commentid"]."\n\n\n";
+		$body .= "  ".MENTION_NOTIFY_SITE."/offensive/?c=comments&fileid=".$m["fileid"]."&comment=".$m["commentid"]."#".$m["commentid"]."\n\n\n";
 	}
 	if($total > count($mentions)) {
 		$body .= "...and ".($total - count($mentions))." more. They're all in your unread comments.\n\n";
