@@ -412,8 +412,8 @@
 	}
 
 	// stands in for the comments left out by commentWindow(), drawn like the
-	// row for collapsed votes. its links load another window's worth: ↑ the
-	// comments just before the ones after the row, reading back up, and ↓
+	// row for collapsed votes. its links load another window's worth: ▲ the
+	// comments just before the ones after the row, reading back up, and ▼
 	// (in the middle of a thread) the ones just after those above it,
 	// reading on down. plain links, so it works without javascript; each
 	// lands where the comments it loads meet the ones you were reading.
@@ -427,15 +427,18 @@
 		$up = $more ? $upload->commentIdBefore($tail, $size - 1) : null;
 		$down = $more && $headEnd ? $upload->commentIdAfter($headEnd, $size - 1) : null;
 		$label = "load ".number_format($size)." more";
-		?><nav class="entry" aria-label="<?= $why == "previous" ? "earlier" : "more" ?> comments"><span><?= number_format($hidden) ?> <?= $why ?> <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span><span><?php
+		// each "load more" sits beside the comments it adds to: ▼ under the
+		// ones above, ▲ over the ones below
+		?><nav class="entry" aria-label="<?= $why == "previous" ? "earlier" : "more" ?> comments"><?php
 			if($down) {
-				?><a href="<?= $base ?>&head=<?= $down ?>&tail=<?= $tail ?>#<?= $upload->commentIdAfter($headEnd) ?>">↓ <?= $label ?></a> <?php
+				?><a href="<?= $base ?>&head=<?= $down ?>&tail=<?= $tail ?>#<?= $upload->commentIdAfter($headEnd) ?>">▼ <?= $label ?></a><?php
 			}
+			?><span><span><?= number_format($hidden) ?> <?= $why ?> <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span> <a href="<?= $base ?>#<?= $tail ?>">load full thread</a></span><?php
 			if($up) {
 				$href = $why == "previous" ? "&from=$up" : "&head=$headEnd&tail=$up";
-				?><a href="<?= $base.$href ?>#<?= $tail ?>">↑ <?= $label ?></a> <?php
+				?><a href="<?= $base.$href ?>#<?= $tail ?>">▲ <?= $label ?></a><?php
 			}
-			?><a href="<?= $base ?>#<?= $tail ?>">load full thread</a></span></nav>
+		?></nav>
 <?php
 	}
 

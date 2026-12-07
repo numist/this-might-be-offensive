@@ -500,25 +500,28 @@ textarea {
 	font-size: 0.875em;
 }
 
-/* "n previous comments collapsed", then the links that load them, to the
-	right like the toggles above. the links wrap to their own line together. */
+/* "n previous comments collapsed" and "load full thread" on one line,
+	the "load more" links on their own lines next to the comments they add
+	to (comments.inc) */
 #commentList > nav.entry {
 	display: flex;
-	flex-wrap: wrap;
-	column-gap: var(--spacing);
+	flex-direction: column;
+	align-items: start;
+	row-gap: var(--spacing-sm);
 
-	> span:first-child {
-		margin-inline-end: auto;
+	> a {
+		font-weight: normal;
 	}
 
-	> span:last-child {
+	> span {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: space-between;
 		column-gap: var(--spacing);
-		font-weight: normal;
+		align-self: stretch;
 
-		/* a narrow phone wraps between the links, not inside one */
 		> a {
+			font-weight: normal;
 			white-space: nowrap;
 		}
 	}
