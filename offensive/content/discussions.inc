@@ -43,7 +43,7 @@
 					}
 
 					var link = document.createElement('a');
-					link.href = '<?= Link::content("comments") ?>&fileid=' + comment.fileid + '#' + comment.id;
+					link.href = '<?= Link::content("comments") ?>&fileid=' + comment.fileid + '&comment=' + comment.id + '#' + comment.id;
 					link.textContent = 'commented less than a minute ago';
 					var time = row.querySelector('time');
 					time.dateTime = comment.timestamp;

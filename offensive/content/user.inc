@@ -260,7 +260,7 @@ function recentComments( $uid ) {
 		$count++;
 
 		// XXX: rejigger the query and use Link::comment
-		?><li><div><a href="<?= Link::thread($upload) ?>#<?= $row['commentid'] ?>"><?= $upload->htmlFilename() ?></a><?php
+		?><li><div><a href="<?= Link::thread($upload) ?>&comment=<?= $row['commentid'] ?>#<?= $row['commentid'] ?>"><?= $upload->htmlFilename() ?></a><?php
 			if($previews) {
 				?><blockquote><?= htmlEscape(remarkPreview($row['remark'])) ?></blockquote><?php
 			}
