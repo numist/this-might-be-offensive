@@ -502,8 +502,9 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 }
 
 /* the row standing in for collapsed votes (div.entry, theme.css) only counts
-	while it's shown */
-.entry:nth-child(odd of :not(#commentList > div.entry, summary)) {
+	while it's shown. the one for collapsed comments (nav.entry) is dark
+	instead. */
+.entry:not(nav):nth-child(odd of :not(#commentList > div.entry, summary)) {
 	background: var(--color-brand-light-alt);
 }
 

@@ -503,6 +503,18 @@ textarea {
 /* "n previous comments collapsed" and "load full thread" on one line,
 	the "load more" links on their own lines next to the comments they add
 	to (comments.inc) */
+/* dark like a heading bar with orange links, like the unread box's recent
+	activity bar, so it's easy to spot while scrolling. the stripes skip it. */
+#commentList > nav.entry {
+	background: var(--bg-heading);
+	color: var(--color-brand-light);
+	border-color: var(--bg-heading);
+
+	a {
+		color: var(--link-accent);
+	}
+}
+
 #commentList > nav.entry {
 	display: flex;
 	flex-direction: column;
@@ -604,11 +616,11 @@ textarea {
 		display: none;
 	}
 
-	> .entry {
+	> .entry:not(nav) {
 		background: var(--bg-content);
 	}
 
-	> .entry:nth-child(odd of :not(article[data-collapsible]:not(:target))) {
+	> .entry:not(nav):nth-child(odd of :not(article[data-collapsible]:not(:target))) {
 		background: var(--color-brand-light-alt);
 	}
 }
