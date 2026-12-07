@@ -74,6 +74,16 @@ class Link {
 		return Link::thread($upload)."&comment=".(int)$commentid."#".(int)$commentid;
 	}
 
+	// a link to a comment on this site that only has the #id, the way
+	// they were before threadComment(), given the comment param too.
+	// $url is htmlEscape()d, as in a comment's text, and anything else
+	// comes back unchanged.
+	static function withCommentParam($url) {
+		$host = preg_quote($_SERVER['HTTP_HOST'], "/");
+		return preg_replace('/^(https?:\/\/'.$host.'\/offensive\/(?:index\.php)?\?(?=[^#]*\bc=comments\b)(?![^#]*[?;]comment=)[^#]*)#(\d+)/i',
+		                    '$1&amp;comment=$2#$2', $url);
+	}
+
 	static function user($user) {
 		if(!is_object($user)) {
 			$user = new User($user);
