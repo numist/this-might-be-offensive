@@ -406,6 +406,11 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 		grid-template-columns: subgrid;
 		padding: var(--spacing-sm) var(--spacing-xs);
 		row-gap: var(--spacing-sm);
+
+		/* phones are 14px with taller lines, so less gap is needed */
+		@media (width < 800px) {
+			row-gap: var(--spacing-xs);
+		}
 		/* unbroken filenames otherwise spill into the comments column */
 		> :first-child {
 			overflow-wrap: anywhere;
