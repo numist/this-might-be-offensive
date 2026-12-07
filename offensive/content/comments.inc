@@ -7,6 +7,10 @@
 	require_once("offensive/assets/classes.inc");
 	require_once("offensive/assets/picContext.inc");
 
+	// fewer earlier comments than this aren't worth collapsing: the row
+	// standing in for them would take nearly as much room
+	define("COMMENT_WINDOW_MIN_HIDDEN", 50);
+
 	function title() {
 		global $upload;
 		return "[discuss] : " . $upload->filename();
@@ -358,7 +362,8 @@
 
 	// the comments to show: the whole thread, or when the link was to one
 	// comment (&comment=, Link::comment()) only the commentWindowSize() before
-	// it and everything after. &from= starts the window at a comment, for the
+	// it and everything after, unless that would leave out fewer than
+	// COMMENT_WINDOW_MIN_HIDDEN. &from= starts the window at a comment, for the
 	// "load more" link. returns array(comments, how many were left out,
 	// first comment id shown).
 	function commentWindow($upload)
@@ -371,7 +376,7 @@
 			$from = $upload->commentIdBefore($_GET["comment"], commentWindowSize() - 1) ?? 0;
 		}
 		$hidden = $from > 0 ? $upload->commentCountBefore($from) : 0;
-		if($hidden == 0) {
+		if($hidden < COMMENT_WINDOW_MIN_HIDDEN) {
 			return array($upload->getComments(), 0, 0);
 		}
 		return array($upload->getCommentsFrom($from), $hidden, $from);
@@ -385,9 +390,10 @@
 	{
 		global $context;
 		$base = $context ? $context->threadLink($upload) : Link::thread($upload);
-		// where the next window would start, if there's more than one left
+		// where the next window would start, if it would leave enough out
+		// to stay collapsed
 		$size = max(1, commentWindowSize());
-		$more = $hidden > $size ? $upload->commentIdBefore($from, $size - 1) : null;
+		$more = $hidden - $size >= COMMENT_WINDOW_MIN_HIDDEN ? $upload->commentIdBefore($from, $size - 1) : null;
 		?><nav class="entry" aria-label="earlier comments"><span><?= number_format($hidden) ?> previous <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span><span><?php
 			if($more) {
 				?><a href="<?= $base ?>&from=<?= $more ?>#<?= $from ?>">load <?= number_format($size) ?> more</a> <?php
