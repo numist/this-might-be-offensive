@@ -513,8 +513,14 @@ textarea {
 
 	> span:last-child {
 		display: flex;
+		flex-wrap: wrap;
 		column-gap: var(--spacing);
 		font-weight: normal;
+
+		/* a narrow phone wraps between the links, not inside one */
+		> a {
+			white-space: nowrap;
+		}
 	}
 }
 
