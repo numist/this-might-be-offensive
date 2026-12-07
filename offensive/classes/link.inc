@@ -62,10 +62,16 @@ class Link {
 			$comment = new Comment($comment);
 		}
 
-		// the comment param tells the server which comment the link is for
-		// (the browser never sends the #), so a long thread can open on the
-		// comments leading up to it (content/comments.inc)
-		return Link::thread($comment->upload())."&comment=".$comment->id()."#".$comment->id();
+		return Link::threadComment($comment->upload(), $comment->id());
+	}
+
+	// a comment in a thread, by id, for lists that have only the ids. the
+	// comment param tells the server which comment the link is for (the
+	// browser never sends the #), so a long thread can open on the comments
+	// leading up to it (content/comments.inc). build every comment link
+	// with this, or that falls back to the whole thread.
+	static function threadComment($upload, $commentid) {
+		return Link::thread($upload)."&comment=".(int)$commentid."#".(int)$commentid;
 	}
 
 	static function user($user) {

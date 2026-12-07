@@ -436,7 +436,7 @@ function latestTextComment($fileid) {
 function latestCommentLines($fileid, $comment) {
 	if(!$comment) return;
 	?>
-	<time datetime="<?= $comment['timestamp'] ?>"><?= $comment['username'] === null ? "" : htmlEscape($comment['username'])." " ?><a href="<?= Link::thread($fileid) ?>#<?= $comment['id'] ?>">commented <?= time_ago($comment['timestamp']) ?> ago</a></time>
+	<time datetime="<?= $comment['timestamp'] ?>"><?= $comment['username'] === null ? "" : htmlEscape($comment['username'])." " ?><a href="<?= Link::threadComment($fileid, $comment['id']) ?>">commented <?= time_ago($comment['timestamp']) ?> ago</a></time>
 	<?php if($comment['comment'] !== null) { ?>
 	<blockquote><?= htmlEscape(remarkPreview($comment['comment'])) ?></blockquote>
 	<?php }
