@@ -686,9 +686,3 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
 	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }
 
-/* unread() (offensive/assets/unread.inc) ends both unread lists, sidebar and
-	popover, with a bottom bar linking to recent activity in subscribed threads,
-	like the archives box's hall of fame link */
-:is(#unread, #unreadMenu-unread) > .heading:last-child {
-	text-align: center;
-}
