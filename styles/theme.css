@@ -694,6 +694,7 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
 	padding-top: var(--spacing-sm);
 	border-top: 1px solid var(--color-brand-medium);
 	font-size: smaller;
+	min-width: 20ch; /* give it some space in the mobile menu */
 
 	a::after {
 		content: " »";
