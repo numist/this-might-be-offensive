@@ -686,3 +686,29 @@ label:has(> input:is([name="link_previews"], [name="collapse_votes"])) {
 	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }
 
+/* unread() (offensive/assets/unread.inc) ends both unread lists, sidebar and
+	popover, with a bottom bar linking to recent activity in subscribed threads,
+	like the archives box's hall of fame link. a chevron points onward. */
+:is(#unread, #unreadMenu-unread) > .heading:last-child {
+	text-align: center;
+
+	a::after {
+		content: '';
+		display: inline-block;
+		width: 0.4em;
+		aspect-ratio: 1;
+		margin-left: var(--spacing-xs);
+		border: solid currentColor;
+		border-width: 2px 2px 0 0;
+		transform: translateY(-0.1em) rotate(45deg);
+	}
+}
+
+/* nothing unread: a faint shrug centered in the box */
+:is(#unread, #unreadMenu-unread).empty .bluebox {
+	display: grid;
+	place-items: center;
+	padding-block: var(--spacing-lg);
+	font-size: 1.3em;
+	color: color-mix(in srgb, var(--color-brand-medium) 55%, var(--color-brand-light));
+}

@@ -23,7 +23,10 @@
 
 				<?php 
 					if($isEmpty) {
-						?>all caught up.<?php
+						/* the box showing up has long meant something new to read, so
+						   nothing unread gets a faint shrug instead of words that
+						   read like news. screen readers still hear the words. */
+						?><span role="img" aria-label="all caught up.">¯\_(ツ)_/¯</span><?php
 					}
 				?>
 
