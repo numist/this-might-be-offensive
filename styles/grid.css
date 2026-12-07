@@ -294,20 +294,6 @@
 
     li {
         overflow: hidden;
-
-        /* the thread's latest comment under the title, where the list is
-           about comments (latestCommentLines()): who and when centered like
-           the title, then the start of it */
-        > time {
-            display: block;
-            margin-top: var(--spacing-sm);
-            text-align: center;
-            color: var(--color-brand-medium);
-        }
-
-        > blockquote {
-            margin: var(--spacing-xs) 0 0;
-        }
     }
 
     /* a discussion (thumbitem_topic.inc): its comment count, as a bigger,

@@ -373,7 +373,7 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
    profile's recent remarks, and under a thread's latest comment line in
    lists about comments (latestCommentLines()). set off by a rule like an inline link preview in a
    comment */
-:is(.imagelist li > :first-child, .imagelist li, .grid li, .grid_thumbs li) > blockquote {
+:is(.imagelist li > :first-child, .imagelist li, .grid li) > blockquote {
 	margin: var(--spacing-sm) 0;
 	padding-left: var(--spacing-sm);
 	border-left: 2px solid var(--color-brand-medium);
