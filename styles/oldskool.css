@@ -441,21 +441,17 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 		}
 
 		/* the comment bubble is taller than the title. on phones the counts
-		   span both lines, on the title's baseline, so the "uploaded by"
-		   line sits right under the title */
+		   sit on the title's baseline and their row is only one line tall, so
+		   the bubble's tail overhangs the "uploaded by" line's leading
+		   instead of pushing that line down */
 		@media (width < 800px) {
 			> :first-child,
 			> :nth-child(2) {
 				align-self: first baseline;
 			}
 
-			/* not in lists without the line, like contributions */
-			> :nth-child(2):has(~ time) {
-				grid-row: span 2;
-			}
-
-			> time {
-				grid-column: 1;
+			> :nth-child(2) {
+				max-height: 1lh;
 			}
 		}
 
