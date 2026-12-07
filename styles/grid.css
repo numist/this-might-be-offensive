@@ -146,9 +146,8 @@
     }
 
     /* who commented last and when, on a second line like the discussions
-       list's "commented" line, then the start of that comment. the
-       thumbnail view (.grid_thumbs) has its own rules */
-    #subscriptions.grid {
+       list's "commented" line, then the start of that comment */
+    #subscriptions {
         ul li {
             align-items: baseline;
 
@@ -159,6 +158,13 @@
             time {
                 grid-column: 1 / -1;
                 color: var(--color-brand-medium);
+            }
+
+            /* that comment's start (oldskool.css styles it). the row gap
+               spaces it */
+            > blockquote {
+                grid-column: 1 / -1;
+                margin: 0;
             }
         }
     }
@@ -251,14 +257,6 @@
                     display: block;
                     text-align: right;
                 }
-
-                /* the thread's latest comment, under the row
-                   (latestCommentLines(), oldskool.css styles it). the row
-                   gap spaces it */
-                > blockquote {
-                    grid-column: 1 / -1;
-                    margin: 0;
-                }
             }
         }
     }
@@ -294,20 +292,6 @@
 
     li {
         overflow: hidden;
-
-        /* the thread's latest comment under the title, where the list is
-           about comments (latestCommentLines()): who and when centered like
-           the title, then the start of it */
-        > time {
-            display: block;
-            margin-top: var(--spacing-sm);
-            text-align: center;
-            color: var(--color-brand-medium);
-        }
-
-        > blockquote {
-            margin: var(--spacing-xs) 0 0;
-        }
     }
 
     /* a discussion (thumbitem_topic.inc): its comment count, as a bigger,

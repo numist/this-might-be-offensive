@@ -396,40 +396,4 @@ function remarkPreview( $text ) {
 	$text = trim(preg_replace('/\s+/u', ' ', mb_scrub($text, "UTF-8")));
 	return mb_strimwidth($text, 0, 240, "…", "UTF-8");
 }
-
-/*
- * the newest comment with text in a thread: its id, time, author and text,
- * the author and text null if the viewer squelched them. votes alone don't
- * count, as with the latest comment sorts (offensive_count_cache.last_comment).
- * walks the thread's comments newest first, so it stops at the first one with
- * text: one short indexed lookup per row of a list.
- */
-function latestTextComment($fileid) {
-	$fileid = (int)$fileid;
-	$result = tmbo_query("SELECT c.id, c.userid, c.timestamp, c.comment, u.username
-	                      FROM offensive_comments c JOIN users u ON u.userid = c.userid
-	                      WHERE c.fileid = $fileid AND c.comment <> ''
-	                      ORDER BY c.id DESC LIMIT 1");
-	$row = mysqli_fetch_assoc($result);
-	if(!$row) return null;
-	if(me() && me()->squelched((int)$row['userid'])) {
-		$row['username'] = null;
-		$row['comment'] = null;
-	}
-	return $row;
-}
-
-/*
- * "<user> commented <time> ago", linking to the comment, and the start of it
- * (remarkPreview()), for a row of a list or a thumbnail. $comment is
- * latestTextComment()'s, and null draws nothing.
- */
-function latestCommentLines($fileid, $comment) {
-	if(!$comment) return;
-	?>
-	<time datetime="<?= $comment['timestamp'] ?>"><?= $comment['username'] === null ? "" : htmlEscape($comment['username'])." " ?><a href="<?= Link::thread($fileid) ?>#<?= $comment['id'] ?>">commented <?= time_ago($comment['timestamp']) ?> ago</a></time>
-	<?php if($comment['comment'] !== null) { ?>
-	<blockquote><?= htmlEscape(remarkPreview($comment['comment'])) ?></blockquote>
-	<?php }
-}
 ?>

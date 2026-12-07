@@ -153,8 +153,6 @@
 				foreach( $result as $upload ) {
 					// by latest comment, the pic page steps through this list
 					$ctxQuery = $sort == "commented_desc" ? commentedContextQuery($upload->last_comment()) : "";
-					// and each shows that comment
-					if($sort == "commented_desc") $latestComment = latestTextComment($upload->id());
 					require("offensive/templates/listitem_file.inc");
 				}
 			?>
