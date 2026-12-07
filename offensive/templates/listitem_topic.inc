@@ -32,7 +32,7 @@ if(isset($css) && substr($css, 0, 1) != " ") {
   if($last_commenter !== null) {
     $when = $upload->last_active();
     $activity = htmlEscape($last_commenter)
-              .' <a href="'.Link::thread($upload).'#'.$upload->last_comment_id().'">commented '
+              .' <a href="'.Link::threadComment($upload, $upload->last_comment_id()).'">commented '
               .time_ago($when).' ago</a>';
   } else {
     $when = $upload->timestamp();

@@ -206,7 +206,7 @@ class Comment {
 		$n = 0;
 		$id = $this->id();
 		$comment = preg_replace_callback( $p, function($m) use ($previews, $id, &$n) {
-			$link = '<a href="'.$m[1].'" rel="nofollow">'.$m[1].'</a>';
+			$link = '<a href="'.Link::withCommentParam($m[1]).'" rel="nofollow">'.$m[1].'</a>';
 			if(!$previews) return $link;
 			return LinkPreview::html(html_entity_decode($m[1], ENT_QUOTES), "lp".$id."-".$n++, $link);
 		}, $comment );
