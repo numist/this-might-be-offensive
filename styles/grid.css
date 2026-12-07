@@ -146,9 +146,8 @@
     }
 
     /* who commented last and when, on a second line like the discussions
-       list's "commented" line, then the start of that comment. the
-       thumbnail view (.grid_thumbs) has its own rules */
-    #subscriptions.grid {
+       list's "commented" line, then the start of that comment */
+    #subscriptions {
         ul li {
             align-items: baseline;
 
