@@ -265,9 +265,11 @@
 }
 
 /* thumbnails with their titles under them: the images tab, a user's
-   contributions and the yearbook */
+   contributions and the yearbook. the rules name the box's own lists, since
+   on some pages (search results, contributions) the box also holds the view
+   options menu, whose popover list is no grid */
 .grid_thumbs {
-    ul {
+    > ul {
         list-style-type: none;
         margin: 0;
         padding: 0;
@@ -284,7 +286,7 @@
 
     /* the thumbnail_size pref's smaller thumbnails: three to a row, two on
        a phone */
-    &[data-thumbnail-size="small"] ul {
+    &[data-thumbnail-size="small"] > ul {
         grid-template-columns: repeat(3, minmax(0, 1fr));
 
         @media (width < 800px) {
@@ -292,7 +294,7 @@
         }
     }
 
-    li {
+    > ul > li {
         overflow: hidden;
 
         /* the thread's latest comment under the title, where the list is
@@ -313,7 +315,7 @@
     /* a discussion (thumbitem_topic.inc): its comment count, as a bigger,
        thicker bubble in a box the thumbnail's size, stands in for the
        thumbnail it doesn't have */
-    li > a:has(> span > .comments) {
+    > ul > li > a:has(> span > .comments) {
         display: flex;
         flex-direction: column;
         align-items: center;
