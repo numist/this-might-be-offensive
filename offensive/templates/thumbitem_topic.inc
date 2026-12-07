@@ -17,4 +17,8 @@ if(!defined("TMBO") || !isset($upload)) {
 		<span><?= $upload->commentLabel(false) ?></span>
 		<span title="<?= htmlEscape($upload->filename()) ?>"><?= $upload->htmlFilename() ?></span>
 	</a>
+	<?php
+	// the thread's latest comment, as in thumbitem_file.inc
+	if(isset($latestComment)) latestCommentLines($upload->id(), $latestComment);
+	?>
 </li>
