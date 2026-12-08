@@ -64,7 +64,7 @@
 		p {
 			margin: var(--spacing-xs) 0 0;
 			color: var(--color-brand-medium);
-			font-size: smaller;
+			font-size: max(10px, 0.83em);
 		}
 	}
 

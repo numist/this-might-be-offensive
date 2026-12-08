@@ -81,6 +81,12 @@ textarea {
 	width: 100%;
 }
 
+/* the browser's "smaller" (about 0.83em), but never under 10px: on the 10px
+	desktop root it would be 8.3px */
+small {
+	font-size: max(10px, 0.83em);
+}
+
 /* ios zooms the page into any text field under 16px when it gets focus, and
 	leaves it zoomed. comment boxes were 13.3px (the browser default) and 10px
 	in the quick comment window. doubled :root to beat the jquery ui stylesheet,
