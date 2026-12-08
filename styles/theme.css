@@ -280,7 +280,7 @@ textarea {
 		background: none;
 		color: var(--color-brand-medium);
 		font: inherit;
-		font-size: 0.9em;
+		font-size: max(10px, 0.9em);
 		line-height: 1;
 		cursor: pointer;
 
@@ -497,7 +497,7 @@ textarea {
 	color: var(--color-brand-medium);
 	border-block: 1px solid var(--color-brand-medium);
 	font-weight: bold;
-	font-size: 0.875em;
+	font-size: max(10px, 0.875em);
 }
 
 /* "n previous comments collapsed" and "load full thread" on one line,
