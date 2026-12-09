@@ -80,12 +80,12 @@
 	function body() {
 		// TODO: remove in a couple of months, to give people a chance to re-set their keybindings.
 		require("offensive/data/keynav.inc");
+		require_once("offensive/assets/keyPrefs.inc");
 		$keysNeedUpdate = false;
 		foreach($key_options as $option => $foo) {
 			if($option == "noselect") continue;
-			$val = me()->getPref($option);
-			if($val) {
-				$keys = unserialize($val);
+			$keys = keyPrefGet(me(), $option);
+			if($keys !== null) {
 				foreach($keys as $key) {
 					if($key & KEY_META_AWARE == 0) {
 						$keysNeedUpdate = true;
