@@ -106,11 +106,11 @@ function tmbo_hash_equals($known, $given) {
  * (passwordUpgrade()).
  *
  * the sandbox and production share one database (see DEPLOYING), and code from
- * before this change reads only the first format. so writing the others is
- * off until every host that serves logins runs code that reads them; turning
- * it on is a separate deploy.
+ * before 2026-12-09 reads only the first format. this was turned on only after
+ * every host that serves logins ran code that reads all three: never deploy a
+ * host older than that against this database.
  */
-const PASSWORD_STORE_MODERN = false;
+const PASSWORD_STORE_MODERN = true;
 const PASSWORD_LEGACY_PREFIX = "sha1:";
 
 /* passwords are trimmed everywhere they're set or checked, so stray spaces
