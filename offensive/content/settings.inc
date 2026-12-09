@@ -8,6 +8,7 @@
 	require_once("offensive/assets/emailChange.inc");
 
 	require("offensive/data/keynav.inc");
+	require_once("offensive/assets/keyPrefs.inc");
 
 	require_once("offensive/assets/passwordChange.inc");
 
@@ -90,7 +91,7 @@
 					if($prefname == "noselect") continue;
 					
 					if(array_key_exists($prefname, $choices)) {
-						me()->setPref($prefname, serialize($choices[$prefname]));
+						me()->setPref($prefname, keyPrefEncode($choices[$prefname]));
 					} else {
 						me()->setPref($prefname, "");
 					}
@@ -290,11 +291,8 @@
 					$prefnames = array_keys($key_options);
 					foreach($prefnames as $prefname) {
 						if($prefname == "noselect") continue;
-						$values = me()->getPref($prefname);
-
-						// possible false values here are false or "", so not checking types.
-						if($values != false) {
-							$values = unserialize($values);
+						$values = keyPrefGet(me(), $prefname);
+						if($values !== null) {
 							foreach($values as $value) {
 								emitRow($prefname, $value, $n++);
 								$custom = true;

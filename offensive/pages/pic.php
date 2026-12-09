@@ -100,7 +100,8 @@
 			function handle_keypress(e)
 			{
 				// keycode translation
-	      <?php require("offensive/data/keynav.inc"); ?>
+	      <?php require("offensive/data/keynav.inc");
+	            require_once("offensive/assets/keyPrefs.inc"); ?>
 	      function composite_keycode(e)
 	      {
 	        var keycode = (e.which == null) ? e.keyCode : e.which;
@@ -147,9 +148,9 @@
 				$prefs = array();
 				foreach($key_options as $option => $foo) {
 					if($option == "noselect") continue;
-					$val = me()->getPref($option);
-					if($val) {
-						$prefs[$option] = unserialize($val);
+					$codes = keyPrefGet(me(), $option);
+					if($codes !== null) {
+						$prefs[$option] = $codes;
 					}
 				}
 				if(count($prefs) == 0) {

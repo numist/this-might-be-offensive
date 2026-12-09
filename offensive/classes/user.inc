@@ -374,6 +374,10 @@ class User {
 			throw new Exception("$name is not a valid preference name!", 400);
 		if(!$this->exists())
 			throw new Exception("user(".$this->id().") does not exist", 404);
+		// these are unserialized when read; only take what keyPrefEncode() writes.
+		require_once("offensive/assets/keyPrefs.inc");
+		if(isKeyPref($name) && strlen($value) > 0 && keyPrefDecode($value) === null)
+			throw new Exception("$name must be a serialized array of key codes", 400);
 
 		if(strlen($value) > 0) {
 			$redis->set($this->id().':'.$name, $value);
