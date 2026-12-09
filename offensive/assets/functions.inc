@@ -92,6 +92,27 @@ function tmbo_hash_equals($known, $given) {
 	return $diff === 0;
 }
 
+/* how users.password is stored.
+ *
+ * three formats can be in the column:
+ *   - 40 hex digits: a bare sha1 of the password. what every account had
+ *     before 2026-12; still accepted, never written once PASSWORD_STORE_MODERN
+ *     is on.
+ *   - "sha1:" then a password_hash() of that sha1: a legacy hash wrapped in
+ *     bcrypt by admin/wrapLegacyPasswords.php, so a leaked table doesn't give
+ *     away accounts that haven't logged in since.
+ *   - a password_hash() of the password itself ("$2y$..." today).
+ * a successful password login upgrades the first two to the third
+ * (passwordUpgrade()).
+ *
+ * the sandbox and production share one database (see DEPLOYING), and code from
+ * before this change reads only the first format. so writing the others is
+ * off until every host that serves logins runs code that reads them; turning
+ * it on is a separate deploy.
+ */
+const PASSWORD_STORE_MODERN = false;
+const PASSWORD_LEGACY_PREFIX = "sha1:";
+
 /* passwords are trimmed everywhere they're set or checked, so stray spaces
  * from autofill or a paste don't matter.
  */
@@ -100,10 +121,9 @@ function passwordInput($pw)
 	return trim((string)$pw);
 }
 
-/* the hashes that count as a match for a typed password: the trimmed one,
+/* the sha1 hashes that count as a match for a typed password: the trimmed one,
  * and the untrimmed one for passwords set before trimming, when only
- * registration trimmed. no rehash, so a legacy password keeps working until
- * its owner changes it.
+ * registration trimmed.
  */
 function passwordHashes($pw)
 {
@@ -114,14 +134,74 @@ function passwordHashes($pw)
 	return $hashes;
 }
 
+function passwordIsLegacySha1($storedHash)
+{
+	return is_string($storedHash) && strlen($storedHash) == 40 && ctype_xdigit($storedHash);
+}
+
+function passwordIsWrappedSha1($storedHash)
+{
+	return is_string($storedHash) && strncmp($storedHash, PASSWORD_LEGACY_PREFIX, strlen(PASSWORD_LEGACY_PREFIX)) === 0;
+}
+
+/* the value to store in users.password for a new password. */
+function passwordHash($pw)
+{
+	$pw = passwordInput($pw);
+	return PASSWORD_STORE_MODERN ? password_hash($pw, PASSWORD_DEFAULT) : sha1($pw);
+}
+
+/* a stored bare sha1, wrapped so it no longer cracks offline at sha1 speed. */
+function passwordWrapLegacy($sha1)
+{
+	return PASSWORD_LEGACY_PREFIX.password_hash(strtolower($sha1), PASSWORD_DEFAULT);
+}
+
 function passwordMatches($storedHash, $pw)
 {
-	$match = false;
-	foreach(passwordHashes($pw) as $hash) {
-		// no early exit, so timing doesn't say which form matched.
-		$match = tmbo_hash_equals((string)$storedHash, $hash) || $match;
+	if(!is_string($storedHash) || $storedHash === "") return false;
+
+	if(passwordIsLegacySha1($storedHash)) {
+		$match = false;
+		foreach(passwordHashes($pw) as $hash) {
+			// no early exit, so timing doesn't say which form matched.
+			$match = tmbo_hash_equals(strtolower($storedHash), $hash) || $match;
+		}
+		return $match;
 	}
-	return $match;
+
+	if(passwordIsWrappedSha1($storedHash)) {
+		$inner = substr($storedHash, strlen(PASSWORD_LEGACY_PREFIX));
+		$match = false;
+		foreach(passwordHashes($pw) as $hash) {
+			$match = password_verify($hash, $inner) || $match;
+		}
+		return $match;
+	}
+
+	return password_verify(passwordInput($pw), $storedHash);
+}
+
+/* after a password login, replaces a sha1-based or outdated hash with a
+ * current one. only writes if the row still holds the hash that was checked,
+ * so a password changed in the meantime isn't overwritten.
+ *
+ * this changes users.password, which the remember cookie and outstanding
+ * reset and email-change links are keyed on, so it invalidates those once.
+ * callers issue any new remember cookie after this.
+ */
+function passwordUpgrade($userid, $storedHash, $pw)
+{
+	if(!PASSWORD_STORE_MODERN || TMBO::readonly()) return;
+	if(!passwordIsLegacySha1($storedHash) && !passwordIsWrappedSha1($storedHash) &&
+	   !password_needs_rehash($storedHash, PASSWORD_DEFAULT)) {
+		return;
+	}
+	$userid = (int)$userid;
+	$new = sqlEscape(passwordHash($pw));
+	$old = sqlEscape($storedHash);
+	tmbo_query("UPDATE users SET timestamp = timestamp, password = '$new'
+	            WHERE userid = $userid AND password = '$old' LIMIT 1");
 }
 
 /* per-session value proving a request was built by one of our own pages.

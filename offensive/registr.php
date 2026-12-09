@@ -105,7 +105,7 @@
 		
 		if( $row['theCount'] == 0 ) {
 			
-            $encrypted_pw = sha1( $pw );
+            $encrypted_pw = sqlEscape( passwordHash( $pw ) );
 		
 			$query = "INSERT INTO users (username,password,email,created,ip,referred_by) VALUES ( '" . $uName . "','" . $encrypted_pw . "', '" . sqlEscape($_POST['email']) . "', now(), '" . sqlEscape($_SERVER['REMOTE_ADDR']). "', $referrerId )";
 			tmbo_query($query); 

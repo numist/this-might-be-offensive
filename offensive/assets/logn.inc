@@ -345,13 +345,16 @@ function loginWithUserPass($params) {
 	if(count($params) == 2 && !is_null($params[0]) && !is_null($params[1])) {
 		list($name, $pw) = $params;
 
-		// attempt login using u/p, if available
-		// hex digests, safe to inline.
-		$hashes = "'" . implode("','", passwordHashes($pw)) . "'";
-		$query = "SELECT userid FROM users WHERE username = '" . sqlEscape($name) . "' AND password IN ($hashes)";
+		// attempt login using u/p, if available.
+		// the hash is checked here, not in the query: password_verify() can't
+		// run in SQL.
+		$query = "SELECT userid, password FROM users WHERE username = '" . sqlEscape($name) . "' LIMIT 1";
 		$result = tmbo_query($query);
-		if(mysqli_num_rows($result) > 0) {
-			$userid = array_top(mysqli_fetch_assoc($result));
+		$row = mysqli_num_rows($result) == 1 ? mysqli_fetch_assoc($result) : null;
+		if($row && passwordMatches($row['password'], $pw)) {
+			$userid = $row['userid'];
+			// before logInUser: a remember cookie issued below is keyed on the new hash.
+			passwordUpgrade($userid, $row['password'], $pw);
 
 			if(logInUser(new User($userid))) {
 				// set rememberme cookie if the user requested it
