@@ -47,7 +47,7 @@
 			return new statusMessage( false, $problem );
 		}
 
-		$hash = sha1( $new );
+		$hash = sqlEscape( passwordHash( $new ) );
 		tmbo_query( "UPDATE users SET timestamp = timestamp, password = '$hash' WHERE userid = $uid LIMIT 1" );
 
 		if( array_key_exists( REMEMBER_COOKIE, $_COOKIE ) ) {

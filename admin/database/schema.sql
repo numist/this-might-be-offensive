@@ -343,7 +343,7 @@ DROP TABLE IF EXISTS `users`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `users` (
   `userid` int(11) NOT NULL AUTO_INCREMENT,
-  `password` char(40) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
   `email` varchar(60) DEFAULT NULL,
   `username` varchar(50) DEFAULT NULL,
   `created` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',

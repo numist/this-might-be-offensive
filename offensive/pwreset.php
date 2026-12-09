@@ -25,7 +25,7 @@
 		} else {
 			$uid = $row['userid'];
 
-            $encrypted_pw = sha1( $pw );
+            $encrypted_pw = sqlEscape( passwordHash( $pw ) );
 
 			$sql = "UPDATE users SET timestamp = timestamp, password='$encrypted_pw' WHERE userid = $uid LIMIT 1";
 			
