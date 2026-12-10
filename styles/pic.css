@@ -14,7 +14,7 @@
 body {
 	padding:0px;
 	margin:0px;
-	font-family:verdana;
+	font-family: verdana, helvetica, sans-serif;
 	font-size:11px;
 
 	&#pic {
@@ -125,7 +125,7 @@ body {
 .heading {
         background: var(--bg-heading);
         padding: 5px;
-        font-family: verdana;
+        font-family: verdana, helvetica, sans-serif;
         font-size: 10px;
         font-weight: bold;
         color: var(--text-heading);
@@ -164,7 +164,7 @@ audio {
 #qc_dialog .bluebox,.entry {
 	background: var(--bg-content);
 	padding: 10px;
-	font-family: verdana;
+	font-family: verdana, helvetica, sans-serif;
 	font-size: 10px;
 }
 
@@ -265,8 +265,9 @@ audio {
 			padding: var(--spacing);
 
 			/* the counts float above the bar, on the page, so they keep
-				their desktop colors */
-			a:not(#comments) {
+				their desktop colors, and the more menu's links keep the
+				site's link colors, like the phone tabs' menus */
+			a:not(#comments, #picMenu a) {
 				color: var(--color-brand-light);
 			}
 
@@ -346,9 +347,11 @@ audio {
 			bottom: anchor(--picBar top);
 			right: anchor(right);
 			margin: 0 0 var(--spacing-sm) 0;
-			padding: var(--spacing-xs) 0;
+			/* text and spacing match the phone tabs' menus (main_nav.css),
+				not the pic page's smaller 11px */
+			padding: var(--spacing-sm) 0;
 			background: var(--color-brand-light);
-			color: var(--color-brand-dark);
+			font-size: 1rem;
 			font-weight: bold;
 			white-space: nowrap;
 			box-shadow: 0px 2px 4px var(--color-brand-medium);
@@ -361,11 +364,18 @@ audio {
 				padding-block: var(--spacing-xs);
 			}
 
-			/* #heading's link color rule is more specific than a plain
-				"a" here */
-			a:not(#comments) {
-				color: var(--color-brand-dark);
+			/* pic.php doesn't load oldskool.css, which colors the tabs'
+				menu links */
+			a {
 				text-decoration: none;
+
+				&:link {
+					color: var(--color-link);
+				}
+
+				&:visited {
+					color: var(--color-link-visited);
+				}
 			}
 
 			/* filters read as checkboxes here instead of "(on)"/"(off)";
