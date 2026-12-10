@@ -14,7 +14,7 @@
 body {
 	padding:0px;
 	margin:0px;
-	font-family:verdana;
+	font-family: verdana, helvetica, sans-serif;
 	font-size:11px;
 
 	&#pic {
@@ -125,7 +125,7 @@ body {
 .heading {
         background: var(--bg-heading);
         padding: 5px;
-        font-family: verdana;
+        font-family: verdana, helvetica, sans-serif;
         font-size: 10px;
         font-weight: bold;
         color: var(--text-heading);
@@ -164,7 +164,7 @@ audio {
 #qc_dialog .bluebox,.entry {
 	background: var(--bg-content);
 	padding: 10px;
-	font-family: verdana;
+	font-family: verdana, helvetica, sans-serif;
 	font-size: 10px;
 }
 
@@ -348,10 +348,9 @@ audio {
 			right: anchor(right);
 			margin: 0 0 var(--spacing-sm) 0;
 			/* text and spacing match the phone tabs' menus (main_nav.css),
-				not the pic page's smaller 11px verdana */
+				not the pic page's smaller 11px */
 			padding: var(--spacing-sm) 0;
 			background: var(--color-brand-light);
-			font-family: verdana, helvetica, sans-serif;
 			font-size: 1rem;
 			font-weight: bold;
 			white-space: nowrap;
