@@ -328,6 +328,9 @@ const commentEdit = (function() {
 		let list = entry.querySelector(':scope > ol.comment_history');
 		if(list) {
 			list.hidden = !list.hidden;
+			// the "show changes" toggle goes with it
+			if(list.previousElementSibling.matches('p:has(> label > [name=show_changes])'))
+				list.previousElementSibling.hidden = list.hidden;
 			link.setAttribute('aria-expanded', String(!list.hidden));
 			return;
 		}
@@ -347,13 +350,36 @@ const commentEdit = (function() {
 				const time = document.createElement('div');
 				time.className = 'timestamp';
 				time.textContent = version.timestamp + (i == versions.length - 1 ? ' (current)' : '');
+				item.append(time);
+				// the first as posted. each later one as what it changed, or
+				// as its text with the toggle off (styles/theme.css)
+				if(version.diff) {
+					const changes = document.createElement('div');
+					changes.dataset.version = 'changes';
+					changes.append(parse(version.diff));
+					item.append(changes);
+				}
 				const text = document.createElement('div');
-				// the first as posted, each later one as what it changed
-				text.append(parse(version.diff || version.html));
-				item.append(time, text);
+				if(version.diff)
+					text.dataset.version = 'text';
+				text.append(parse(version.html));
+				item.append(text);
 				list.append(item);
 			});
-			entry.insertBefore(list, entry.querySelector(':scope > .comment_meta'));
+			const meta = entry.querySelector(':scope > .comment_meta');
+			if(versions.length > 1) {
+				// the same toggle as the history page (content/commenthistory.inc)
+				const toggle = document.createElement('p');
+				const label = document.createElement('label');
+				const box = document.createElement('input');
+				box.type = 'checkbox';
+				box.name = 'show_changes';
+				box.checked = true;
+				label.append(box, ' show changes');
+				toggle.append(label);
+				entry.insertBefore(toggle, meta);
+			}
+			entry.insertBefore(list, meta);
 			link.setAttribute('aria-expanded', 'true');
 		}).catch(function(error) {
 			// the link still goes to the history page

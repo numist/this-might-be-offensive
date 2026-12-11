@@ -216,6 +216,22 @@ small {
 		line-height: 1.5;
 	}
 
+	/* each edit as what it changed, or with "show changes" off, as its
+		text. the toggle is the paragraph just before the list. */
+	[data-version="text"] {
+		display: none;
+	}
+
+	p:has(> label > [name=show_changes]:not(:checked)) + & {
+		[data-version="changes"] {
+			display: none;
+		}
+
+		[data-version="text"] {
+			display: block;
+		}
+	}
+
 	/* what each edit took out and put in (Comment::diffHTML()) */
 	del {
 		background: rgb(200 0 0 / 0.15);
