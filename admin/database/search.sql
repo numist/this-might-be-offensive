@@ -59,4 +59,7 @@ CREATE TABLE IF NOT EXISTS sync_state (
 	last_id integer NOT NULL
 );
 ALTER TABLE sync_state ADD COLUMN IF NOT EXISTS indexed_with text;
+-- The highest offensive_comment_revisions.id the sync has read: a comment
+-- edited since then is indexed again from its current text.
+ALTER TABLE sync_state ADD COLUMN IF NOT EXISTS last_revision_id integer NOT NULL DEFAULT 0;
 INSERT INTO sync_state (last_id) VALUES (0) ON CONFLICT DO NOTHING;

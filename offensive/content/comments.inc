@@ -85,6 +85,7 @@
 	function head() {
 		JS::add("/offensive/js/subscriptions.js");
 		JS::add("/offensive/js/favico.js");
+		JS::add("/offensive/js/commentedit.js");
 	}
 
 	function head_post_js() {
@@ -271,6 +272,11 @@
 					handleRealtimeComment(comment);
 				});
 
+				// an edit changes a comment in place: no slide-in, nothing unread.
+				socket.on('commentedit', function(comment) {
+					commentEdit.update(comment);
+				});
+
 				socket.emit('subscribe', '/uploads/' + threadid);
 
 				// whatever came in between rendering the page and the socket connecting.
@@ -447,6 +453,9 @@
 	function renderComments($comments, $runs)
 	{
 		$lastcomment = 0;
+		// this page is rendered for the viewer, so comment.inc can show
+		// controls that are only for them, like the edit button
+		$viewer_controls = true;
 		// comment.inc marks the comments in a run with data-collapsible
 		$collapsible = false;
 		foreach($comments as $i => $comment) {

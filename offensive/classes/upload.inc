@@ -332,7 +332,7 @@ class Upload {
 		if(!array_key_exists("thecomments", $this->data)) {
 			$this->data["thecomments"] = array();
 			
-			$sql = "SELECT com.*,
+			$sql = "SELECT com.*, ".Comment::editAgeColumns("com").",
 			               u.userid AS user_userid,
 			               u.username AS user_username,
 			               u.created AS user_created,
@@ -360,7 +360,7 @@ class Upload {
 	public function getCommentsBetween($from, $to) {
 		$from = (int)$from;
 		$to = (int)$to;
-		$sql = "SELECT com.*,
+		$sql = "SELECT com.*, ".Comment::editAgeColumns("com").",
 		               u.userid AS user_userid,
 		               u.username AS user_username,
 		               u.created AS user_created,

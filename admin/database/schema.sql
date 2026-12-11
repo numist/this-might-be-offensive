@@ -165,6 +165,8 @@ CREATE TABLE `offensive_comments` (
   `repost` smallint(6) DEFAULT NULL,
   `timestamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `user_ip` varchar(45) DEFAULT NULL,
+  `edited_at` timestamp NULL DEFAULT NULL,
+  `revision` smallint(5) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `fileid` (`fileid`),
   KEY `vote` (`vote`),
@@ -173,6 +175,25 @@ CREATE TABLE `offensive_comments` (
   KEY `userid_timestamp` (`userid`,`timestamp`),
   KEY `userid_fileid_commentid` (`id`,`userid`,`fileid`)
 ) ENGINE=InnoDB AUTO_INCREMENT=276172016 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `offensive_comment_revisions`
+--
+
+DROP TABLE IF EXISTS `offensive_comment_revisions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `offensive_comment_revisions` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `commentid` int(11) NOT NULL,
+  `revision` smallint(5) unsigned NOT NULL,
+  `comment` text NOT NULL,
+  `created` timestamp NULL DEFAULT NULL,
+  `user_ip` varchar(45) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `commentid_revision` (`commentid`,`revision`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

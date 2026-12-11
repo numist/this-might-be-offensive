@@ -132,6 +132,7 @@ $timelimit = 10;
 ?>
 <script type="text/javascript">
 	var me = {
+		id: <?= me() ? (int)me()->id() : 0 ?>,
 		hide_nsfw: <?= me()->getPref("hide_nsfw") == 1 ? 'true' : 'false' ?>,
 		hide_tmbo: <?= me()->getPref("hide_tmbo") == 1 ? 'true' : 'false' ?>,
 		hide_bad: <?= me()->getPref("hide_bad") == 1 ? 'true' : 'false' ?>,

@@ -33,6 +33,7 @@
 			"401" => "HTTP/1/0 401 Unauthorized",
 			"403" => "HTTP/1/0 403 Forbidden",
 			"404" => "HTTP/1/0 404 Not Found",
+			"409" => "HTTP/1/0 409 Conflict",
 			"422" => "HTTP/1/0 422 Unprocessable Entity",
 			"429" => "HTTP/1/0 429 Too Many Requests",
 			"500" => "HTTP/1/0 500 Internal Server Error",
@@ -135,15 +136,19 @@
 	function send($ret) {
 		global $rtype;
 
-		// get the newest timestamp in the dataset (if possible) and conditional GET
+		// get the newest timestamp in the dataset (if possible) and conditional GET.
+		// an edited comment keeps its timestamp, so its modified() counts instead.
+		$modified = function($val) {
+			return method_exists($val, "modified") ? $val->modified() : $val->timestamp();
+		};
 		if(is_object($ret) && method_exists($ret, "timestamp")) {
-				conditionalGet($ret->timestamp());
+				conditionalGet($modified($ret));
 		} else if(is_array($ret) && count($ret) > 0) {
 			$timestamp = 0;
 			foreach($ret as $val) {
 				if(is_object($val) && method_exists($val, "timestamp") &&
 				   // this line is silly, but it avoids an extra call to strtotime.
-				   ($tmpstamp = strtotime($val->timestamp())) > $timestamp) {
+				   ($tmpstamp = strtotime($modified($val))) > $timestamp) {
 					$timestamp = $tmpstamp;
 				}
 			}
@@ -415,6 +420,61 @@
 		assert('id(new Upload($_POST["fileid"]))->exists()');
 
 		send(core_postcomment($_POST));
+	}
+
+	/**
+	 * @method begineditcomment
+	 * Open one of your own comments for editing.
+	 *
+	 * A comment can be edited for a few minutes after it was posted or last edited, if the site allows editing at all (403 otherwise). Opening it starts an edit session: a save is accepted until the session ends, even if the time to start an edit has run out meanwhile. Opening it again gets the same session, not a new one.
+	 *
+	 * All parameters to this function are processed via the POST method.
+	 *
+	 * @param id integer required The comment to edit.
+	 * @return An object with the comment's id, its revision (pass it to editcomment), its raw text as comment, and the seconds left to save the edit.
+	 */
+	function api_begineditcomment() {
+		check_arg("id", "integer", $_POST);
+		handle_errors();
+
+		send(core_begineditcomment($_POST));
+	}
+
+	/**
+	 * @method editcomment
+	 * Change the text of one of your own comments.
+	 *
+	 * Accepted while the comment can still be edited (see begineditcomment), or while your edit session for it lasts. The text it replaces stays in the comment's history (getcommentrevisions). An edit can't empty a comment (400). 403 once it's too late, 409 if the comment was edited somewhere else since the revision you give.
+	 *
+	 * All parameters to this function are processed via the POST method.
+	 *
+	 * @param id integer required The comment to edit.
+	 * @param comment string required The new text.
+	 * @param revision integer optional The revision the new text was edited from, as begineditcomment returned it.
+	 * @return The edited comment object.
+	 */
+	function api_editcomment() {
+		check_arg("id", "integer", $_POST);
+		check_arg("comment", "string", $_POST);
+		check_arg("revision", "integer", $_POST, false);
+		handle_errors();
+
+		send(core_editcomment($_POST));
+	}
+
+	/**
+	 * @method getcommentrevisions
+	 * The text of a comment over time, oldest first. The last is the current text. Only comments that were edited have more than one.
+	 *
+	 * @param id integer required The comment.
+	 * @return An array of objects with revision, timestamp (when that text was written), comment (raw text) and html.
+	 * @example id=1
+	 */
+	function api_getcommentrevisions() {
+		check_arg("id", "integer", $_REQUEST);
+		handle_errors();
+
+		send(core_getcommentrevisions($_REQUEST));
 	}
 
 	// XXX: unimplemented

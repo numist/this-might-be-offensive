@@ -425,9 +425,10 @@ while the database is down:
 Read it with `journalctl -t tmbo-search`.
 
 Only one copy runs at a time (the others exit), so a slow run can't pile up.
-Comments are never edited or deleted, so new ids are all it copies. If you redact a
-comment by hand in MariaDB, the index still has its old words, and searching for
-them still finds it. Delete its row from the index too:
+Each run copies new comments, and indexes again the comments edited since the last
+run (see COMMENT EDITING), from their current text. Comments are never deleted. If
+you redact a comment by hand in MariaDB, the index still has its old words, and
+searching for them still finds it. Delete its row from the index too:
 
     psql -h localhost -U tmbo_search tmbo_search -c 'DELETE FROM comments WHERE id = <id>'
 
@@ -547,3 +548,69 @@ Backing it out completely. Take the line out of the crontab, roll the code back,
 then drop the table, which only holds these settings:
 
     DROP TABLE offensive_mention_notify;
+
+
+###############################################################################
+COMMENT EDITING
+###############################################################################
+
+People can edit their own comments for a few minutes after posting. An edit
+keeps the text it replaced, the comment says "edited", and anyone can open its
+earlier versions. The rules are in offensive/assets/commentEdit.inc; the saving
+is core_editcomment() in offensive/assets/core.inc.
+
+The settings are in admin/.config. A missing or 0 comment_edit_window means
+editing is off, which is also the off switch:
+
+    ; seconds a comment stays editable after it was posted or last edited
+    comment_edit_window = 180
+    ; seconds after first posting when no new edit can start (0: no cap)
+    comment_edit_max_age = 900
+    ; seconds an edit opened inside the window can still be saved (0: 600)
+    comment_edit_session = 600
+
+Opening the editor starts an edit session in Redis (commentedit:<id>:<revision>),
+and a save is accepted while the window or the session is open. Without Redis,
+saves still work inside the window, and an editor left open past it can't save.
+
+Setting it up, once. In this order:
+
+1. Back up offensive_comments (BEFORE YOU TOUCH ANYTHING), then run the
+   migration. It's additive, so it goes first: two columns on
+   offensive_comments, added in place without copying the table, and a new
+   offensive_comment_revisions table. It can't be run twice.
+
+       mysql -u <user> -p <database> < admin/database/2026-12-11.sql
+
+2. Deploy the code to BOTH sandbox and prod. Editing stays off.
+3. Add the settings above to admin/.config on both hosts. Turning it on before
+   both run the code would let old code show edited text without the mark.
+
+The search index picks up edits on its own (search.sql adds the column it needs
+on the next sync run). Mention emails wait until a comment can't be edited any
+more, so they quote its final text.
+
+Two rules for anyone changing offensive_comments later:
+
+  * offensive_comments.timestamp is ON UPDATE CURRENT_TIMESTAMP, and threads are
+    sorted by it. Any UPDATE that doesn't set timestamp = timestamp moves the
+    comment to the bottom of its thread. The edit code does this.
+  * The old text of an edited comment is in offensive_comment_revisions, and it
+    is shown to everyone. Redacting a comment means its rows there too:
+
+        DELETE FROM offensive_comment_revisions WHERE commentid = <id>;
+
+Turning it off. Remove comment_edit_window or set it to 0. Edited comments keep
+their mark and history; nobody can start a new edit.
+
+Backing it out completely. Turn it off, roll the code back, then drop what the
+migration added (destructive, so after the code):
+
+    ALTER TABLE offensive_comments DROP COLUMN edited_at, DROP COLUMN revision;
+    DROP TABLE offensive_comment_revisions;
+
+Edited comments then keep their newest text with no sign they were edited.
+
+Local development. admin/.config.docker turns editing on. scripts/dev-setup.sh
+copies it into admin/.config.generated only when that file doesn't exist yet, so
+in an older checkout add the three lines there by hand.
