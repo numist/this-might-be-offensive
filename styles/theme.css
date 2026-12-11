@@ -194,6 +194,59 @@ small {
 	}
 }
 
+/* <input type="checkbox" switch>, an on/off switch: native in safari, drawn
+	here where the browser doesn't know switch (it shows a plain checkbox).
+	the same colors either way. */
+input[switch] {
+	accent-color: var(--color-link);
+}
+
+@supports not selector(::thumb) {
+	input[type="checkbox"][switch] {
+		appearance: none;
+		position: relative;
+		flex: none;
+		inline-size: 2.4em;
+		aspect-ratio: 2 / 1;
+		margin: 0;
+		border-radius: 999px;
+		background: var(--color-brand-medium);
+		cursor: pointer;
+		transition: background-color 0.15s;
+
+		/* the knob */
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block: 2px;
+			inset-inline-start: 2px;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: white;
+			transition: translate 0.15s;
+		}
+
+		&:checked {
+			background: var(--color-link);
+
+			&::before {
+				translate: 1.2em;
+			}
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			&, &::before {
+				transition: none;
+			}
+		}
+	}
+}
+
 /* an edited comment's earlier versions, oldest first: under the comment
 	(commentedit.js) or on their own page (content/commenthistory.inc).
 	striped like the comments. */
@@ -216,13 +269,13 @@ small {
 		line-height: 1.5;
 	}
 
-	/* each edit as what it changed, or with "show changes" off, as its
+	/* each edit as what it changed, or with "show diff" off, as its
 		text. the toggle is the paragraph just before the list. */
 	[data-version="text"] {
 		display: none;
 	}
 
-	p:has(> label > [name=show_changes]:not(:checked)) + & {
+	p:has(> label > [name=show_diff]:not(:checked)) + & {
 		[data-version="changes"] {
 			display: none;
 		}

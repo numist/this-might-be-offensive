@@ -45,7 +45,7 @@
 	?>
 	<div class="bluebox">
 		<?php if(count($history) > 1) { ?>
-			<p><label><input type="checkbox" name="show_changes" checked> show changes</label></p>
+			<p><label><input type="checkbox" switch name="show_diff" checked> show diff</label></p>
 		<?php } ?>
 		<ol class="comment_history" aria-label="versions of this comment, oldest first">
 			<?php foreach($history as $i => $version) { ?>

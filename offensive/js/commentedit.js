@@ -328,8 +328,8 @@ const commentEdit = (function() {
 		let list = entry.querySelector(':scope > ol.comment_history');
 		if(list) {
 			list.hidden = !list.hidden;
-			// the "show changes" toggle goes with it
-			if(list.previousElementSibling.matches('p:has(> label > [name=show_changes])'))
+			// the "show diff" toggle goes with it
+			if(list.previousElementSibling.matches('p:has(> label > [name=show_diff])'))
 				list.previousElementSibling.hidden = list.hidden;
 			link.setAttribute('aria-expanded', String(!list.hidden));
 			return;
@@ -373,9 +373,10 @@ const commentEdit = (function() {
 				const label = document.createElement('label');
 				const box = document.createElement('input');
 				box.type = 'checkbox';
-				box.name = 'show_changes';
+				box.name = 'show_diff';
+				box.setAttribute('switch', '');
 				box.checked = true;
-				label.append(box, ' show changes');
+				label.append(box, 'show diff');
 				toggle.append(label);
 				entry.insertBefore(toggle, meta);
 			}
