@@ -239,12 +239,12 @@
                 grid-column: 1 / -1;
                 grid-template-columns: subgrid;
                 padding: var(--spacing-sm) var(--spacing-xs);
-                row-gap: var(--spacing-sm);
+                /* row-gap: var(--spacing-sm); */
 
                 /* phones are 14px with taller lines, so less gap is needed */
-                @media (width < 800px) {
+                /* @media (width < 800px) {
                     row-gap: var(--spacing-xs);
-                }
+                } */
                 overflow-wrap: break-word;
                 align-items: center;
         
