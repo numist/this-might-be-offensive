@@ -252,16 +252,38 @@ input[switch] {
 	striped like the comments. */
 /* the "show diff" row and the list below it read as one unit, under one
 	rule. */
-:is(.comment_history, p:has(> label > [name=show_diff])) {
+:is(.comment_history, p:has(+ .comment_history)) {
 	border-left: 2px solid var(--color-brand-medium);
 }
 
-p:has(> label > [name=show_diff]) {
+/* the row: "show diff" on the left, the close × on the right */
+p:has(+ .comment_history) {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing);
 	margin: var(--spacing) 0 0;
 	padding: var(--spacing-sm) var(--spacing);
 
+	&[hidden] {
+		display: none;
+	}
+
 	& + .comment_history {
 		margin-top: 0;
+	}
+
+	> .linkbutton:last-child, > a:last-child {
+		/* a bigger target than the glyph, without making the row taller */
+		margin: -0.25em -0.5em -0.25em auto;
+		padding: 0.25em 0.5em;
+		font-size: 1.4em;
+		line-height: 1;
+		text-decoration: none;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
 	}
 }
 

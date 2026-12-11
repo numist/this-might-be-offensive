@@ -328,9 +328,8 @@ const commentEdit = (function() {
 		let list = entry.querySelector(':scope > ol.comment_history');
 		if(list) {
 			list.hidden = !list.hidden;
-			// the "show diff" toggle goes with it
-			if(list.previousElementSibling.matches('p:has(> label > [name=show_diff])'))
-				list.previousElementSibling.hidden = list.hidden;
+			// the row above it goes with it
+			list.previousElementSibling.hidden = list.hidden;
 			link.setAttribute('aria-expanded', String(!list.hidden));
 			return;
 		}
@@ -366,10 +365,11 @@ const commentEdit = (function() {
 				item.append(text);
 				list.append(item);
 			});
+			// the same row as the history page (content/commenthistory.inc):
+			// the "show diff" toggle, and a close button across from it
 			const meta = entry.querySelector(':scope > .comment_meta');
+			const row = document.createElement('p');
 			if(versions.length > 1) {
-				// the same toggle as the history page (content/commenthistory.inc)
-				const toggle = document.createElement('p');
 				const label = document.createElement('label');
 				const box = document.createElement('input');
 				box.type = 'checkbox';
@@ -377,9 +377,19 @@ const commentEdit = (function() {
 				box.setAttribute('switch', '');
 				box.checked = true;
 				label.append(box, 'show diff');
-				toggle.append(label);
-				entry.insertBefore(toggle, meta);
+				row.append(label);
 			}
+			const close = document.createElement('button');
+			close.type = 'button';
+			close.className = 'linkbutton';
+			close.setAttribute('aria-label', 'close the history');
+			close.textContent = '×';
+			close.addEventListener('click', function() {
+				toggleHistory(entry, link);
+				link.focus();
+			});
+			row.append(close);
+			entry.insertBefore(row, meta);
 			entry.insertBefore(list, meta);
 			link.setAttribute('aria-expanded', 'true');
 		}).catch(function(error) {

@@ -44,9 +44,12 @@
 		tabs();
 	?>
 	<div class="bluebox">
-		<?php if(count($history) > 1) { ?>
-			<p><label><input type="checkbox" switch name="show_diff" checked> show diff</label></p>
-		<?php } ?>
+		<p>
+			<?php if(count($history) > 1) { ?>
+				<label><input type="checkbox" switch name="show_diff" checked> show diff</label>
+			<?php } ?>
+			<a href="<?= Link::comment($comment) ?>" aria-label="close the history">×</a>
+		</p>
 		<ol class="comment_history" aria-label="versions of this comment, oldest first">
 			<?php foreach($history as $i => $version) { ?>
 				<li>
