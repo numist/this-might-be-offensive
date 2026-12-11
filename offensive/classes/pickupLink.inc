@@ -155,16 +155,24 @@ class PickupLink {
 	}
 
 	// the "catch up" link above a list, with how many uploads are new since
-	// the account's pickup link, and this device's when it is older. nothing
-	// when there is nothing new. styles/grid.css draws it.
+	// the account's pickup link, and this device's when it is older. when
+	// the account is caught up (read on another device) but this device
+	// isn't, the link picks up where this device left off instead, so it
+	// agrees with the device's marker in the list. nothing when there is
+	// nothing new. styles/grid.css draws it.
 	public static function emit() {
 		$links = PickupLink::links();
 		if($links["account"] === false || PickupLink::type() === false) return;
 		$count = PickupLink::newCount($links["account"]);
-		if($count === 0) return;
+		$deviceCount = $links["device"] !== false ? PickupLink::newCount($links["device"]) : 0;
+		if($count === 0 && $deviceCount === 0) return;
+		if($count === 0) {
+?><div id="pickuplink"><a href="<?= Link::upload($links["device"]) ?>" id="pickUp">catch up</a> <span>this device: <?= $deviceCount ?> new</span></div><?php
+			return;
+		}
 ?><div id="pickuplink"><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">catch up</a> <span><?= $count ?> new</span><?php
-		if($links["device"] !== false) {
-			?> <a href="<?= Link::upload($links["device"]) ?>">this device: <?= PickupLink::newCount($links["device"]) ?> new</a><?php
+		if($deviceCount !== 0) {
+			?> <a href="<?= Link::upload($links["device"]) ?>">this device: <?= $deviceCount ?> new</a><?php
 		}
 ?></div><?php
 	}
