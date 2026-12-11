@@ -187,7 +187,7 @@ const commentEdit = (function() {
 		cancel.type = 'button';
 		cancel.className = 'linkbutton';
 		cancel.textContent = 'cancel';
-		buttons.append(save, ' ', cancel);
+		buttons.append(cancel, save);
 		form.append(textarea, note, buttons);
 		body.hidden = true;
 		entry.insertBefore(form, meta);
