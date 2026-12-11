@@ -202,6 +202,8 @@ small {
 	padding: 0;
 	list-style: none;
 	border-left: 2px solid var(--color-brand-medium);
+	filter: grayscale(0.7);
+	opacity: 0.6;
 
 	> li {
 		padding: var(--spacing-sm) var(--spacing);
