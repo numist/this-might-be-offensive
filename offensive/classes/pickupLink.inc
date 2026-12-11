@@ -77,31 +77,49 @@ class PickupLink {
 			return false;
 		}
 
-		// your own uploads don't move it: you open one from the upload page
-		// as soon as it's posted, which would skip everything you haven't
-		// seen yet. newCount() leaves them out, so they aren't new either.
-		if($upload->uploader()->id() == me()->id()) {
-			return false;
-		}
-		// XXX: should check type against content for key congruency?
-		
+		// your own uploads move it only when you'd already read everything
+		// before them. you open one from the upload page as soon as it's
+		// posted, and moving past what you haven't seen yet would count it
+		// as read. newCount() leaves your own out, so they aren't new either.
+		$own = $upload->uploader()->id() == me()->id();
+
 		// update the pickup cookie
-	 	if(!array_key_exists($keys["cookie"], $_COOKIE) ||
-	     !is_intger($_COOKIE[$keys["cookie"]]) ||
-	     $_COOKIE[$keys["cookie"]] < $upload->id()) {
-	 		setcookie($keys["cookie"], $upload->id(), time() + 3600*24*365*10, "/offensive/");
+		$cookie = array_key_exists($keys["cookie"], $_COOKIE) && is_intger($_COOKIE[$keys["cookie"]])
+		          ? (int)$_COOKIE[$keys["cookie"]] : false;
+		if($own ? $cookie !== false && $cookie < $upload->id() && PickupLink::caughtUp($cookie, $upload->id())
+		        : $cookie === false || $cookie < $upload->id()) {
+			setcookie($keys["cookie"], $upload->id(), time() + 3600*24*365*10, "/offensive/");
 			$ret = true;
 		}
-		
+
 		// update the pickup db entry
-		if(me()->getPref($keys["pref"]) == false || me()->getPref($keys["pref"]) < $upload->id()) {
+		$pref = me()->getPref($keys["pref"]) ? (int)me()->getPref($keys["pref"]) : false;
+		if($own ? $pref !== false && $pref < $upload->id() && PickupLink::caughtUp($pref, $upload->id())
+		        : $pref === false || $pref < $upload->id()) {
 			me()->setPref($keys["pref"], $upload->id());
 			$ret = true;
 		}
-		
+
 		return $ret;
 	}
 	
+	// whether everything between pickup link $from and upload $to is your
+	// own or squelched, so nothing in between is new to you. one indexed
+	// range scan (status_type_id) of at most 100 rows; more than that
+	// counts as not caught up.
+	private static function caughtUp($from, $to) {
+		$sql = "SELECT userid FROM offensive_uploads
+		        WHERE status = 'normal' AND type = '".sqlEscape(PickupLink::type())."'
+		        AND id > ".(int)$from." AND id < ".(int)$to." AND userid != ".(int)me()->id()."
+		        ORDER BY id LIMIT 100";
+		$result = tmbo_query($sql);
+		if(mysqli_num_rows($result) == 100) return false;
+		while($row = mysqli_fetch_assoc($result)) {
+			if(!me()->squelched($row["userid"])) return false;
+		}
+		return true;
+	}
+
 	// the upload type each content's pickup link steps through
 	private static function type() {
 		switch(PickupLink::content()) {
