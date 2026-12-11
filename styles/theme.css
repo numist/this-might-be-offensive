@@ -255,6 +255,8 @@ input[switch] {
 	padding: 0;
 	list-style: none;
 	border-left: 2px solid var(--color-brand-medium);
+	filter: grayscale(0.7);
+	opacity: 0.6;
 
 	> li {
 		padding: var(--spacing-sm) var(--spacing);
@@ -297,8 +299,9 @@ input[switch] {
 	}
 }
 
-/* the note under the editor, for the last minute of an edit session or a
-	save that didn't go through (commentedit.js) */
+/* the comment editor: in place (commentedit.js) or on its own page
+	(content/editcomment.inc). the note under it is for the last minute of an
+	edit session or a save that didn't go through. */
 .comment_editor {
 	textarea {
 		box-sizing: border-box;
@@ -307,6 +310,14 @@ input[switch] {
 
 	.note:empty {
 		display: none;
+	}
+
+	/* cancel, then save, on the right */
+	> p:last-child {
+		display: flex;
+		justify-content: flex-end;
+		align-items: baseline;
+		gap: var(--spacing-sm);
 	}
 }
 
