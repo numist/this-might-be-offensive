@@ -239,7 +239,7 @@
                 grid-column: 1 / -1;
                 grid-template-columns: subgrid;
                 padding: var(--spacing-sm) var(--spacing-xs);
-                /* row-gap: var(--spacing-sm); */
+                row-gap: 0;
 
                 /* phones are 14px with taller lines, so less gap is needed */
                 /* @media (width < 800px) {
