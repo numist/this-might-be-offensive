@@ -43,14 +43,16 @@
 		$activeTab = "discussions";
 		tabs();
 	?>
-	<ol class="bluebox comment_history" aria-label="versions of this comment, oldest first">
-		<?php foreach($history as $i => $version) { ?>
-			<li>
-				<div class="timestamp"><?= htmlEscape($version["timestamp"]) ?><?= $i == count($history) - 1 ? " (current)" : "" ?></div>
-				<div><?= $version["html"] ?></div>
-			</li>
-		<?php } ?>
-	</ol>
+	<div class="bluebox">
+		<ol class="comment_history" aria-label="versions of this comment, oldest first">
+			<?php foreach($history as $i => $version) { ?>
+				<li>
+					<div class="timestamp"><?= htmlEscape($version["timestamp"]) ?><?= $i == count($history) - 1 ? " (current)" : "" ?></div>
+					<div><?= $version["html"] ?></div>
+				</li>
+			<?php } ?>
+		</ol>
+	</div>
 </div>
 <?php
 	}
