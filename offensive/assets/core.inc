@@ -751,8 +751,9 @@
 
 	/*
 	 * the text of comment $args["id"] over time, oldest first, each as
-	 * array(revision, timestamp, comment, html). the last is the current
-	 * text. a squelched commenter's history is one "[ squelched ]" entry.
+	 * array(revision, timestamp, comment, html, diff). diff is what that
+	 * version changed from the one before it, as html (null for the
+	 * first). the last is the current text. a squelched commenter's history is one "[ squelched ]" entry.
 	 */
 	function core_getcommentrevisions($args) {
 		$id = check_arg("id", "integer", $args);
@@ -771,12 +772,18 @@
 		}
 
 		$ret = array();
+		$previous = null;
 		foreach($comment->history() as $version) {
 			$html = Comment::formatHTML($version["comment"], $comment->id());
+			// what this version changed from the one before it
+			$diff = $previous === null ? null : Comment::diffHTML($previous, $version["comment"]);
 			if($comment->blocked()) {
 				$html = "<span class='blocked'>$html</span>";
+				if($diff !== null) $diff = "<span class='blocked'>$diff</span>";
 			}
 			$version["html"] = $html;
+			$version["diff"] = $diff;
+			$previous = $version["comment"];
 			$ret[] = $version;
 		}
 		return $ret;

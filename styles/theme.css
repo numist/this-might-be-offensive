@@ -215,6 +215,17 @@ small {
 	.timestamp {
 		line-height: 1.5;
 	}
+
+	/* what each edit took out and put in (Comment::diffHTML()) */
+	del {
+		background: rgb(200 0 0 / 0.15);
+		text-decoration-color: rgb(160 0 0);
+	}
+
+	ins {
+		background: rgb(0 150 0 / 0.2);
+		text-decoration: none;
+	}
 }
 
 /* the note under the editor, for the last minute of an edit session or a

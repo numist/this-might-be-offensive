@@ -251,6 +251,95 @@ class Comment {
 		return $comment;
 	}
 
+	/* what an edit changed, from raw text $old to raw text $new, as HTML:
+	 * word by word, with <del> for what it took out and <ins> for what it
+	 * put in. the words are escaped but not formatted (no links, quotes or
+	 * mentions), since a change can start or end inside any of those. */
+	public static function diffHTML($old, $new) {
+		// words, runs of spaces, and each punctuation mark on its own, so a
+		// comma that became a period doesn't mark the whole word changed.
+		// bytes past ascii count as word characters, so a utf-8 character
+		// is never cut in two
+		$split = '/(\s+|[^\w\s\x80-\xff])/';
+		$a = preg_split($split, $old, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+		$b = preg_split($split, $new, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+
+		// the same words at either end need no table
+		$head = 0;
+		while($head < count($a) && $head < count($b) && $a[$head] === $b[$head]) $head++;
+		$tail = 0;
+		while($tail < count($a) - $head && $tail < count($b) - $head &&
+		      $a[count($a) - 1 - $tail] === $b[count($b) - 1 - $tail]) $tail++;
+		$ma = array_slice($a, $head, count($a) - $head - $tail);
+		$mb = array_slice($b, $head, count($b) - $head - $tail);
+
+		$ops = array();
+		foreach(array_slice($a, 0, $head) as $t) $ops[] = array("=", $t);
+		$n = count($ma);
+		$m = count($mb);
+		if($n * $m > 250000) {
+			// too long to line up word by word: all of it changed
+			foreach($ma as $t) $ops[] = array("-", $t);
+			foreach($mb as $t) $ops[] = array("+", $t);
+		} else {
+			// longest common subsequence, from the end
+			$lcs = array_fill(0, $n + 1, array_fill(0, $m + 1, 0));
+			for($i = $n - 1; $i >= 0; $i--) {
+				for($j = $m - 1; $j >= 0; $j--) {
+					$lcs[$i][$j] = $ma[$i] === $mb[$j] ? $lcs[$i + 1][$j + 1] + 1
+					                                  : max($lcs[$i + 1][$j], $lcs[$i][$j + 1]);
+				}
+			}
+			$i = 0;
+			$j = 0;
+			while($i < $n || $j < $m) {
+				if($i < $n && $j < $m && $ma[$i] === $mb[$j]) {
+					$ops[] = array("=", $ma[$i++]);
+					$j++;
+				} else if($i < $n && ($j == $m || $lcs[$i + 1][$j] >= $lcs[$i][$j + 1])) {
+					$ops[] = array("-", $ma[$i++]);
+				} else {
+					$ops[] = array("+", $mb[$j++]);
+				}
+			}
+		}
+		foreach(array_slice($a, count($a) - $tail) as $t) $ops[] = array("=", $t);
+
+		// blocks of unchanged text and of changes. a space alone between two
+		// changes joins them, so "a b" -> "c d" reads as one change, not two.
+		$blocks = array();
+		foreach($ops as $k => $op) {
+			$kind = $op[0] === "=" ? "=" : "change";
+			if($kind === "=" && trim($op[1]) === "" && count($blocks) > 0 &&
+			   end($blocks)[0] === "change" && isset($ops[$k + 1]) && $ops[$k + 1][0] !== "=") {
+				$kind = "change";
+				$op = array("both", $op[1]);
+			}
+			if(count($blocks) == 0 || end($blocks)[0] !== $kind) {
+				$blocks[] = array($kind, "", "");
+			}
+			$last = count($blocks) - 1;
+			if($kind === "=") {
+				$blocks[$last][1] .= $op[1];
+			} else {
+				if($op[0] !== "+") $blocks[$last][1] .= $op[1];
+				if($op[0] !== "-") $blocks[$last][2] .= $op[1];
+			}
+		}
+
+		// in a change, what it took out, then what it put in
+		$html = "";
+		foreach($blocks as $block) {
+			if($block[0] === "=") {
+				$html .= nl2br(htmlEscape($block[1]));
+				continue;
+			}
+			if($block[1] !== "") $html .= "<del>".nl2br(htmlEscape($block[1]))."</del>";
+			if($block[2] !== "") $html .= "<ins>".nl2br(htmlEscape($block[2]))."</ins>";
+		}
+		return $html;
+	}
+
 	/* comment text as HTML: escaped, with quotes, mentions, emphasis and
 	 * links. $id names the link previews. squelching and blocking are up to
 	 * the caller. a comment's earlier revisions go through here too. */

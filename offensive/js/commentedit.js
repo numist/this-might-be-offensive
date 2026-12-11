@@ -348,7 +348,8 @@ const commentEdit = (function() {
 				time.className = 'timestamp';
 				time.textContent = version.timestamp + (i == versions.length - 1 ? ' (current)' : '');
 				const text = document.createElement('div');
-				text.append(parse(version.html));
+				// the first as posted, each later one as what it changed
+				text.append(parse(version.diff || version.html));
 				item.append(time, text);
 				list.append(item);
 			});
