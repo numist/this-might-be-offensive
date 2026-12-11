@@ -76,6 +76,13 @@ class PickupLink {
 		if(count($keys) < 2) {
 			return false;
 		}
+
+		// your own uploads don't move it: you open one from the upload page
+		// as soon as it's posted, which would skip everything you haven't
+		// seen yet. newCount() leaves them out, so they aren't new either.
+		if($upload->uploader()->id() == me()->id()) {
+			return false;
+		}
 		// XXX: should check type against content for key congruency?
 		
 		// update the pickup cookie
@@ -134,7 +141,8 @@ class PickupLink {
 
 	// how many uploads there are after $id, as text: "7", or "100+" past a
 	// hundred, the length of a page. leaves out squelched uploaders, like
-	// the lists do. 0 if there are none. one indexed range scan
+	// the lists do, and your own uploads, which update() doesn't count as
+	// seen. 0 if there are none. one indexed range scan
 	// (status_type_id) of at most 101 rows.
 	private static function newCount($id) {
 		static $counts = array();
@@ -148,7 +156,7 @@ class PickupLink {
 		$rows = mysqli_num_rows($result);
 		$count = 0;
 		while($row = mysqli_fetch_assoc($result)) {
-			if(!me()->squelched($row["userid"])) $count++;
+			if($row["userid"] != me()->id() && !me()->squelched($row["userid"])) $count++;
 		}
 		$counts[$id] = $rows > $limit ? "$limit+" : $count;
 		return $counts[$id];
