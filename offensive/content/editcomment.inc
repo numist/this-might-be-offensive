@@ -94,7 +94,7 @@
 			<div class="entry"><div class="comment_body"><?= $comment->HTMLcomment() ?></div></div>
 		<?php } ?>
 		<?php if($editData) { ?>
-			<form method="post" action="<?= Link::content("editcomment") ?>" id="comment_form">
+			<form method="post" action="<?= Link::content("editcomment") ?>" id="comment_form" class="comment_editor">
 				<input type="hidden" name="id" value="<?= $comment->id() ?>">
 				<input type="hidden" name="revision" value="<?= (int)$editData["revision"] ?>">
 				<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
@@ -105,7 +105,7 @@
 					$now = mysqli_fetch_row(tmbo_query("SELECT NOW()"))[0];
 				?>
 				<p>you can save this until <?= date("g:i A", strtotime($now) + (int)$editData["seconds"]) ?>.</p>
-				<p><input type="submit" value="save"> <a href="<?= Link::comment($comment) ?>">cancel</a></p>
+				<p><a href="<?= Link::comment($comment) ?>">cancel</a> <input type="submit" value="save"></p>
 			</form>
 		<?php } else if($editText !== null && $editText !== "" && $upload->canComment()) { ?>
 			<p>your text is below. you can post it as a new comment instead.</p>
