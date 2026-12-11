@@ -250,17 +250,32 @@ input[switch] {
 /* an edited comment's earlier versions, oldest first: under the comment
 	(commentedit.js) or on their own page (content/commenthistory.inc).
 	striped like the comments. */
+/* the "show diff" row and the list below it read as one unit, under one
+	rule. the versions are muted, not the switch or the rule, so the switch
+	doesn't look disabled. */
+:is(.comment_history, p:has(> label > [name=show_diff])) {
+	border-left: 2px solid var(--color-brand-medium);
+}
+
+p:has(> label > [name=show_diff]) {
+	margin: var(--spacing) 0 0;
+	padding: var(--spacing-sm) var(--spacing);
+
+	& + .comment_history {
+		margin-top: 0;
+	}
+}
+
 .comment_history {
 	margin: var(--spacing) 0;
 	padding: 0;
 	list-style: none;
-	border-left: 2px solid var(--color-brand-medium);
-	filter: grayscale(0.7);
-	opacity: 0.6;
 
 	> li {
 		padding: var(--spacing-sm) var(--spacing);
 		background: var(--bg-content);
+		filter: grayscale(0.7);
+		opacity: 0.6;
 	}
 
 	> li:nth-child(even) {
