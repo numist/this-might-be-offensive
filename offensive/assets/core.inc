@@ -38,7 +38,7 @@
 	}
 	
 	function commentsql() {
-	 	return "SELECT com.*,
+	 	return "SELECT com.*, ".Comment::editAgeColumns("com").",
 	                 u.username as user_username, u.account_status as user_account_status, u.userid as user_userid,
 	                 up.userid as upload_userid, up.id as upload_id, up.filename as upload_filename,
 	                 up.timestamp as upload_timestamp, up.nsfw as upload_nsfw, up.tmbo as upload_tmbo,
@@ -584,6 +584,204 @@
 		return $ret;
 	}
 	
+	/*
+	 * comment editing (offensive/assets/commentEdit.inc has the rules, and
+	 * DEPLOYING the settings). an edit keeps the text it replaces in
+	 * offensive_comment_revisions. offensive_comments.timestamp changes on
+	 * any UPDATE unless it's set to itself, and threads are sorted by it, so
+	 * every UPDATE here sets timestamp = timestamp.
+	 */
+
+	// the row of comment $id, with edit_age and edit_since_saved, if the
+	// viewer may edit it; throws otherwise. whether the edit window is still
+	// open is up to the caller.
+	function editableCommentRow($id) {
+		if(commentEditWindow() == 0) {
+			throw new Exception("comments can't be edited", 403);
+		}
+		if(!me()) {
+			throw new Exception("you're not logged in", 401);
+		}
+		$result = tmbo_query("SELECT *, ".Comment::editAgeColumns("offensive_comments")."
+		                      FROM offensive_comments WHERE id = ".(int)$id);
+		$row = mysqli_fetch_assoc($result);
+		if(!$row) {
+			throw new Exception("that comment doesn't exist", 404);
+		}
+		if($row["userid"] != me()->id()) {
+			throw new Exception("that's not your comment", 403);
+		}
+		// a vote alone has no text to edit
+		if($row["comment"] === "") {
+			throw new Exception("there's no comment to edit", 403);
+		}
+		$upload = new Upload((int)$row["fileid"]);
+		if(!$upload->exists() || !$upload->canComment()) {
+			throw new Exception("you can't comment there", 403);
+		}
+		return $row;
+	}
+
+	/*
+	 * opens the viewer's comment $args["id"] for editing: starts an edit
+	 * session, which lets a save through after the window closes. returns
+	 * array(id, revision, comment (raw text), seconds (left in the session)).
+	 * throws 403 once the window has closed.
+	 */
+	function core_begineditcomment($args) {
+		$id = check_arg("id", "integer", $args);
+		handle_errors();
+
+		if(TMBO::readonly()) {
+			throw new Exception("the site is read-only right now", 503);
+		}
+
+		$row = editableCommentRow($id);
+		$left = commentEditSecondsLeft($row["edit_age"], $row["edit_since_saved"]);
+		$seconds = commentEditSessionLeft($id, $row["revision"], me()->id());
+		// the grace covers a click at the last second. an open session is
+		// found again even after the window closed, so a reload or a second
+		// tab doesn't lose it, but it isn't stretched.
+		if($seconds == 0) {
+			$late = commentEditWindow() - (int)$row["edit_since_saved"];
+			$max_age = commentEditMaxAge();
+			if($max_age > 0) {
+				$late = min($late, $max_age - (int)$row["edit_age"]);
+			}
+			if($left == 0 && $late + COMMENT_EDIT_GRACE <= 0) {
+				throw new Exception("it's too late to edit that comment", 403);
+			}
+			$seconds = commentEditSessionStart($id, $row["revision"], me()->id());
+			if($seconds == 0) {
+				// no redis: a save still works while the window is open
+				$seconds = max($left, 1);
+			}
+		}
+
+		return array("id" => (int)$id,
+		             "revision" => (int)$row["revision"],
+		             "comment" => $row["comment"],
+		             "seconds" => (int)$seconds);
+	}
+
+	/*
+	 * replaces the text of the viewer's comment $args["id"] with
+	 * $args["comment"]. $args["revision"], when given, is the revision the
+	 * text was edited from: a comment saved somewhere else since is a 409.
+	 * returns the comment. the save goes through while the edit window is
+	 * open, or while the viewer's edit session (core_begineditcomment) is.
+	 */
+	function core_editcomment($args) {
+		global $link;
+		$id = check_arg("id", "integer", $args);
+		$comment = check_arg("comment", "string", $args);
+		$revision = check_arg("revision", "integer", $args, false);
+		handle_errors();
+
+		if(TMBO::readonly()) {
+			throw new Exception("the site is read-only right now", 503);
+		}
+
+		$comment = trim($comment);
+		if($comment === "") {
+			throw new Exception("an edit can't empty a comment", 400);
+		}
+
+		$row = editableCommentRow($id);
+		$current = (int)$row["revision"];
+		if($revision !== false && (int)$revision != $current) {
+			throw new Exception("that comment was edited somewhere else", 409);
+		}
+		if($comment === $row["comment"]) {
+			return new Comment((int)$id);
+		}
+
+		// the window first: it needs no redis. past the cap on starting an
+		// edit, only a session opened before it lets a save through, so
+		// saving straight away can't chain edits past the cap either.
+		$max_age = commentEditMaxAge();
+		$in_window = (int)$row["edit_since_saved"] <= commentEditWindow() &&
+		             ($max_age == 0 || (int)$row["edit_age"] <= $max_age);
+		if(!$in_window && commentEditSessionLeft($id, $current, me()->id()) == 0) {
+			throw new Exception("it's too late to edit that comment", 403);
+		}
+
+		$id = (int)$id;
+		$userid = (int)me()->id();
+		// the text being replaced. if this save then loses, the row is at the
+		// current revision or later and history() never shows it; the save
+		// that won rewrites it with what it replaced.
+		tmbo_query("INSERT INTO offensive_comment_revisions (commentid, revision, comment, created, user_ip)
+		            VALUES ($id, $current, '".sqlEscape($row["comment"])."',
+		                    '".sqlEscape($row["edited_at"] ? $row["edited_at"] : $row["timestamp"])."',
+		                    ".($row["user_ip"] === null ? "NULL" : "'".sqlEscape($row["user_ip"])."'").")
+		            ON DUPLICATE KEY UPDATE comment = VALUES(comment), created = VALUES(created),
+		                                    user_ip = VALUES(user_ip)");
+
+		// revision = $current makes two saves of the same revision a race the
+		// database decides. a save allowed by the window checks it again, in
+		// case it closed in between.
+		$sql = "UPDATE offensive_comments
+		        SET comment = '".sqlEscape($comment)."', revision = revision + 1, edited_at = NOW(),
+		            user_ip = '".sqlEscape($_SERVER['REMOTE_ADDR'])."', timestamp = timestamp
+		        WHERE id = $id AND userid = $userid AND revision = $current";
+		if($in_window) {
+			$sql .= " AND COALESCE(edited_at, timestamp) >= NOW() - INTERVAL ".commentEditWindow()." SECOND";
+			if($max_age > 0) {
+				$sql .= " AND timestamp >= NOW() - INTERVAL $max_age SECOND";
+			}
+		}
+		tmbo_query($sql);
+		if(mysqli_affected_rows($link) == 0) {
+			$now = tmbo_query("SELECT revision FROM offensive_comments WHERE id = $id");
+			$now = mysqli_fetch_assoc($now);
+			if($now && (int)$now["revision"] != $current) {
+				throw new Exception("that comment was edited somewhere else", 409);
+			}
+			throw new Exception("it's too late to edit that comment", 403);
+		}
+
+		commentEditSessionEnd($id, $current);
+		Comment::forget($id);
+		$ret = new Comment($id);
+		$ret->updateMentions($row["comment"]);
+		publishChange("commentedit", $ret->channels(), $ret->api_data(true));
+		return $ret;
+	}
+
+	/*
+	 * the text of comment $args["id"] over time, oldest first, each as
+	 * array(revision, timestamp, comment, html). the last is the current
+	 * text. a squelched commenter's history is one "[ squelched ]" entry.
+	 */
+	function core_getcommentrevisions($args) {
+		$id = check_arg("id", "integer", $args);
+		handle_errors();
+
+		$comment = new Comment((int)$id);
+		if(!$comment->exists()) {
+			throw new Exception("that comment doesn't exist", 404);
+		}
+
+		if($comment->squelched()) {
+			return array(array("revision" => $comment->revision(),
+			                   "timestamp" => $comment->modified(),
+			                   "comment" => $comment->text(),
+			                   "html" => $comment->HTMLcomment()));
+		}
+
+		$ret = array();
+		foreach($comment->history() as $version) {
+			$html = Comment::formatHTML($version["comment"], $comment->id());
+			if($comment->blocked()) {
+				$html = "<span class='blocked'>$html</span>";
+			}
+			$version["html"] = $html;
+			$ret[] = $version;
+		}
+		return $ret;
+	}
+
 	// XXX: unimplemented
 	function core_posttopic($args) {
 		if(!is_array($args)) {

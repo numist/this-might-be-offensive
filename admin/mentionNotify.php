@@ -25,6 +25,7 @@ require("admin/mysqlConnectionInfo.inc");
 $link = openDbConnection();
 require("offensive/assets/validationFunctions.inc");
 require("offensive/assets/mentionNotify.inc");
+require("offensive/assets/commentEdit.inc");
 
 function query($sql)
 {
@@ -37,12 +38,26 @@ function query($sql)
 }
 
 $interval = MENTION_NOTIFY_INTERVAL;
+
+// a comment that can still be edited waits, so the email quotes its final
+// text: until its last edit can no longer be saved, and, with the cap on
+// starting an edit, until that's past too. comment ids roughly follow
+// posting times, so a mention that waits doesn't fall behind last_commentid.
+$settled = "";
+if(commentEditWindow() > 0) {
+	$open = commentEditWindow() + commentEditSession();
+	$settled = "AND COALESCE(c.edited_at, c.timestamp) <= NOW() - INTERVAL $open SECOND";
+	if(commentEditMaxAge() > 0) {
+		$settled .= " AND c.timestamp <= NOW() - INTERVAL ".(commentEditMaxAge() + commentEditSession())." SECOND";
+	}
+}
 $due = query("SELECT n.userid, n.last_commentid, n.last_sent, u.username, u.email,
                      MAX(m.commentid) AS newest
               FROM offensive_mention_notify n
               JOIN users u ON u.userid = n.userid AND u.account_status IN ('normal', 'admin')
               JOIN offensive_mentions m ON m.userid = n.userid AND m.commentid > n.last_commentid
-              WHERE n.email = 1
+              JOIN offensive_comments c ON c.id = m.commentid
+              WHERE n.email = 1 $settled
                 AND (n.last_sent IS NULL OR n.last_sent <= NOW() - INTERVAL $interval)
               GROUP BY n.userid");
 
@@ -59,7 +74,7 @@ while($user = mysqli_fetch_assoc($due)) {
 	                 JOIN offensive_comments c ON c.id = m.commentid
 	                 JOIN users cu ON cu.userid = c.userid
 	                 JOIN offensive_uploads up ON up.id = m.fileid AND up.status = 'normal'
-	                 WHERE m.userid = $userid AND m.commentid > $last AND m.commentid <= $newest
+	                 WHERE m.userid = $userid AND m.commentid > $last AND m.commentid <= $newest $settled
 	                   AND NOT EXISTS (SELECT 1 FROM offensive_squelch s
 	                                   WHERE s.userid = $userid AND s.squelched = c.userid)
 	                 ORDER BY m.commentid");

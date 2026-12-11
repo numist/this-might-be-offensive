@@ -13,7 +13,10 @@
  * are indexed (the text search configuration, say). a rebuild that is
  * stopped starts over the next time.
  *
- * comments are never edited or deleted, so new ids are all there is to copy.
+ * comments are never deleted, so new ids are most of what there is to copy.
+ * the rest are edits: each run also indexes again the comments edited since
+ * the last one (offensive_comment_revisions), from their current text. only
+ * the current text is searchable, not what an edit replaced.
  * only one copy runs at a time: a run that finds another one going exits. */
 
 const BATCH = 10000;
@@ -22,6 +25,10 @@ const BATCH = 10000;
 // re-reading the last few hundred comments each run picks those up.
 const OVERLAP = 200;
 const LOCK_KEY = 149; // pg_advisory_lock key, after the issue that started this
+// an edit adds its row to offensive_comment_revisions just before it changes
+// the comment, so a run can read the row before the new text is there.
+// re-reading the last few edits each run picks those up.
+const EDIT_OVERLAP = 100;
 
 if(php_sapi_name() != "cli") {
 	echo "this script can only be run from the command line\n";
@@ -115,18 +122,105 @@ function copyComments($table, $after, $state, $progress = false)
 	}
 }
 
-$state = $pg->query("SELECT last_id, indexed_with FROM sync_state")->fetch(PDO::FETCH_ASSOC);
+/* the highest offensive_comment_revisions id, 0 for none. null when the
+ * table isn't there yet (admin/database/2026-12-11.sql). */
+function lastRevisionId()
+{
+	global $link;
+	$result = mysqli_query($link, "SELECT COALESCE(MAX(id), 0) FROM offensive_comment_revisions");
+	if(!$result) {
+		if(mysqli_errno($link) == 1146) {
+			return null;
+		}
+		fwrite(STDERR, mysqli_error($link)."
+");
+		exit(1);
+	}
+	return (int)mysqli_fetch_row($result)[0];
+}
+
+/* indexes again, from their current text, the comments with edits after
+ * revision id $after, and keeps sync_state.last_revision_id up to date. */
+function copyEdits($after)
+{
+	global $link, $pg;
+	$last = lastRevisionId();
+	if($last === null || $last <= $after) {
+		return;
+	}
+	$after = max(0, $after - EDIT_OVERLAP);
+	while($after < $last) {
+		$sql = "SELECT r.commentid, MAX(r.id) AS rid FROM offensive_comment_revisions r
+		        WHERE r.id > $after AND r.id <= $last
+		        GROUP BY r.commentid ORDER BY rid LIMIT ".BATCH;
+		if(!($result = mysqli_query($link, $sql))) {
+			fwrite(STDERR, mysqli_error($link)."
+");
+			exit(1);
+		}
+		$ids = [];
+		$upto = $last;
+		while($row = mysqli_fetch_row($result)) {
+			$ids[] = (int)$row[0];
+			$upto = (int)$row[1];
+		}
+		mysqli_free_result($result);
+		if(count($ids) < BATCH) {
+			$upto = $last;
+		}
+		if(count($ids) == 0) {
+			break;
+		}
+
+		$result = mysqli_query($link, "SELECT id, userid, comment FROM offensive_comments
+		                               WHERE id IN (".implode(",", $ids).") AND comment <> ''");
+		if(!$result) {
+			fwrite(STDERR, mysqli_error($link)."
+");
+			exit(1);
+		}
+		$rows = [];
+		while($row = mysqli_fetch_row($result)) {
+			$body = strtr(commentSearchText($row[2]), ["\\" => "\\\\", "\t" => "\\t", "\n" => "\\n", "\r" => "\\r"]);
+			$rows[] = "$row[0]\t$row[1]\t$body";
+		}
+		mysqli_free_result($result);
+
+		$pg->beginTransaction();
+		// the new text may be all stopwords, and then there's nothing to find
+		$pg->exec("DELETE FROM comments WHERE id IN (".implode(",", $ids).")");
+		if(count($rows) > 0) {
+			$pg->pgsqlCopyFromArray("staging", $rows);
+			$pg->exec("INSERT INTO comments (id, userid, tsv)
+			           SELECT id, userid, tsv FROM (
+			               SELECT id, userid, to_tsvector('".COMMENT_SEARCH_INDEX_CONFIG."', body) AS tsv FROM staging
+			           ) s WHERE length(tsv) > 0
+			           ON CONFLICT (id) DO UPDATE SET userid = EXCLUDED.userid, tsv = EXCLUDED.tsv");
+			$pg->exec("TRUNCATE staging");
+		}
+		$pg->exec("UPDATE sync_state SET last_revision_id = GREATEST(last_revision_id, $upto)");
+		$pg->commit();
+		$after = $upto;
+	}
+}
+
+$state = $pg->query("SELECT last_id, indexed_with, last_revision_id FROM sync_state")->fetch(PDO::FETCH_ASSOC);
 $last = (int)$state["last_id"];
 // An index from before indexed_with existed was built with 'english'.
 $built_with = $state["indexed_with"] !== null ? $state["indexed_with"] : ($last > 0 ? "english" : null);
 if(!$rebuild && $last > 0 && $built_with === COMMENT_SEARCH_INDEX_CONFIG) {
 	copyComments("comments", overlapStart($last), true);
+	copyEdits((int)$state["last_revision_id"]);
 	exit(0);
 }
 
 if(!$rebuild && $last > 0) {
 	fwrite(STDERR, "the index was built with '$built_with', rebuilding with '".COMMENT_SEARCH_INDEX_CONFIG."'\n");
 }
+
+// a rebuild reads current text, so it covers the edits up to here. the ones
+// made while it runs are picked up by the next run.
+$revision_start = lastRevisionId();
 
 // Load without the index and build it at the end, which is several times
 // faster than keeping it up to date row by row.
@@ -145,7 +239,8 @@ $pg->exec("DROP TABLE comments");
 $pg->exec("ALTER TABLE comments_new RENAME TO comments");
 $pg->exec("ALTER INDEX comments_new_pkey RENAME TO comments_pkey");
 $pg->exec("ALTER INDEX comments_new_tsv RENAME TO comments_tsv");
-$pg->exec("UPDATE sync_state SET last_id = $last, indexed_with = '".COMMENT_SEARCH_INDEX_CONFIG."'");
+$pg->exec("UPDATE sync_state SET last_id = $last, indexed_with = '".COMMENT_SEARCH_INDEX_CONFIG."'".
+          ($revision_start === null ? "" : ", last_revision_id = $revision_start"));
 $pg->commit();
 $pg->exec("ANALYZE comments");
 fwrite(STDERR, "done, up to id $last\n");

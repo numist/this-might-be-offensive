@@ -5,3 +5,13 @@ database_pass = "shortbus"
 database_name = "tmbo"
 redis_host = "redis"
 use_isk = 0
+; comment editing (offensive/assets/commentEdit.inc, COMMENT EDITING in DEPLOYING).
+; seconds a comment stays editable after it was posted or last edited.
+; missing or 0 turns editing off.
+comment_edit_window = 180
+; seconds after first posting when no new edit can be started, however often
+; it was saved. missing or 0 means no cap.
+comment_edit_max_age = 900
+; seconds an edit, once opened inside the window, can still be saved.
+; missing or 0 uses the default (600).
+comment_edit_session = 600

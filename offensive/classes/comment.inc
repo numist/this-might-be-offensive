@@ -81,7 +81,8 @@ class Comment {
 		if(($element == false || !array_key_exists($element, $this->data)) &&
 		   (!array_key_exists('exists', $this->data) || $this->data['exists'] === null)) {
 			// get information we need from the database.
-			$sql = "SELECT * FROM offensive_comments WHERE id = ".$this->data["id"];
+			$sql = "SELECT *, ".self::editAgeColumns("offensive_comments")."
+			        FROM offensive_comments WHERE id = ".$this->data["id"];
 			$result = tmbo_query($sql);
 			
 			// if the upload doesn't exist...  well what can we do?
@@ -108,6 +109,69 @@ class Comment {
 	
 	public function id() {
 		return $this->data["id"];
+	}
+
+	/* the columns editSecondsLeft() needs, for any query that selects
+	 * comments ($table is the comments table's name or alias there): how many
+	 * seconds ago the comment was posted, and last saved. worked out by the
+	 * database, whose clock wrote the timestamps. */
+	public static function editAgeColumns($table) {
+		return "UNIX_TIMESTAMP() - UNIX_TIMESTAMP($table.timestamp) AS edit_age,
+		        UNIX_TIMESTAMP() - UNIX_TIMESTAMP(COALESCE($table.edited_at, $table.timestamp)) AS edit_since_saved";
+	}
+
+	/* drops what this request remembers about a comment, so the next Comment
+	 * for it reads the database again. */
+	public static function forget($id) {
+		unset(self::$gdata[$id]);
+	}
+
+	/* when the comment was last edited, or null if it never was. */
+	public function edited() {
+		$edited = $this->getCommentRow("edited_at");
+		return $edited ? $edited : null;
+	}
+
+	/* when the comment last changed: when it was last edited, or posted. */
+	public function modified() {
+		return $this->edited() ? $this->edited() : $this->timestamp();
+	}
+
+	/* how many times the comment has been edited. */
+	public function revision() {
+		return (int)$this->getCommentRow("revision");
+	}
+
+	/* seconds left for its author to start editing it, 0 if they can't.
+	 * the same for every viewer: whether the viewer is the author is up to
+	 * the caller. */
+	public function editSecondsLeft() {
+		if(commentEditWindow() == 0 || $this->getCommentRow("comment") === "") return 0;
+		return commentEditSecondsLeft($this->getCommentRow("edit_age"),
+		                              $this->getCommentRow("edit_since_saved"));
+	}
+
+	/* the comment's text over time, oldest first, as arrays of revision,
+	 * comment (raw text) and timestamp (when that text was written). the last
+	 * is the current text. squelching is up to the caller. */
+	public function history() {
+		$id = (int)$this->id();
+		$current = $this->revision();
+		$ret = array();
+		if($current > 0) {
+			// a row at or past the current revision is a save that didn't land
+			$result = tmbo_query("SELECT revision, comment, created FROM offensive_comment_revisions
+			                      WHERE commentid = $id AND revision < $current ORDER BY revision");
+			while($row = mysqli_fetch_assoc($result)) {
+				$ret[] = array("revision" => (int)$row["revision"],
+				               "comment" => $row["comment"],
+				               "timestamp" => $row["created"]);
+			}
+		}
+		$ret[] = array("revision" => $current,
+		               "comment" => $this->getCommentRow("comment"),
+		               "timestamp" => $this->modified());
+		return $ret;
 	}
 	
 	public function exists() {
@@ -178,6 +242,19 @@ class Comment {
 			return "<div class='squelched'>[ squelched ]</div>";
 		}
 
+		$comment = self::formatHTML($comment, $this->id(), $previews);
+
+		if($this->blocked()) {
+			return "<span class='blocked'>$comment</span>";
+		}
+
+		return $comment;
+	}
+
+	/* comment text as HTML: escaped, with quotes, mentions, emphasis and
+	 * links. $id names the link previews. squelching and blocking are up to
+	 * the caller. a comment's earlier revisions go through here too. */
+	public static function formatHTML($comment, $id, $previews = false) {
 		$comment = self::blockquotes(htmlEscape($comment));
 
 		// URLS from tmbo domains should all point to the one the user is currently using
@@ -204,7 +281,6 @@ class Comment {
 		$comment = " ".$comment." ";
 		$p = '/(http[s]?:\\/\\/[^\s<>]+)/i';
 		$n = 0;
-		$id = $this->id();
 		$comment = preg_replace_callback( $p, function($m) use ($previews, $id, &$n) {
 			$link = '<a href="'.Link::withCommentParam($m[1]).'" rel="nofollow">'.$m[1].'</a>';
 			if(!$previews) return $link;
@@ -216,13 +292,7 @@ class Comment {
 			return $mentions[$m[1]];
 		}, $comment);
 
-		$comment = nl2br($comment);
-
-		if($this->blocked()) {
-			return "<span class='blocked'>$comment</span>";
-		}
-
-		return $comment;
+		return nl2br($comment);
 	}
 	
 	/* @username mentions of existing users in raw or htmlEscape()d text, as
@@ -273,8 +343,28 @@ class Comment {
 	 * them, and only the first few users count, so one comment can't fill
 	 * everyone's unread list. */
 	public function recordMentions() {
-		$text = $this->getCommentRow("comment");
-		if(strpos($text, "@") === false) return;
+		$this->addMentions($this->mentionedUsers($this->getCommentRow("comment")));
+	}
+
+	/* after an edit from $old: mentions the edit added are recorded as for a
+	 * new comment, and ones it took out are withdrawn from the unread lists
+	 * of those who haven't seen them yet. people mentioned both before and
+	 * after aren't told again. */
+	public function updateMentions($old) {
+		$before = $this->mentionedUsers($old);
+		$after = $this->mentionedUsers($this->getCommentRow("comment"));
+
+		$removed = array_map("intval", array_keys(array_diff_key($before, $after)));
+		if(count($removed) > 0) {
+			tmbo_query("DELETE FROM offensive_mentions WHERE commentid = ".(int)$this->id()."
+			            AND userid IN (".implode(",", $removed).")");
+		}
+		$this->addMentions(array_diff_key($after, $before));
+	}
+
+	/* the users $text mentions who count for recordMentions(), by userid. */
+	private function mentionedUsers($text) {
+		if(strpos($text, "@") === false) return array();
 
 		// blockquotes() nests them, so this takes each outermost one whole
 		$text = preg_replace('/<blockquote>(?:[^<]|<(?!\/?blockquote>)|(?R))*<\/blockquote>/', "\n",
@@ -287,7 +377,10 @@ class Comment {
 			if($user->id() == $commenter->id() || $user->squelched($commenter)) continue;
 			$users[$user->id()] = $user;
 		}
-		$users = array_slice($users, 0, 10, true);
+		return array_slice($users, 0, 10, true);
+	}
+
+	private function addMentions($users) {
 		if(count($users) == 0) return;
 
 		$fileid = $this->upload()->id();
@@ -490,6 +583,11 @@ class Comment {
 		
 		if($this->unreadMention()) {
 			$ret["mention"] = true;
+		}
+
+		if($this->revision() > 0) {
+			$ret["edited"] = $this->edited();
+			$ret["revision"] = $this->revision();
 		}
 
 		$text = $this->text();

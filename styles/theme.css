@@ -127,7 +127,7 @@ small {
 	that leaves the rest of the page (or the quick comment window's comment
 	list) in view, then scroll. browsers without field-sizing keep the rows
 	attribute's fixed size. */
-:is(#comment_form, #qc_form) textarea {
+:is(#comment_form, #qc_form, .comment_editor) textarea {
 	field-sizing: content;
 	min-block-size: 5lh;
 	max-block-size: 50dvh;
@@ -177,9 +177,56 @@ small {
 		}
 	}
 
-	/* the time stays on the right, also when it wraps to its own line */
-	& > a:last-child {
+	/* the time stays on the right, also when it wraps to its own line, and
+		so do the edit button and the "edited" mark before it */
+	& > :is(form.comment_edit, a.edited, a:last-child) {
 		margin-left: auto;
+	}
+
+	& > :is(form.comment_edit, a.edited) ~ :is(a.edited, a:last-child) {
+		margin-left: 0;
+	}
+
+	/* the author's edit button and its countdown (commentedit.js) */
+	& > form.comment_edit button {
+		font-size: 0.875em;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+/* an edited comment's earlier versions, oldest first: under the comment
+	(commentedit.js) or on their own page (content/commenthistory.inc).
+	striped like the comments. */
+.comment_history {
+	margin: var(--spacing) 0;
+	padding: 0;
+	list-style: none;
+	border-left: 2px solid var(--color-brand-medium);
+
+	> li {
+		padding: var(--spacing-sm) var(--spacing);
+		background: var(--bg-content);
+	}
+
+	> li:nth-child(even) {
+		background: var(--color-brand-light-alt);
+	}
+
+	.timestamp {
+		line-height: 1.5;
+	}
+}
+
+/* the note under the editor, for the last minute of an edit session or a
+	save that didn't go through (commentedit.js) */
+.comment_editor {
+	textarea {
+		box-sizing: border-box;
+		inline-size: 100%;
+	}
+
+	.note:empty {
+		display: none;
 	}
 }
 

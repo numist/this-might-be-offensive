@@ -1,0 +1,452 @@
+/*
+ * editing your own comments on the comments page, and showing the earlier
+ * versions of edited ones (content/comments.inc). the server has the rules
+ * (offensive/assets/commentEdit.inc); this only makes them pleasant:
+ *
+ * - an entry that can still be edited carries data-edit-seconds, the time
+ *   left to start an edit when it was rendered. on your own entries the
+ *   edit button counts that down, from the server's number rather than this
+ *   computer's clock, and goes away at 0.
+ * - the button is a form that works without javascript (comment_parts.inc,
+ *   content/editcomment.inc). here it opens an editor in place instead.
+ *   opening it starts an edit session on the server, and a save is accepted
+ *   until the session ends, even after the countdown reached 0.
+ * - the "edited" link opens the comment's earlier versions under it.
+ *
+ * comments.inc passes edits that come in over the realtime socket to
+ * commentEdit.update().
+ */
+var commentEdit = (function() {
+	'use strict';
+
+	// entries whose edit button is counting down
+	var counting = new Set();
+	var timer = null;
+
+	// m:ss
+	function clock(seconds) {
+		seconds = Math.max(0, Math.ceil(seconds));
+		var s = seconds % 60;
+		return Math.floor(seconds / 60) + ':' + (s < 10 ? '0' : '') + s;
+	}
+
+	function mine(entry) {
+		return typeof me != 'undefined' && me.id && entry.classList.contains('u' + me.id);
+	}
+
+	function squelched(userid) {
+		return typeof me != 'undefined' && me.squelched.map(Number).indexOf(Number(userid)) != -1;
+	}
+
+	// a POST to the api. rejects with an Error carrying the http status and
+	// the server's message.
+	function post(method, params) {
+		return fetch('/offensive/api.php/' + method + '.json', {
+			method: 'POST',
+			body: new URLSearchParams(params)
+		}).then(function(response) {
+			return response.json().catch(function() {
+				return null;
+			}).then(function(data) {
+				if(response.ok)
+					return data;
+				var error = new Error(typeof data == 'string' ? data.replace(/^ERROR: /, '') : method + ': ' + response.status);
+				error.status = response.status;
+				throw error;
+			});
+		});
+	}
+
+	// html from the server as nodes
+	function parse(html) {
+		var template = document.createElement('template');
+		template.innerHTML = html;
+		return template.content;
+	}
+
+	/* the edit button and its countdown */
+
+	function editForm(entry) {
+		return entry.querySelector(':scope > .comment_meta > form.comment_edit');
+	}
+
+	// pages rendered for the viewer have the form already. comments that
+	// arrive later get one like it.
+	function makeEditForm(entry) {
+		var form = document.createElement('form');
+		form.className = 'comment_edit';
+		form.method = 'post';
+		form.action = '/offensive/?c=editcomment';
+		var id = document.createElement('input');
+		id.type = 'hidden';
+		id.name = 'id';
+		id.value = entry.id;
+		var button = document.createElement('button');
+		button.type = 'submit';
+		button.className = 'linkbutton';
+		form.append(id, button);
+		var meta = entry.querySelector(':scope > .comment_meta');
+		meta.insertBefore(form, meta.querySelector(':scope > a.edited') || meta.lastElementChild);
+		return form;
+	}
+
+	// shows or hides the edit button of an entry as data-edit-seconds says.
+	// the countdown starts the first time; after that it carries on, so
+	// opening and cancelling the editor doesn't restart it.
+	function setUp(entry) {
+		var seconds = Number(entry.dataset.editSeconds);
+		var form = editForm(entry);
+		if(!mine(entry) || !(seconds > 0) || !entry.querySelector(':scope > .comment_meta')) {
+			if(form)
+				form.remove();
+			counting.delete(entry);
+			return;
+		}
+		if(!form)
+			form = makeEditForm(entry);
+		var button = form.querySelector('button');
+		button.textContent = 'edit (';
+		var time = document.createElement('span');
+		time.setAttribute('aria-hidden', 'true');
+		button.append(time, ')');
+		if(entry.editDeadline === undefined)
+			entry.editDeadline = performance.now() + seconds * 1000;
+		delete entry.editMinutes;
+		counting.add(entry);
+		tick();
+		if(!timer)
+			timer = setInterval(tick, 1000);
+	}
+
+	// performance.now() rather than counting ticks, which browsers slow down
+	// in background tabs
+	function tick() {
+		var now = performance.now();
+		counting.forEach(function(entry) {
+			var form = editForm(entry);
+			var left = (entry.editDeadline - now) / 1000;
+			if(!entry.isConnected || !form || left <= 0) {
+				if(form)
+					form.remove();
+				counting.delete(entry);
+				return;
+			}
+			var button = form.querySelector('button');
+			button.querySelector('span').textContent = clock(left);
+			// a screen reader hears the minutes, not every second
+			var minutes = Math.ceil(left / 60);
+			if(entry.editMinutes !== minutes) {
+				entry.editMinutes = minutes;
+				button.setAttribute('aria-label', 'edit, ' + (minutes == 1 ? 'under a minute' : 'about ' + minutes + ' minutes') + ' left');
+			}
+		});
+		if(counting.size == 0 && timer) {
+			clearInterval(timer);
+			timer = null;
+		}
+	}
+
+	/* the editor */
+
+	function editor(entry) {
+		return entry.querySelector(':scope > form.comment_editor');
+	}
+
+	// the text goes into the new comment box below the thread, for an edit
+	// that can't be saved any more
+	function moveToCommentForm(text) {
+		var box = document.querySelector('#comment_form textarea[name=comment]');
+		if(!box)
+			return false;
+		box.value = box.value ? box.value + '\n\n' + text : text;
+		box.dispatchEvent(new Event('input', { bubbles: true }));
+		box.focus();
+		return true;
+	}
+
+	function open(entry, data) {
+		var body = entry.querySelector(':scope > .comment_body');
+		var meta = entry.querySelector(':scope > .comment_meta');
+		var form = document.createElement('form');
+		form.className = 'comment_editor';
+		form.dataset.revision = data.revision;
+		// no data-draft: an edit draft would be stale long before it came back
+		var textarea = document.createElement('textarea');
+		textarea.name = 'comment';
+		textarea.rows = 6;
+		textarea.setAttribute('aria-label', 'edit your comment');
+		textarea.value = data.comment;
+		var note = document.createElement('p');
+		note.className = 'note';
+		note.setAttribute('role', 'status');
+		var buttons = document.createElement('p');
+		var save = document.createElement('input');
+		save.type = 'submit';
+		save.value = 'save';
+		var cancel = document.createElement('button');
+		cancel.type = 'button';
+		cancel.className = 'linkbutton';
+		cancel.textContent = 'cancel';
+		buttons.append(save, ' ', cancel);
+		form.append(textarea, note, buttons);
+		body.hidden = true;
+		entry.insertBefore(form, meta);
+		var editButton = editForm(entry);
+		if(editButton)
+			editButton.hidden = true;
+
+		textarea.focus();
+		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+		// no countdown while typing: ten minutes is plenty, and a ticking
+		// clock would only rush people. a note in the last minute.
+		var deadline = performance.now() + data.seconds * 1000;
+		var expired = false;
+		var sessionTimer = setInterval(function() {
+			if(!form.isConnected) {
+				clearInterval(sessionTimer);
+				return;
+			}
+			var left = (deadline - performance.now()) / 1000;
+			if(left <= 0) {
+				clearInterval(sessionTimer);
+				tooLate();
+			} else if(left <= 60) {
+				note.textContent = 'save within ' + clock(left) + '.';
+			}
+		}, 1000);
+
+		function close() {
+			clearInterval(sessionTimer);
+			form.remove();
+			body.hidden = false;
+			if(editButton)
+				editButton.hidden = false;
+			setUp(entry);
+		}
+
+		// the text stays, with a way to post it as a new comment instead
+		function tooLate(message) {
+			expired = true;
+			note.textContent = (message || "it's too late to save this as an edit") + '. ';
+			var move = document.createElement('button');
+			move.type = 'button';
+			move.className = 'linkbutton';
+			move.textContent = 'post it as a new comment instead';
+			move.addEventListener('click', function() {
+				if(moveToCommentForm(textarea.value))
+					close();
+			});
+			note.append(move);
+			save.disabled = true;
+		}
+
+		cancel.addEventListener('click', close);
+
+		textarea.addEventListener('keydown', function(e) {
+			if(e.key == 'Escape') {
+				e.preventDefault();
+				close();
+			} else if(e.key == 'Enter' && (e.ctrlKey || e.metaKey)) {
+				e.preventDefault();
+				form.requestSubmit();
+			}
+		});
+
+		form.addEventListener('submit', function(e) {
+			e.preventDefault();
+			if(expired || save.disabled)
+				return;
+			save.disabled = true;
+			note.textContent = 'saving…';
+			post('editcomment', {
+				id: entry.id,
+				comment: textarea.value,
+				revision: form.dataset.revision,
+				html: 1
+			}).then(function(comment) {
+				// not tmbo:commentposted: that's for the new comment box's draft
+				clearInterval(sessionTimer);
+				form.remove();
+				body.hidden = false;
+				if(editButton)
+					editButton.hidden = false;
+				update(comment);
+			}).catch(function(error) {
+				console.error(error);
+				save.disabled = false;
+				if(error.status == 403) {
+					tooLate(error.message);
+				} else if(error.status == 409) {
+					// someone saved it from another tab. show what's there now
+					// and keep this text, so saving again replaces it.
+					note.textContent = 'this comment was changed somewhere else. what it says now is above; save again to replace it with your text.';
+					body.hidden = false;
+					post('begineditcomment', { id: entry.id }).then(function(data) {
+						form.dataset.revision = data.revision;
+						deadline = performance.now() + data.seconds * 1000;
+						return fetch('/offensive/api.php/getcomments.json?' + new URLSearchParams({ id: entry.id, html: 1 }));
+					}).then(function(response) {
+						return response.json();
+					}).then(function(comments) {
+						if(comments.length)
+							update(comments[0]);
+					}).catch(function(error) {
+						console.error(error);
+						tooLate(error.message);
+					});
+				} else if(error.status == 400) {
+					note.textContent = error.message + '.';
+				} else {
+					note.textContent = "that didn't save. try again?";
+				}
+			});
+		});
+	}
+
+	function begin(entry, form) {
+		var button = form.querySelector('button');
+		if(button.disabled || editor(entry))
+			return;
+		button.disabled = true;
+		post('begineditcomment', { id: entry.id }).then(function(data) {
+			open(entry, data);
+		}).catch(function(error) {
+			console.error(error);
+			if(error.status == 403 || error.status == 404) {
+				form.remove();
+				counting.delete(entry);
+			}
+		}).finally(function() {
+			button.disabled = false;
+		});
+	}
+
+	/* earlier versions */
+
+	function toggleHistory(entry, link) {
+		var list = entry.querySelector(':scope > ol.comment_history');
+		if(list) {
+			list.hidden = !list.hidden;
+			link.setAttribute('aria-expanded', String(!list.hidden));
+			return;
+		}
+		if(link.dataset.loading)
+			return;
+		link.dataset.loading = '1';
+		fetch('/offensive/api.php/getcommentrevisions.json?' + new URLSearchParams({ id: entry.id })).then(function(response) {
+			if(!response.ok)
+				throw new Error('getcommentrevisions: ' + response.status);
+			return response.json();
+		}).then(function(versions) {
+			list = document.createElement('ol');
+			list.className = 'comment_history';
+			list.setAttribute('aria-label', 'earlier versions of this comment');
+			versions.forEach(function(version, i) {
+				var item = document.createElement('li');
+				var time = document.createElement('div');
+				time.className = 'timestamp';
+				time.textContent = version.timestamp + (i == versions.length - 1 ? ' (current)' : '');
+				var text = document.createElement('div');
+				text.append(parse(version.html));
+				item.append(time, text);
+				list.append(item);
+			});
+			entry.insertBefore(list, entry.querySelector(':scope > .comment_meta'));
+			link.setAttribute('aria-expanded', 'true');
+		}).catch(function(error) {
+			// the link still goes to the history page
+			console.error(error);
+			location.href = link.href;
+		}).finally(function() {
+			delete link.dataset.loading;
+		});
+	}
+
+	/* changes */
+
+	// a comment from the api or the socket, after an edit: its text, its
+	// "edited" link and its edit button change in place. the rest of the
+	// author line stays, since its vote tallies count from the top of the
+	// page. an editor that's open stays open; its save will say the comment
+	// changed.
+	function update(comment) {
+		var entry = document.getElementById(String(comment.id));
+		if(!entry || !entry.matches('.entry') || !comment.html)
+			return;
+		var fresh = parse(comment.html).querySelector('.entry');
+		if(!fresh)
+			return;
+
+		var body = entry.querySelector(':scope > .comment_body');
+		if(body) {
+			if(squelched(comment.userid))
+				body.innerHTML = '<div class="squelched">[ squelched ]</div>';
+			else
+				body.replaceChildren(...fresh.querySelector('.comment_body').childNodes);
+		}
+
+		var meta = entry.querySelector(':scope > .comment_meta');
+		var edited = fresh.querySelector('.comment_meta > a.edited');
+		var old = meta && meta.querySelector(':scope > a.edited');
+		if(old)
+			old.remove();
+		if(meta && edited)
+			meta.insertBefore(edited, meta.lastElementChild);
+
+		// the old history is out of date
+		var history = entry.querySelector(':scope > ol.comment_history');
+		if(history)
+			history.remove();
+
+		// a save starts a new window, and its countdown starts over
+		if(fresh.dataset.editSeconds)
+			entry.dataset.editSeconds = fresh.dataset.editSeconds;
+		else
+			delete entry.dataset.editSeconds;
+		delete entry.editDeadline;
+		if(!editor(entry))
+			setUp(entry);
+	}
+
+	function init() {
+		var list = document.getElementById('commentList');
+		if(!list)
+			return;
+
+		list.querySelectorAll(':scope > .entry[data-edit-seconds]').forEach(setUp);
+
+		// comments.inc adds comments as they come in
+		new MutationObserver(function(records) {
+			records.forEach(function(record) {
+				record.addedNodes.forEach(function(node) {
+					if(node.nodeType == 1 && node.matches('.entry[data-edit-seconds]'))
+						setUp(node);
+				});
+			});
+		}).observe(list, { childList: true });
+
+		list.addEventListener('submit', function(e) {
+			var form = e.target;
+			if(!form.matches('form.comment_edit'))
+				return;
+			e.preventDefault();
+			begin(form.closest('.entry'), form);
+		});
+
+		list.addEventListener('click', function(e) {
+			var link = e.target.closest('a.edited[data-history]');
+			if(!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button != 0)
+				return;
+			e.preventDefault();
+			toggleHistory(link.closest('.entry'), link);
+		});
+	}
+
+	if(document.readyState == 'loading')
+		document.addEventListener('DOMContentLoaded', init);
+	else
+		init();
+
+	return { update: update };
+})();
