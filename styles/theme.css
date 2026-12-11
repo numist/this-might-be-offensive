@@ -183,7 +183,7 @@ small {
 		margin-left: auto;
 	}
 
-	& > :is(form.comment_edit, a.edited) ~ :is(a.edited, a:last-child) {
+	& > :is(form.comment_edit:not([hidden]), a.edited) ~ :is(a.edited, a:last-child) {
 		margin-left: 0;
 	}
 

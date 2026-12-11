@@ -9,6 +9,7 @@
 	if(!isset($link) || !$link) $link = openDbConnection();
 	require_once("offensive/assets/functions.inc");
 	require_once("offensive/assets/classes.inc");
+	require_once("offensive/assets/tabs.inc");
 
 	function title() {
 		return "edited comment";
@@ -36,6 +37,12 @@
 ?>
 <div class="contentbox">
 	<div class="heading"><?= $comment->commenter()->htmlUsername() ?>'s comment in <a href="<?= Link::comment($comment) ?>"><?= $comment->upload()->htmlFilename() ?></a></div>
+	<?php
+		// the comments page's tabs, so phones get the bottom bar
+		global $activeTab;
+		$activeTab = "discussions";
+		tabs();
+	?>
 	<ol class="bluebox comment_history" aria-label="versions of this comment, oldest first">
 		<?php foreach($history as $i => $version) { ?>
 			<li>

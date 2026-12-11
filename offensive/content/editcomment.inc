@@ -13,6 +13,7 @@
 	if(!isset($link) || !$link) $link = openDbConnection();
 	require_once("offensive/assets/functions.inc");
 	require_once("offensive/assets/classes.inc");
+	require_once("offensive/assets/tabs.inc");
 
 	function title() {
 		return "edit your comment";
@@ -79,6 +80,12 @@
 ?>
 <div class="contentbox">
 	<div class="heading">edit your comment in <a href="<?= Link::comment($comment) ?>"><?= $upload->htmlFilename() ?></a></div>
+	<?php
+		// the comments page's tabs, so phones get the bottom bar
+		global $activeTab;
+		$activeTab = "discussions";
+		tabs();
+	?>
 	<div class="bluebox">
 		<?php if($editError) { ?>
 			<p><b><?= htmlEscape($editError) ?>.</b></p>
@@ -92,7 +99,12 @@
 				<input type="hidden" name="revision" value="<?= (int)$editData["revision"] ?>">
 				<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
 				<p><textarea name="comment" rows="12" cols="64" aria-label="edit your comment"><?= htmlEscape($editText) ?></textarea></p>
-				<p>you can save this until <?= date("g:i A", time() + (int)$editData["seconds"]) ?>.</p>
+				<?php
+					// in the clock the comment times are shown in, the
+					// database's, like the edit button (comment_parts.inc)
+					$now = mysqli_fetch_row(tmbo_query("SELECT NOW()"))[0];
+				?>
+				<p>you can save this until <?= date("g:i A", strtotime($now) + (int)$editData["seconds"]) ?>.</p>
 				<p><input type="submit" value="save"> <a href="<?= Link::comment($comment) ?>">cancel</a></p>
 			</form>
 		<?php } else if($editText !== null && $editText !== "" && $upload->canComment()) { ?>

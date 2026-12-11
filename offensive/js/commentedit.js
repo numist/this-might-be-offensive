@@ -16,17 +16,17 @@
  * comments.inc passes edits that come in over the realtime socket to
  * commentEdit.update().
  */
-var commentEdit = (function() {
+const commentEdit = (function() {
 	'use strict';
 
 	// entries whose edit button is counting down
-	var counting = new Set();
-	var timer = null;
+	const counting = new Set();
+	let timer = null;
 
 	// m:ss
 	function clock(seconds) {
 		seconds = Math.max(0, Math.ceil(seconds));
-		var s = seconds % 60;
+		const s = seconds % 60;
 		return Math.floor(seconds / 60) + ':' + (s < 10 ? '0' : '') + s;
 	}
 
@@ -50,7 +50,7 @@ var commentEdit = (function() {
 			}).then(function(data) {
 				if(response.ok)
 					return data;
-				var error = new Error(typeof data == 'string' ? data.replace(/^ERROR: /, '') : method + ': ' + response.status);
+				const error = new Error(typeof data == 'string' ? data.replace(/^ERROR: /, '') : method + ': ' + response.status);
 				error.status = response.status;
 				throw error;
 			});
@@ -59,7 +59,7 @@ var commentEdit = (function() {
 
 	// html from the server as nodes
 	function parse(html) {
-		var template = document.createElement('template');
+		const template = document.createElement('template');
 		template.innerHTML = html;
 		return template.content;
 	}
@@ -73,19 +73,19 @@ var commentEdit = (function() {
 	// pages rendered for the viewer have the form already. comments that
 	// arrive later get one like it.
 	function makeEditForm(entry) {
-		var form = document.createElement('form');
+		const form = document.createElement('form');
 		form.className = 'comment_edit';
 		form.method = 'post';
 		form.action = '/offensive/?c=editcomment';
-		var id = document.createElement('input');
+		const id = document.createElement('input');
 		id.type = 'hidden';
 		id.name = 'id';
 		id.value = entry.id;
-		var button = document.createElement('button');
+		const button = document.createElement('button');
 		button.type = 'submit';
 		button.className = 'linkbutton';
 		form.append(id, button);
-		var meta = entry.querySelector(':scope > .comment_meta');
+		const meta = entry.querySelector(':scope > .comment_meta');
 		meta.insertBefore(form, meta.querySelector(':scope > a.edited') || meta.lastElementChild);
 		return form;
 	}
@@ -94,8 +94,8 @@ var commentEdit = (function() {
 	// the countdown starts the first time; after that it carries on, so
 	// opening and cancelling the editor doesn't restart it.
 	function setUp(entry) {
-		var seconds = Number(entry.dataset.editSeconds);
-		var form = editForm(entry);
+		const seconds = Number(entry.dataset.editSeconds);
+		let form = editForm(entry);
 		if(!mine(entry) || !(seconds > 0) || !entry.querySelector(':scope > .comment_meta')) {
 			if(form)
 				form.remove();
@@ -104,9 +104,9 @@ var commentEdit = (function() {
 		}
 		if(!form)
 			form = makeEditForm(entry);
-		var button = form.querySelector('button');
+		const button = form.querySelector('button');
 		button.textContent = 'edit (';
-		var time = document.createElement('span');
+		const time = document.createElement('span');
 		time.setAttribute('aria-hidden', 'true');
 		button.append(time, ')');
 		if(entry.editDeadline === undefined)
@@ -121,20 +121,20 @@ var commentEdit = (function() {
 	// performance.now() rather than counting ticks, which browsers slow down
 	// in background tabs
 	function tick() {
-		var now = performance.now();
+		const now = performance.now();
 		counting.forEach(function(entry) {
-			var form = editForm(entry);
-			var left = (entry.editDeadline - now) / 1000;
+			const form = editForm(entry);
+			const left = (entry.editDeadline - now) / 1000;
 			if(!entry.isConnected || !form || left <= 0) {
 				if(form)
 					form.remove();
 				counting.delete(entry);
 				return;
 			}
-			var button = form.querySelector('button');
+			const button = form.querySelector('button');
 			button.querySelector('span').textContent = clock(left);
 			// a screen reader hears the minutes, not every second
-			var minutes = Math.ceil(left / 60);
+			const minutes = Math.ceil(left / 60);
 			if(entry.editMinutes !== minutes) {
 				entry.editMinutes = minutes;
 				button.setAttribute('aria-label', 'edit, ' + (minutes == 1 ? 'under a minute' : 'about ' + minutes + ' minutes') + ' left');
@@ -155,7 +155,7 @@ var commentEdit = (function() {
 	// the text goes into the new comment box below the thread, for an edit
 	// that can't be saved any more
 	function moveToCommentForm(text) {
-		var box = document.querySelector('#comment_form textarea[name=comment]');
+		const box = document.querySelector('#comment_form textarea[name=comment]');
 		if(!box)
 			return false;
 		box.value = box.value ? box.value + '\n\n' + text : text;
@@ -165,25 +165,25 @@ var commentEdit = (function() {
 	}
 
 	function open(entry, data) {
-		var body = entry.querySelector(':scope > .comment_body');
-		var meta = entry.querySelector(':scope > .comment_meta');
-		var form = document.createElement('form');
+		const body = entry.querySelector(':scope > .comment_body');
+		const meta = entry.querySelector(':scope > .comment_meta');
+		const form = document.createElement('form');
 		form.className = 'comment_editor';
 		form.dataset.revision = data.revision;
 		// no data-draft: an edit draft would be stale long before it came back
-		var textarea = document.createElement('textarea');
+		const textarea = document.createElement('textarea');
 		textarea.name = 'comment';
 		textarea.rows = 6;
 		textarea.setAttribute('aria-label', 'edit your comment');
 		textarea.value = data.comment;
-		var note = document.createElement('p');
+		const note = document.createElement('p');
 		note.className = 'note';
 		note.setAttribute('role', 'status');
-		var buttons = document.createElement('p');
-		var save = document.createElement('input');
+		const buttons = document.createElement('p');
+		const save = document.createElement('input');
 		save.type = 'submit';
 		save.value = 'save';
-		var cancel = document.createElement('button');
+		const cancel = document.createElement('button');
 		cancel.type = 'button';
 		cancel.className = 'linkbutton';
 		cancel.textContent = 'cancel';
@@ -191,7 +191,7 @@ var commentEdit = (function() {
 		form.append(textarea, note, buttons);
 		body.hidden = true;
 		entry.insertBefore(form, meta);
-		var editButton = editForm(entry);
+		const editButton = editForm(entry);
 		if(editButton)
 			editButton.hidden = true;
 
@@ -200,14 +200,14 @@ var commentEdit = (function() {
 
 		// no countdown while typing: ten minutes is plenty, and a ticking
 		// clock would only rush people. a note in the last minute.
-		var deadline = performance.now() + data.seconds * 1000;
-		var expired = false;
-		var sessionTimer = setInterval(function() {
+		let deadline = performance.now() + data.seconds * 1000;
+		let expired = false;
+		const sessionTimer = setInterval(function() {
 			if(!form.isConnected) {
 				clearInterval(sessionTimer);
 				return;
 			}
-			var left = (deadline - performance.now()) / 1000;
+			const left = (deadline - performance.now()) / 1000;
 			if(left <= 0) {
 				clearInterval(sessionTimer);
 				tooLate();
@@ -229,7 +229,7 @@ var commentEdit = (function() {
 		function tooLate(message) {
 			expired = true;
 			note.textContent = (message || "it's too late to save this as an edit") + '. ';
-			var move = document.createElement('button');
+			const move = document.createElement('button');
 			move.type = 'button';
 			move.className = 'linkbutton';
 			move.textContent = 'post it as a new comment instead';
@@ -305,7 +305,7 @@ var commentEdit = (function() {
 	}
 
 	function begin(entry, form) {
-		var button = form.querySelector('button');
+		const button = form.querySelector('button');
 		if(button.disabled || editor(entry))
 			return;
 		button.disabled = true;
@@ -325,7 +325,7 @@ var commentEdit = (function() {
 	/* earlier versions */
 
 	function toggleHistory(entry, link) {
-		var list = entry.querySelector(':scope > ol.comment_history');
+		let list = entry.querySelector(':scope > ol.comment_history');
 		if(list) {
 			list.hidden = !list.hidden;
 			link.setAttribute('aria-expanded', String(!list.hidden));
@@ -343,11 +343,11 @@ var commentEdit = (function() {
 			list.className = 'comment_history';
 			list.setAttribute('aria-label', 'earlier versions of this comment');
 			versions.forEach(function(version, i) {
-				var item = document.createElement('li');
-				var time = document.createElement('div');
+				const item = document.createElement('li');
+				const time = document.createElement('div');
 				time.className = 'timestamp';
 				time.textContent = version.timestamp + (i == versions.length - 1 ? ' (current)' : '');
-				var text = document.createElement('div');
+				const text = document.createElement('div');
 				text.append(parse(version.html));
 				item.append(time, text);
 				list.append(item);
@@ -371,14 +371,14 @@ var commentEdit = (function() {
 	// page. an editor that's open stays open; its save will say the comment
 	// changed.
 	function update(comment) {
-		var entry = document.getElementById(String(comment.id));
+		const entry = document.getElementById(String(comment.id));
 		if(!entry || !entry.matches('.entry') || !comment.html)
 			return;
-		var fresh = parse(comment.html).querySelector('.entry');
+		const fresh = parse(comment.html).querySelector('.entry');
 		if(!fresh)
 			return;
 
-		var body = entry.querySelector(':scope > .comment_body');
+		const body = entry.querySelector(':scope > .comment_body');
 		if(body) {
 			if(squelched(comment.userid))
 				body.innerHTML = '<div class="squelched">[ squelched ]</div>';
@@ -386,16 +386,16 @@ var commentEdit = (function() {
 				body.replaceChildren(...fresh.querySelector('.comment_body').childNodes);
 		}
 
-		var meta = entry.querySelector(':scope > .comment_meta');
-		var edited = fresh.querySelector('.comment_meta > a.edited');
-		var old = meta && meta.querySelector(':scope > a.edited');
+		const meta = entry.querySelector(':scope > .comment_meta');
+		const edited = fresh.querySelector('.comment_meta > a.edited');
+		const old = meta && meta.querySelector(':scope > a.edited');
 		if(old)
 			old.remove();
 		if(meta && edited)
 			meta.insertBefore(edited, meta.lastElementChild);
 
 		// the old history is out of date
-		var history = entry.querySelector(':scope > ol.comment_history');
+		const history = entry.querySelector(':scope > ol.comment_history');
 		if(history)
 			history.remove();
 
@@ -410,7 +410,7 @@ var commentEdit = (function() {
 	}
 
 	function init() {
-		var list = document.getElementById('commentList');
+		const list = document.getElementById('commentList');
 		if(!list)
 			return;
 
@@ -427,7 +427,7 @@ var commentEdit = (function() {
 		}).observe(list, { childList: true });
 
 		list.addEventListener('submit', function(e) {
-			var form = e.target;
+			const form = e.target;
 			if(!form.matches('form.comment_edit'))
 				return;
 			e.preventDefault();
@@ -435,7 +435,7 @@ var commentEdit = (function() {
 		});
 
 		list.addEventListener('click', function(e) {
-			var link = e.target.closest('a.edited[data-history]');
+			const link = e.target.closest('a.edited[data-history]');
 			if(!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button != 0)
 				return;
 			e.preventDefault();
