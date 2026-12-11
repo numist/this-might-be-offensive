@@ -251,8 +251,7 @@ input[switch] {
 	(commentedit.js) or on their own page (content/commenthistory.inc).
 	striped like the comments. */
 /* the "show diff" row and the list below it read as one unit, under one
-	rule. the versions are muted, not the switch or the rule, so the switch
-	doesn't look disabled. */
+	rule. */
 :is(.comment_history, p:has(> label > [name=show_diff])) {
 	border-left: 2px solid var(--color-brand-medium);
 }
@@ -274,8 +273,6 @@ p:has(> label > [name=show_diff]) {
 	> li {
 		padding: var(--spacing-sm) var(--spacing);
 		background: var(--bg-content);
-		filter: grayscale(0.7);
-		opacity: 0.6;
 	}
 
 	> li:nth-child(even) {
