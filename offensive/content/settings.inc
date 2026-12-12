@@ -249,8 +249,6 @@
 	<div class="bluebox">
 		<div id="keynav">
 			<form id="keynav_form" action="<?= Link::content("settings") ?>" method="post">
-				<p>choose your own special keyboard nav settings. pick an action from the dropdown, choose a key to make it happen. </p><p>if you see a number in the box instead of a letter, the number is the keycode for the pressed key, which sometimes varies based on keyboard layout.</p><p>if the box has a letter, but the letter is wrong, please let someone know.</p><p>if you try to use the same key for multiple things, I can't help you.  it probably won't work correctly, so don't bother.</p>
-
 				<!-- one row per binding. settings.js renumbers the field names on submit. -->
 				<template id="keynav_row"><?php emitRow("noselect", null, null); ?></template>
 				<div id="keynav_rows">
