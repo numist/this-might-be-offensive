@@ -88,6 +88,25 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 });
 
+// keycode: [unshifted, shifted] characters. 59, 61 and 173 are Firefox's
+// codes for ; = and -.
+const PUNCTUATION_KEYS = {
+	59: [";", ":"],
+	61: ["=", "+"],
+	173: ["-", "_"],
+	186: [";", ":"],
+	187: ["=", "+"],
+	188: [",", "<"],
+	189: ["-", "_"],
+	190: [".", ">"],
+	191: ["/", "?"],
+	192: ["`", "~"],
+	219: ["[", "{"],
+	220: ["\\", "|"],
+	221: ["]", "}"],
+	222: ["'", "\""],
+};
+
 // return human readable key values
 function key_value(keycode) {
   // meta keys
@@ -116,6 +135,13 @@ function key_value(keycode) {
 		return meta+(keycode-96)+" (num)";
 	}
 
+	// punctuation, as on a US keyboard, which is what these keycodes assume.
+	// a shifted key shows the character it types, so (shift) 191 is "?".
+	if(keycode in PUNCTUATION_KEYS) {
+		const [plain, shifted] = PUNCTUATION_KEYS[keycode];
+		return meta === "(shift) " ? shifted : meta + plain;
+	}
+
 	if(keycode >= 65 && keycode <= 90) {
 		return meta+String.fromCharCode(keycode).toLowerCase();
 	}
@@ -125,7 +151,6 @@ function key_value(keycode) {
 		case 38:	return meta+"↑";
 		case 39:	return meta+"→";
 		case 40:	return meta+"↓";
-		case 61:  return meta+"+";
 		case 106: return meta+"* (num)";
 		case 107: return meta+"+ (num)";
 		case 109: return meta+"- (num)";
@@ -143,8 +168,6 @@ function key_value(keycode) {
 		case 121:	return meta+"F10";
 		case 122:	return meta+"F11";
 		case 123:	return meta+"F12";
-		case 187: return meta+"=";
-		case 189: return meta+"-";
 
 		default:	return meta+keycode;
 	}
