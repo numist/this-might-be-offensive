@@ -483,7 +483,7 @@ function collapseVotesMin()
 function commentWindowSize()
 {
 	$size = me()->getPref("comment_window");
-	return is_intger($size) && $size >= 0 ? (int)$size : 200;
+	return is_intger($size) && $size >= 0 ? (int)$size : 100;
 }
 
 

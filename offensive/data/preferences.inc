@@ -71,7 +71,7 @@ $prefdefaults = array(
 	"remark_previews" => "1",
 	"collapse_votes" => "1",
 	"collapse_votes_min" => "5",
-	"comment_window" => "200",
+	"comment_window" => "100",
 	"thumbnail_size" => "large"
 );
 
