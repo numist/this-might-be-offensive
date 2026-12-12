@@ -47,8 +47,13 @@
 }
 
 .maxxerlist {
+	/* search, switch and the count row, evenly spaced. hidden ones
+	   (without JS) take no gap */
 	header {
-		padding: 0 0 var(--spacing-xs);
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		padding: 0 0 var(--spacing-sm);
 
 		input[type="search"] {
 			box-sizing: border-box;
@@ -58,6 +63,7 @@
 		/* "filter to current map view"; JS shows it, since without JS
 		   the list can't follow the map */
 		label {
+			align-self: flex-start;
 			font-weight: bold;
 
 			/* oldskool.css lays out a label holding a switch as inline-flex,
@@ -73,7 +79,6 @@
 			display: flex;
 			align-items: baseline;
 			gap: var(--spacing-sm);
-			margin-top: var(--spacing-xs);
 		}
 
 		> div > p {
