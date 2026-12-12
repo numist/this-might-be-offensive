@@ -346,10 +346,12 @@ p:has(+ .comment_history) {
 		display: none;
 	}
 
-	/* the vote: good, bad, and no vote for a comment with text */
+	/* the vote: good, bad, and no vote for a comment with text. centered
+		on phones, beside the buttons on desktop (below) */
 	> p[role="radiogroup"] {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: var(--spacing-sm) var(--spacing);
 	}
 
@@ -376,6 +378,7 @@ p:has(+ .comment_history) {
 
 			> p[role="radiogroup"] {
 				flex: 1 1 auto;
+				justify-content: flex-start;
 				order: 1;
 			}
 
