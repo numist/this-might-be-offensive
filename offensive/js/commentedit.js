@@ -215,7 +215,12 @@ const commentEdit = (function() {
 		cancel.type = 'button';
 		cancel.className = 'linkbutton';
 		cancel.textContent = 'cancel';
-		buttons.append(cancel, save);
+		// how long a save will still go through, muted like the times in the
+		// author line. a screen reader hears it on request, not every second.
+		const left = document.createElement('span');
+		left.className = 'timestamp';
+		left.setAttribute('role', 'timer');
+		buttons.append(left, cancel, save);
 		form.append(note, buttons);
 		body.hidden = true;
 		entry.insertBefore(form, meta);
@@ -230,21 +235,24 @@ const commentEdit = (function() {
 			form.querySelector('input[name=vote]:checked').focus();
 		}
 
-		// no countdown while typing: ten minutes is plenty, and a ticking
-		// clock would only rush people. a note in the last minute.
+		// the time left to save, beside the buttons
 		let deadline = performance.now() + data.seconds * 1000;
 		let expired = false;
+		function count() {
+			const seconds = (deadline - performance.now()) / 1000;
+			left.textContent = clock(seconds) + ' left to save';
+			return seconds;
+		}
+		count();
 		const sessionTimer = setInterval(function() {
 			if(!form.isConnected) {
 				clearInterval(sessionTimer);
 				return;
 			}
-			const left = (deadline - performance.now()) / 1000;
-			if(left <= 0) {
+			if(count() <= 0) {
 				clearInterval(sessionTimer);
+				left.textContent = '';
 				tooLate();
-			} else if(left <= 60) {
-				note.textContent = 'save within ' + clock(left) + '.';
 			}
 		}, 1000);
 

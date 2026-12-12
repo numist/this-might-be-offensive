@@ -355,12 +355,17 @@ p:has(+ .comment_history) {
 		gap: var(--spacing-sm) var(--spacing);
 	}
 
-	/* cancel, then save, on the right */
+	/* cancel, then save, on the right. before them, with javascript, the
+		time left to save */
 	> p:last-child {
 		display: flex;
 		justify-content: flex-end;
 		align-items: baseline;
 		gap: var(--spacing-lg);
+
+		> .timestamp {
+			font-variant-numeric: tabular-nums;
+		}
 	}
 
 	/* on desktop the vote and the buttons share a line, under the text. the
