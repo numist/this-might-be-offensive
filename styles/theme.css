@@ -373,12 +373,14 @@ p:has(+ .comment_history) {
 		> .timestamp {
 			font-variant-numeric: tabular-nums;
 			/* room for the background of the last minute, so nothing moves */
-			padding: 0.2em 0.5em;
+			padding: 0.2em 1em;
 			border-radius: 3px;
 		}
 
-		/* the last minute pulses from muted to orange on dark blue */
+		/* the last minute is bold, and pulses from muted to orange on dark
+			blue. bold all minute: weight doesn't animate, it would jump. */
 		> .timestamp[data-ending] {
+			font-weight: bold;
 			animation: comment-editor-ending 2s ease-in-out infinite;
 
 			@media (prefers-reduced-motion: reduce) {
