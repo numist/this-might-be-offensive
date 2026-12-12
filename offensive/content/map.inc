@@ -61,6 +61,7 @@
 		<div class="bluebox maxxermap">
 			<div class="maplayout">
 				<div id="map"<?= $edit ? ' data-edit' : '' ?>></div>
+				<div class="mapsplit" role="separator" aria-orientation="horizontal" aria-label="map and list size" aria-valuemin="0" aria-valuemax="100" tabindex="0" title="drag to see more of the map or the list" hidden></div>
 <?php if($edit) { ?>
 				<form class="mapstatus" method="post" action="/offensive/map/user_add.php" autocomplete="off">
 					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
