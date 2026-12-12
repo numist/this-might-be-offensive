@@ -47,8 +47,13 @@
 }
 
 .maxxerlist {
+	/* search, switch and the count row, evenly spaced. hidden ones
+	   (without JS) take no gap */
 	header {
-		padding: 0 0 var(--spacing-xs);
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		padding: 0 0 var(--spacing-sm);
 
 		input[type="search"] {
 			box-sizing: border-box;
@@ -58,11 +63,26 @@
 		/* "filter to current map view"; JS shows it, since without JS
 		   the list can't follow the map */
 		label {
+			align-self: flex-start;
 			font-weight: bold;
+
+			/* oldskool.css lays out a label holding a switch as inline-flex,
+			   which would beat the hidden attribute */
+			&[hidden] {
+				display: none;
+			}
 		}
 
-		p {
-			margin: var(--spacing-xs) 0 0;
+		/* the count, with the sort menu (listOptions() in functions.inc)
+		   at the right */
+		> div {
+			display: flex;
+			align-items: baseline;
+			gap: var(--spacing-sm);
+		}
+
+		> div > p {
+			margin: 0;
 			color: var(--color-brand-medium);
 			font-size: max(10px, 0.83em);
 		}
@@ -84,7 +104,7 @@
 		list-style: none;
 	}
 
-	li {
+	ol > li {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
@@ -119,7 +139,7 @@
 			white-space: nowrap;
 		}
 
-		span {
+		span, time {
 			color: var(--color-brand-medium);
 			white-space: nowrap;
 		}
@@ -127,7 +147,7 @@
 }
 
 /* setup for indicating the list items currently visible in the map view */
-.maxxerlist li a::before {
+.maxxerlist ol li a::before {
 	content: "";
 	width: 0;
 	height: 0;
@@ -141,7 +161,7 @@
 }
 
 /* indicate the list items currently visible in the map view */
-.maxxerlist li[data-in-view] a::before {
+.maxxerlist ol li[data-in-view] a::before {
 	width: 0.6em;
 	height: 0.6em;
 	margin-inline: 2px 0.75em;
@@ -153,7 +173,7 @@
 		aspect-ratio: 1;
 	}
 
-	.maxxerlist li {
+	.maxxerlist ol li {
 		padding-block: var(--spacing-sm);
 	}
 }
