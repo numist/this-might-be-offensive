@@ -106,7 +106,6 @@ label {
 	above it */
 label:has(> input:is([type="radio"], [switch])) {
 	display: inline-flex;
-	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--spacing-sm);
 
