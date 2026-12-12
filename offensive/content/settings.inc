@@ -50,6 +50,23 @@
 			exit;
 		}
 
+		// "collapse votes" and how long a run it takes are two prefs, set by
+		// one form: the switch and the number in its label.  the switch isn't
+		// named collapse_votes, which the thread's own toggle uses (theme.css,
+		// tmbolib.js).
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("collapse_votes_min", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected a collapse votes change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			me()->setPref("collapse_votes", empty($_POST['collapse_votes_on']) ? "0" : "1");
+			if(is_intger($_POST['collapse_votes_min']) && $_POST['collapse_votes_min'] >= 1) {
+				me()->setPref("collapse_votes_min", (int)$_POST['collapse_votes_min']);
+			}
+			header("Location: ".Link::content("settings")."#votes");
+			exit;
+		}
+
 		// the image list's view and thumbnail size are two prefs, set by one
 		// set of radios
 		$imageLists = array(
@@ -176,15 +193,14 @@
 		</form>
 	</div>
 
-	<div class="heading">votes in threads:</div>
+	<div class="heading" id="votes">votes in threads:</div>
 	<div class="bluebox">
 		<p>comments that are only a vote pile up. collapse runs of them into one row of totals with the "collapse votes" link at the top of a thread, or here.</p>
-		<form style="text-align:center" action="/offensive/setPref.php">
-			<input type="hidden" name="p" value="collapse_votes_min"/>
-			<label>collapse <input type="number" name="v" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</label>
+		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?> data-submit-on-change/> collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</label>
 			<input type="submit" value="save"/>
 		</form>
-		<p><?= prefSwitch("collapse_votes", "collapse votes", "1", "0") ?></p>
 	</div>
 
 	<div class="heading">long threads:</div>

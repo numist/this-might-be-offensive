@@ -224,13 +224,12 @@ document.addEventListener("click", function(e) {
 	if(link) link.closest("[popover]").hidePopover();
 });
 
-/* an on/off pref's switch (prefSwitch() in functions.inc) saves itself:
-   submitting its form sets the pref and reloads the page, like the links
-   these replaced. without javascript the form shows a save button. */
+/* a switch with data-submit-on-change saves itself: flipping it submits
+   its form, which sets the setting and reloads the page, like the links
+   these replaced (prefSwitch() in functions.inc, the settings page). without
+   javascript the form's save button does it. */
 document.addEventListener("change", (e) => {
-	if(!e.target.matches("input[switch]")) return;
-	const form = e.target.form;
-	if(form && form.getAttribute("action") === "/offensive/setPref.php") {
-		form.requestSubmit();
+	if(e.target.matches("input[switch][data-submit-on-change]") && e.target.form) {
+		e.target.form.requestSubmit();
 	}
 });
