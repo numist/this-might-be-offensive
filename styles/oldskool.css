@@ -149,17 +149,68 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
-/* settings, email address: the fields for a new address stay hidden until
-   the "change" toggle next to the current one opens them */
-form.fieldform:has(> span [name="change_email_open"]:not(:checked)) > span ~ * {
+/* settings, account: the fields for a new email address stay hidden until
+   the "change" toggle beside the current one opens them */
+form.fieldform:has(> span > label > [name="change_email_open"]:not(:checked)) > span ~ * {
 	display: none;
+}
+
+/* settings, account: the password fields stay hidden until the "change
+   password" button opens them, and then it gives way to a "cancel" beside
+   the submit button. both are labels of one checkbox, which stays for
+   keyboards and screen readers but isn't drawn, so it works without
+   javascript. */
+form.fieldform:has(> [name="change_password_open"]) {
+	> [name="change_password_open"] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	&:has(> [name="change_password_open"]:focus-visible) label[for="change_password_open"] {
+		outline: 2px solid var(--color-link);
+		outline-offset: 2px;
+	}
+
+	&:has(> [name="change_password_open"]:not(:checked)) > span ~ *,
+	&:has(> [name="change_password_open"]:checked) > [name="change_password_open"] + span {
+		display: none;
+	}
+}
+
+/* fieldforms one after another in a box share their columns, so they read
+   as one form */
+:has(> form.fieldform + form.fieldform) {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 8px;
+
+	> * {
+		grid-column: 1 / -1;
+	}
+
+	> form.fieldform {
+		grid-template-columns: subgrid;
+	}
+}
+
+/* a value cell with no label of its own (settings' "change password") still
+   sits in the inputs column */
+form.fieldform > :not(label) + span {
+	grid-column: 2;
 }
 
 /* a control beside a read-only value matches the value's size, not a
    label's, and stands a little apart from it */
 form.fieldform > span label {
 	font-size: inherit;
-	margin-inline-start: var(--spacing-sm);
+
+	&:not(:first-child) {
+		margin-inline-start: var(--spacing-sm);
+	}
 }
 
 /* settings, keyboard navigation: one row per key binding (action, key,
