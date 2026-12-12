@@ -169,13 +169,7 @@
 
 	<div class="heading">link previews:</div>
 	<div class="bluebox">
-		<?php
-			$hoverPreviewText = me()->getPref("hover_link_previews") == 1
-				? "hate link previews on hover? turn that shit off. previews are still available via click on the &#x25A3; before the link."
-				: "want link previews on hover? enable that shit.";
-		?>
-		<p><?= $hoverPreviewText ?></p>
-		<p><?= prefSwitch("hover_link_previews", "hover previews", "1", "0") ?></p>
+		<p><?= prefSwitch("hover_link_previews", "hover previews <small>show link previews on hover.</small>", "1", "0") ?></p>
 	</div>
 
 	<div class="heading">image list:</div>
