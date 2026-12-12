@@ -55,80 +55,6 @@ let maxxerMap;
 		});
 	}
 
-	// the handle under the map: drag it, or focus it and press the up and
-	// down arrows, to trade map height for list height. the two always add
-	// up to what they started as, so more map means less list and back.
-	// the choice is kept per browser (localStorage), since it depends on
-	// the screen.
-	const SPLIT_KEY = "maxxermap-split";
-	const MIN_MAP = 120;
-	const MIN_LIST = 90;
-
-	function split(el, map) {
-		const handle = el.parentElement.querySelector(".mapsplit");
-		const layout = el.closest(".maplayout");
-		const list = layout.querySelector(".maxxerlist ol");
-		if (!handle || !list) return;
-		handle.hidden = false;
-
-		// the default split, from the stylesheet
-		const total = el.offsetHeight + parseFloat(getComputedStyle(list).maxHeight);
-
-		function set(mapHeight, save) {
-			const h = Math.round(Math.min(total - MIN_LIST, Math.max(MIN_MAP, mapHeight)));
-			layout.style.setProperty("--map-height", h + "px");
-			layout.style.setProperty("--list-height", total - h + "px");
-			layout.setAttribute("data-split", "");
-			handle.setAttribute("aria-valuenow", Math.round((h / total) * 100));
-			map.invalidateSize();
-			if (save) {
-				try {
-					localStorage.setItem(SPLIT_KEY, h / total);
-				} catch (e) {}
-			}
-		}
-
-		let saved = null;
-		try {
-			saved = parseFloat(localStorage.getItem(SPLIT_KEY));
-		} catch (e) {}
-		if (saved > 0 && saved < 1) {
-			set(saved * total, false);
-		} else {
-			handle.setAttribute("aria-valuenow", Math.round((el.offsetHeight / total) * 100));
-		}
-
-		handle.addEventListener("pointerdown", function (e) {
-			if (e.button !== 0) return;
-			e.preventDefault();
-			const startY = e.clientY;
-			const startHeight = el.offsetHeight;
-			handle.setPointerCapture(e.pointerId);
-			handle.setAttribute("data-dragging", "");
-
-			function move(e) {
-				set(startHeight + e.clientY - startY, false);
-			}
-			function up(e) {
-				handle.removeEventListener("pointermove", move);
-				handle.removeEventListener("pointerup", up);
-				handle.removeEventListener("pointercancel", up);
-				handle.removeAttribute("data-dragging");
-				set(el.offsetHeight, true);
-			}
-			handle.addEventListener("pointermove", move);
-			handle.addEventListener("pointerup", up);
-			handle.addEventListener("pointercancel", up);
-		});
-
-		handle.addEventListener("keydown", function (e) {
-			const step = { ArrowUp: -24, ArrowDown: 24 }[e.key];
-			if (!step) return;
-			e.preventDefault();
-			set(el.offsetHeight + step, true);
-		});
-	}
-
 	function makeMap(el) {
 		const map = L.map(el, {
 			worldCopyJump: true,
@@ -138,7 +64,6 @@ let maxxerMap;
 			zoomSnap: 0.5,
 		}).setView([35, -40], 2);
 		map.attributionControl.setPrefix(false);
-		split(el, map);
 		dataZoom().then(function (z) {
 			map.setMaxZoom(z + OVERZOOM);
 			protomapsL

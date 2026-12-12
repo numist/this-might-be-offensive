@@ -168,58 +168,6 @@
 	box-shadow: 0 0 0 2px white;
 }
 
-/* the handle between the map and the list (split() in maxxermap.js). its
-   padding fills the grid gaps around it, so it gives a bigger target than
-   the space it adds; JS shows it */
-.mapsplit {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	margin-block: calc(-1 * var(--spacing-sm));
-	padding-block: var(--spacing-sm);
-	cursor: row-resize;
-	touch-action: none;
-
-	&[hidden] {
-		display: none;
-	}
-
-	/* the grip */
-	&::before {
-		content: "";
-		inline-size: 3em;
-		block-size: 4px;
-		border-radius: 999px;
-		background: var(--color-brand-medium);
-	}
-
-	&:hover::before,
-	&[data-dragging]::before {
-		background: var(--color-link);
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--color-link);
-	}
-
-	/* a finger needs more to aim at */
-	@media (pointer: coarse) {
-		padding-block: var(--spacing);
-	}
-}
-
-/* once the handle has moved, the map and list take its heights */
-.maplayout[data-split] {
-	#map {
-		aspect-ratio: auto;
-		height: var(--map-height);
-	}
-
-	.maxxerlist ol {
-		max-height: var(--list-height);
-	}
-}
-
 @media (width < 800px) {
 	#map {
 		aspect-ratio: 1;
