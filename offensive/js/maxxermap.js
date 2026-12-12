@@ -85,7 +85,7 @@ let maxxerMap;
 	function view(el) {
 		const map = makeMap(el);
 		const root = el.closest(".maxxermap");
-		const rows = Array.from(root.querySelectorAll(".maxxerlist li"));
+		const rows = Array.from(root.querySelectorAll(".maxxerlist ol li"));
 		const markers = {};
 		const popup = L.popup({ maxWidth: 300 });
 		const cluster = L.markerClusterGroup({
@@ -266,7 +266,7 @@ let maxxerMap;
 
 		// the rows other than yours, for context
 		document
-			.querySelectorAll(".maxxerlist li:not([data-self])")
+			.querySelectorAll(".maxxerlist ol li:not([data-self])")
 			.forEach(function (row) {
 				L.marker(
 					[parseFloat(row.dataset.lat), parseFloat(row.dataset.lon)],

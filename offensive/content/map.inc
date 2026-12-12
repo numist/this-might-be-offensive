@@ -16,6 +16,7 @@
 		<?php
 		CSS::add("/offensive/js/vendor/leaflet-1.9.4/leaflet.css");
 		CSS::add("/offensive/js/vendor/leaflet.markercluster-1.5.3/MarkerCluster.css");
+		CSS::add("/styles/grid.css");
 		CSS::add("/styles/map.css");
 		JS::add("/offensive/js/vendor/leaflet-1.9.4/leaflet.js");
 		JS::add("/offensive/js/vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js");
@@ -41,7 +42,12 @@
 		$edit = isset($_GET['action']) && $_GET['action'] == 'edit';
 		$mine = core_getlocation(array("userid" => me()->id()));
 		$mine = count($mine) ? $mine[0] : null;
-		$near = $mine && isset($_GET['sort']) && $_GET['sort'] == 'near';
+		// name (default), recent (location most recently set or moved) or
+		// near (only for maxxers who are on the map themselves)
+		$sort = isset($_GET['sort']) ? $_GET['sort'] : 'name';
+		if(!in_array($sort, array('recent', 'near')) || ($sort == 'near' && !$mine)) {
+			$sort = 'name';
+		}
 
 		$maxxers = array();
 		foreach(core_getlocation(array()) as $loc) {
@@ -49,9 +55,13 @@
 			$loc['km'] = $mine ? mapDistance($mine, $loc) : null;
 			$maxxers[] = $loc;
 		}
-		usort($maxxers, $near
-			? fn($a, $b) => $a['km'] <=> $b['km']
-			: fn($a, $b) => strcasecmp($a['username'], $b['username']));
+		$byName = fn($a, $b) => strcasecmp($a['username'], $b['username']);
+		usort($maxxers, match($sort) {
+			'near' => fn($a, $b) => $a['km'] <=> $b['km'],
+			// timestamps are 'Y-m-d H:i:s', so they compare as strings
+			'recent' => fn($a, $b) => strcmp($b['timestamp'], $a['timestamp']) ?: $byName($a, $b),
+			default => $byName,
+		});
 
 		$map = Link::content("map");
 		?>
@@ -87,16 +97,26 @@
 					<header>
 						<input type="search" placeholder="find a maxxer" aria-label="find a maxxer" hidden>
 						<label hidden><input type="checkbox" checked> filter to current map view</label>
-						<p><?= count($maxxers) ?> maxxers seen this year<?php if($mine) { ?>. sort:
-							<?= $near ? '<a href="'.$map.'">name</a>' : '<b>name</b>' ?> ·
-							<?= $near ? '<b>near me</b>' : '<a href="'.$map.'&amp;sort=near">near me</a>' ?><?php } ?></p>
+<?php
+		$sorts = array(
+			'name' => array('name', $map),
+			'recent' => array('recently updated', $map.'&sort=recent'),
+		);
+		if($mine) $sorts['near'] = array('near me', $map.'&sort=near');
+?>
+						<div>
+							<p><?= count($maxxers) ?> maxxers seen this year</p>
+							<?= listOptions(null, null, null, $sorts, $sort) ?>
+						</div>
 					</header>
 					<ol>
 <?php foreach($maxxers as $loc) {
 		$self = $loc['userid'] == me()->id(); ?>
 						<li data-userid="<?= htmlEscape($loc['userid']) ?>" data-lat="<?= htmlEscape($loc['latitude']) ?>" data-lon="<?= htmlEscape($loc['longitude']) ?>"<?= $self ? ' data-self' : '' ?>>
 							<a href="<?= Link::user($loc['userid']) ?>" title="<?= htmlEscape($loc['username']) ?>"><?= htmlEscape($loc['username']) ?></a>
-<?php if($loc['km'] !== null) { ?>
+<?php if($sort == 'recent') { ?>
+							<time datetime="<?= htmlEscape($loc['timestamp']) ?>"><?= time_ago($loc['timestamp']) ?> ago</time>
+<?php } else if($loc['km'] !== null) { ?>
 							<span><?= $self ? 'you' : number_format($loc['km']).' km' ?></span>
 <?php } ?>
 						</li>
