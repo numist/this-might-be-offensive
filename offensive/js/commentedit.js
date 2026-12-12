@@ -241,7 +241,7 @@ const commentEdit = (function() {
 		function count() {
 			const seconds = (deadline - performance.now()) / 1000;
 			left.textContent = clock(seconds) + ' left to save';
-			// the last minute pulses (styles/theme.css)
+			// the last minute stands out (styles/theme.css)
 			left.toggleAttribute('data-ending', seconds <= 60);
 			return seconds;
 		}
