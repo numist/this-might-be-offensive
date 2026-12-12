@@ -156,9 +156,10 @@ form.fieldform:has(> span [name="change_email_open"]:not(:checked)) > span ~ * {
 }
 
 /* a control beside a read-only value matches the value's size, not a
-   label's */
+   label's, and stands a little apart from it */
 form.fieldform > span label {
 	font-size: inherit;
+	margin-inline-start: var(--spacing-sm);
 }
 
 /* settings, keyboard navigation: one row per key binding (action, key,
