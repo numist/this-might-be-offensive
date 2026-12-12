@@ -369,9 +369,10 @@ function thumbnailSizeAttr()
 // sent when the switch is off, and the switch's own v, after it, wins when
 // it's on.  with javascript, flipping the switch submits the form
 // (tmbolib.js, data-submit-on-change); without, theme.css shows a save
-// button.  $on and $off are
-// the pref's values for each state, $label names the setting, and $attrs
-// is any extra markup for the <input>.
+// button.  $on and $off are the pref's values for each state.  $label is
+// HTML naming the setting; a <small> at its end is a description, which
+// theme.css lines up under the name.  $attrs is any extra markup for the
+// <input>.
 function prefSwitch($pref, $label, $on = "1", $off = "", $attrs = "")
 {
 	$checked = me()->getPref($pref) == $on;
