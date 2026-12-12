@@ -207,21 +207,6 @@
 		</form>
 	</div>
 
-	<div class="heading" id="mentions">mention notifications:</div>
-	<div class="bluebox">
-		<?php
-			$mentionNotify = mentionNotifySettings(me()->id());
-			$canEmail = isValidEmailFormat(me()->email());
-		?>
-		<p>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</p>
-		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<input type="hidden" name="mention_notify" value="1"/>
-			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me<?= $canEmail ? " at ".htmlEscape(me()->email()) : " (add an email address below first)" ?></label>
-			<input type="submit" value="save"/>
-		</form>
-	</div>
-
 	<div class="heading">email address:</div>
 	<div class="bluebox">
 		<?php
@@ -245,6 +230,16 @@
 			<label for="change_email_password">your password:</label>
 			<input type="password" id="change_email_password" name="password" autocomplete="current-password" required/>
 			<input type="submit" value="send confirmation"/>
+		</form>
+		<?php
+			$mentionNotify = mentionNotifySettings(me()->id());
+			$canEmail = isValidEmailFormat($email);
+		?>
+		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="margin-top:var(--spacing-lg);display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<input type="hidden" name="mention_notify" value="1"/>
+			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> mention emails <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.<?= $canEmail ? "" : " add an email address above first." ?></small></label>
+			<input type="submit" value="save"/>
 		</form>
 	</div>
 
