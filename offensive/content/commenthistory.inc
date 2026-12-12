@@ -43,14 +43,27 @@
 		$activeTab = "discussions";
 		tabs();
 	?>
-	<ol class="bluebox comment_history" aria-label="versions of this comment, oldest first">
-		<?php foreach($history as $i => $version) { ?>
-			<li>
-				<div class="timestamp"><?= htmlEscape($version["timestamp"]) ?><?= $i == count($history) - 1 ? " (current)" : "" ?></div>
-				<div><?= $version["html"] ?></div>
-			</li>
-		<?php } ?>
-	</ol>
+	<div class="bluebox">
+		<p>
+			<?php if(count($history) > 1) { ?>
+				<label><input type="checkbox" switch name="show_diff" checked> show diff</label>
+			<?php } ?>
+			<a href="<?= Link::comment($comment) ?>" aria-label="close the history">×</a>
+		</p>
+		<ol class="comment_history" aria-label="versions of this comment, oldest first">
+			<?php foreach($history as $i => $version) { ?>
+				<li>
+					<div class="timestamp"><?= htmlEscape($version["timestamp"]) ?><?= $i == count($history) - 1 ? " (current)" : "" ?></div>
+					<?php if($version["diff"] !== null) { ?>
+						<div data-version="changes"><?= $version["diff"] ?></div>
+						<div data-version="text"><?= $version["html"] ?></div>
+					<?php } else { ?>
+						<div><?= $version["html"] ?></div>
+					<?php } ?>
+				</li>
+			<?php } ?>
+		</ol>
+	</div>
 </div>
 <?php
 	}

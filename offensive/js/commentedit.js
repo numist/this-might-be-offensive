@@ -328,6 +328,8 @@ const commentEdit = (function() {
 		let list = entry.querySelector(':scope > ol.comment_history');
 		if(list) {
 			list.hidden = !list.hidden;
+			// the row above it goes with it
+			list.previousElementSibling.hidden = list.hidden;
 			link.setAttribute('aria-expanded', String(!list.hidden));
 			return;
 		}
@@ -347,12 +349,48 @@ const commentEdit = (function() {
 				const time = document.createElement('div');
 				time.className = 'timestamp';
 				time.textContent = version.timestamp + (i == versions.length - 1 ? ' (current)' : '');
+				item.append(time);
+				// the first as posted. each later one as what it changed, or
+				// as its text with the toggle off (styles/theme.css)
+				if(version.diff) {
+					const changes = document.createElement('div');
+					changes.dataset.version = 'changes';
+					changes.append(parse(version.diff));
+					item.append(changes);
+				}
 				const text = document.createElement('div');
+				if(version.diff)
+					text.dataset.version = 'text';
 				text.append(parse(version.html));
-				item.append(time, text);
+				item.append(text);
 				list.append(item);
 			});
-			entry.insertBefore(list, entry.querySelector(':scope > .comment_meta'));
+			// the same row as the history page (content/commenthistory.inc):
+			// the "show diff" toggle, and a close button across from it
+			const meta = entry.querySelector(':scope > .comment_meta');
+			const row = document.createElement('p');
+			if(versions.length > 1) {
+				const label = document.createElement('label');
+				const box = document.createElement('input');
+				box.type = 'checkbox';
+				box.name = 'show_diff';
+				box.setAttribute('switch', '');
+				box.checked = true;
+				label.append(box, 'show diff');
+				row.append(label);
+			}
+			const close = document.createElement('button');
+			close.type = 'button';
+			close.className = 'linkbutton';
+			close.setAttribute('aria-label', 'close the history');
+			close.textContent = '×';
+			close.addEventListener('click', function() {
+				toggleHistory(entry, link);
+				link.focus();
+			});
+			row.append(close);
+			entry.insertBefore(row, meta);
+			entry.insertBefore(list, meta);
 			link.setAttribute('aria-expanded', 'true');
 		}).catch(function(error) {
 			// the link still goes to the history page

@@ -251,6 +251,170 @@ class Comment {
 		return $comment;
 	}
 
+	// how many steps one diff may take before it gives up and shows the whole
+	// text replaced. a few small edits to a long comment take a few thousand.
+	const DIFF_BUDGET = 200000;
+
+	/* what an edit changed, from raw text $old to raw text $new, as HTML:
+	 * word by word, with <del> for what it took out and <ins> for what it
+	 * put in. the words are escaped but not formatted (no links, quotes or
+	 * mentions), since a change can start or end inside any of those. */
+	public static function diffHTML($old, $new) {
+		// words, runs of spaces, and each punctuation mark on its own, so a
+		// comma that became a period doesn't mark the whole word changed.
+		// bytes past ascii count as word characters, so a utf-8 character
+		// is never cut in two
+		$split = '/(\s+|[^\w\s\x80-\xff])/';
+		$a = preg_split($split, $old, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+		$b = preg_split($split, $new, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+
+		$ops = self::diffOps($a, $b);
+		if($ops === null) {
+			// too different to line up within the budget: all of it changed
+			$ops = array();
+			foreach($a as $t) $ops[] = array("-", $t);
+			foreach($b as $t) $ops[] = array("+", $t);
+		}
+
+		// blocks of unchanged text and of changes, as array(kind, removed,
+		// added); an unchanged block has its text in both.
+		$blocks = array();
+		foreach($ops as $op) {
+			$kind = $op[0] === "=" ? "=" : "change";
+			if(count($blocks) == 0 || end($blocks)[0] !== $kind) {
+				$blocks[] = array($kind, "", "");
+			}
+			$last = count($blocks) - 1;
+			if($op[0] !== "+") $blocks[$last][1] .= $op[1];
+			if($op[0] !== "-") $blocks[$last][2] .= $op[1];
+		}
+
+		// a short stretch left alone between two changes is usually a
+		// coincidence ("the", "and", a space) rather than something the edit
+		// kept, and splitting the change there makes a rewrite unreadable.
+		// it joins the changes when it's shorter than half of each of them.
+		do {
+			$joined = false;
+			for($i = 1; $i < count($blocks) - 1; $i++) {
+				if($blocks[$i][0] !== "=") continue;
+				$kept = strlen(trim($blocks[$i][1]));
+				$before = max(strlen($blocks[$i - 1][1]), strlen($blocks[$i - 1][2]));
+				$after = max(strlen($blocks[$i + 1][1]), strlen($blocks[$i + 1][2]));
+				if($kept * 2 < $before && $kept * 2 < $after || $kept == 0) {
+					array_splice($blocks, $i - 1, 3, array(array("change",
+						$blocks[$i - 1][1].$blocks[$i][1].$blocks[$i + 1][1],
+						$blocks[$i - 1][2].$blocks[$i][2].$blocks[$i + 1][2])));
+					$joined = true;
+					break;
+				}
+			}
+		} while($joined);
+
+		// in a change, what it took out, then what it put in
+		$html = "";
+		foreach($blocks as $block) {
+			if($block[0] === "=") {
+				$html .= nl2br(htmlEscape($block[1]));
+				continue;
+			}
+			if($block[1] !== "") $html .= "<del>".nl2br(htmlEscape($block[1]))."</del>";
+			if($block[2] !== "") $html .= "<ins>".nl2br(htmlEscape($block[2]))."</ins>";
+		}
+		return $html;
+	}
+
+	/* the shortest edit from token list $a to $b (myers' O(ND) diff), as
+	 * array("=" | "-" | "+", token) in order, removals before additions.
+	 * null when that takes more than DIFF_BUDGET steps. */
+	private static function diffOps($a, $b) {
+		$n = count($a);
+		$m = count($b);
+
+		// the same tokens at either end need no search
+		$head = 0;
+		while($head < $n && $head < $m && $a[$head] === $b[$head]) $head++;
+		$tail = 0;
+		while($tail < $n - $head && $tail < $m - $head && $a[$n - 1 - $tail] === $b[$m - 1 - $tail]) $tail++;
+		$ma = array_slice($a, $head, $n - $head - $tail);
+		$mb = array_slice($b, $head, $m - $head - $tail);
+		$n = count($ma);
+		$m = count($mb);
+
+		// v[k] is how far along $ma the furthest path on diagonal k reaches;
+		// trace keeps each round's v to walk back along
+		$v = array(1 => 0);
+		$trace = array();
+		$steps = 0;
+		$found = $n == 0 && $m == 0;
+		for($d = 0; !$found; $d++) {
+			$trace[] = $v;
+			for($k = -$d; $k <= $d; $k += 2) {
+				if($k == -$d || ($k != $d && $v[$k - 1] < $v[$k + 1])) {
+					$x = $v[$k + 1];
+				} else {
+					$x = $v[$k - 1] + 1;
+				}
+				$y = $x - $k;
+				while($x < $n && $y < $m && $ma[$x] === $mb[$y]) {
+					$x++;
+					$y++;
+				}
+				$v[$k] = $x;
+				$steps += $d + 1;
+				if($x >= $n && $y >= $m) {
+					$found = true;
+					break;
+				}
+			}
+			if($steps > self::DIFF_BUDGET) return null;
+		}
+
+		// walk back from the end
+		$middle = array();
+		$x = $n;
+		$y = $m;
+		for($d = count($trace) - 1; $d > 0; $d--) {
+			$v = $trace[$d];
+			$k = $x - $y;
+			$prev = ($k == -$d || ($k != $d && $v[$k - 1] < $v[$k + 1])) ? $k + 1 : $k - 1;
+			$px = $v[$prev];
+			$py = $px - $prev;
+			while($x > $px && $y > $py) {
+				$middle[] = array("=", $ma[--$x]);
+				$y--;
+			}
+			if($prev == $k + 1) {
+				$middle[] = array("+", $mb[--$y]);
+			} else {
+				$middle[] = array("-", $ma[--$x]);
+			}
+		}
+		while($x > 0 && $y > 0) {
+			$middle[] = array("=", $ma[--$x]);
+			$y--;
+		}
+		$middle = array_reverse($middle);
+
+		// removals before additions within each run of changes
+		$ops = array();
+		foreach(array_slice($a, 0, $head) as $t) $ops[] = array("=", $t);
+		$removed = array();
+		$added = array();
+		foreach($middle as $op) {
+			if($op[0] === "-") $removed[] = $op;
+			else if($op[0] === "+") $added[] = $op;
+			else {
+				array_push($ops, ...$removed, ...$added);
+				$removed = array();
+				$added = array();
+				$ops[] = $op;
+			}
+		}
+		array_push($ops, ...$removed, ...$added);
+		foreach(array_slice($a, count($a) - $tail) as $t) $ops[] = array("=", $t);
+		return $ops;
+	}
+
 	/* comment text as HTML: escaped, with quotes, mentions, emphasis and
 	 * links. $id names the link previews. squelching and blocking are up to
 	 * the caller. a comment's earlier revisions go through here too. */

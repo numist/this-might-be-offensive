@@ -194,16 +194,103 @@ small {
 	}
 }
 
+/* <input type="checkbox" switch>, an on/off switch: native in safari, drawn
+	here where the browser doesn't know switch (it shows a plain checkbox).
+	the same colors either way. */
+input[switch] {
+	accent-color: var(--color-link);
+}
+
+@supports not selector(::thumb) {
+	input[type="checkbox"][switch] {
+		appearance: none;
+		position: relative;
+		flex: none;
+		inline-size: 2.4em;
+		aspect-ratio: 2 / 1;
+		margin: 0;
+		border-radius: 999px;
+		background: var(--color-brand-medium);
+		cursor: pointer;
+		transition: background-color 0.15s;
+
+		/* the knob */
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block: 2px;
+			inset-inline-start: 2px;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: white;
+			transition: translate 0.15s;
+		}
+
+		&:checked {
+			background: var(--color-link);
+
+			&::before {
+				translate: 1.2em;
+			}
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			&, &::before {
+				transition: none;
+			}
+		}
+	}
+}
+
 /* an edited comment's earlier versions, oldest first: under the comment
 	(commentedit.js) or on their own page (content/commenthistory.inc).
 	striped like the comments. */
+/* the "show diff" row and the list below it read as one unit, under one
+	rule. */
+:is(.comment_history, p:has(+ .comment_history)) {
+	border-left: 2px solid var(--color-brand-medium);
+}
+
+/* the row: "show diff" on the left, the close × on the right */
+p:has(+ .comment_history) {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing);
+	margin: var(--spacing) 0 0;
+	padding: var(--spacing-sm) var(--spacing);
+
+	&[hidden] {
+		display: none;
+	}
+
+	& + .comment_history {
+		margin-top: 0;
+	}
+
+	> .linkbutton:last-child, > a:last-child {
+		/* a bigger target than the glyph, without making the row taller */
+		margin: -0.25em -0.5em -0.25em auto;
+		padding: 0.25em 0.5em;
+		font-size: 1.4em;
+		line-height: 1;
+		text-decoration: none;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
+	}
+}
+
 .comment_history {
 	margin: var(--spacing) 0;
 	padding: 0;
 	list-style: none;
-	border-left: 2px solid var(--color-brand-medium);
-	filter: grayscale(0.7);
-	opacity: 0.6;
 
 	> li {
 		padding: var(--spacing-sm) var(--spacing);
@@ -216,6 +303,33 @@ small {
 
 	.timestamp {
 		line-height: 1.5;
+	}
+
+	/* each edit as what it changed, or with "show diff" off, as its
+		text. the toggle is the paragraph just before the list. */
+	[data-version="text"] {
+		display: none;
+	}
+
+	p:has(> label > [name=show_diff]:not(:checked)) + & {
+		[data-version="changes"] {
+			display: none;
+		}
+
+		[data-version="text"] {
+			display: block;
+		}
+	}
+
+	/* what each edit took out and put in (Comment::diffHTML()) */
+	del {
+		background: rgb(200 0 0 / 0.15);
+		text-decoration-color: rgb(160 0 0);
+	}
+
+	ins {
+		background: rgb(0 150 0 / 0.2);
+		text-decoration: none;
 	}
 }
 
@@ -309,9 +423,10 @@ small {
 	}
 }
 
-/* a > quote in a comment (Comment::blockquotes), set off by a rule like an
-	inline link preview. not the quote inside a preview of a linked comment. */
-.entry blockquote:not([popover] *) {
+/* a > quote in a comment (Comment::blockquotes) or its history page, set off
+	by a rule like an inline link preview. not the quote inside a preview of a
+	linked comment. */
+:is(.entry, .comment_history) blockquote:not([popover] *) {
 	margin: var(--spacing) 0;
 	padding-left: var(--spacing);
 	border-left: 2px solid var(--color-brand-medium);

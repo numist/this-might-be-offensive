@@ -467,7 +467,7 @@
 	 * The text of a comment over time, oldest first. The last is the current text. Only comments that were edited have more than one.
 	 *
 	 * @param id integer required The comment.
-	 * @return An array of objects with revision, timestamp (when that text was written), comment (raw text) and html.
+	 * @return An array of objects with revision, timestamp (when that text was written), comment (raw text), html, and diff (html marking what that version changed from the one before it with del and ins; null for the first).
 	 * @example id=1
 	 */
 	function api_getcommentrevisions() {
