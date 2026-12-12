@@ -88,10 +88,12 @@
 			exit;
 		}
 		
-		if(array_key_exists("submit", $_POST)) {
-			// check for post for keys
+		// key bindings. reset posts the rows too, but ignores them, so every
+		// binding goes back to its default.
+		$reset = array_key_exists("reset", $_POST);
+		if(array_key_exists("submit", $_POST) || $reset) {
 			$choices = array();
-			for($n = 0; array_key_exists("key$n", $_POST) && array_key_exists("keycode$n", $_POST); $n++) {
+			for($n = 0; !$reset && array_key_exists("key$n", $_POST) && array_key_exists("keycode$n", $_POST); $n++) {
 				// filter out invalid options
 				if($_POST["key$n"] == "noselect" || !array_key_exists($_POST["key$n"], $key_options)) {
 					continue;
@@ -282,7 +284,7 @@
 						<button type="button" class="linkbutton">add row</button>
 					</div>
 					<input id="keynav_submit" type="submit" value="Save" name="submit">
-					<p>to reset to default, delete all rows and set the last one to "<?= $key_options["noselect"] ?>".</p>
+					<p><button type="submit" name="reset" value="1" class="linkbutton">reset to defaults</button></p>
 				</center>
 			</form>
 		</div>
