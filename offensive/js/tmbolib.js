@@ -224,12 +224,26 @@ document.addEventListener("click", function(e) {
 	if(link) link.closest("[popover]").hidePopover();
 });
 
-/* a switch with data-submit-on-change saves itself: flipping it submits
-   its form, which sets the setting and reloads the page, like the links
-   these replaced (prefSwitch() in functions.inc, the settings page). without
-   javascript the form's save button does it. */
-document.addEventListener("change", (e) => {
-	if(e.target.matches("input[switch][data-submit-on-change]") && e.target.form) {
-		e.target.form.requestSubmit();
+/* a form with data-autosave saves itself in the background whenever one of
+   its controls changes (prefSwitch() in functions.inc, the settings page),
+   and theme.css hides its save button. the server answers with a redirect,
+   which isn't followed: it would only fetch the page again. if the save
+   fails, the form submits the usual way, which reloads the page with
+   whatever the server says. without javascript the save button does it. */
+document.addEventListener("change", async (e) => {
+	const form = e.target.form;
+	if(!form || !form.matches("[data-autosave]")) return;
+	if(!form.checkValidity()) {
+		form.reportValidity();
+		return;
 	}
+	const post = form.method == "post";
+	const data = new FormData(form);
+	const url = new URL(form.action);
+	if(!post) url.search = new URLSearchParams(data);
+	try {
+		const res = await fetch(url, {method: form.method, body: post ? data : null, redirect: "manual"});
+		if(res.ok || res.type == "opaqueredirect") return;
+	} catch(err) {}
+	form.requestSubmit();
 });

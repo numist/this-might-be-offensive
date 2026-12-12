@@ -169,13 +169,7 @@
 
 	<div class="heading">link previews:</div>
 	<div class="bluebox">
-		<?php
-			$hoverPreviewText = me()->getPref("hover_link_previews") == 1
-				? "hate link previews on hover? turn that shit off. previews are still available via click on the &#x25A3; before the link."
-				: "want link previews on hover? enable that shit.";
-		?>
-		<p><?= $hoverPreviewText ?></p>
-		<p><?= prefSwitch("hover_link_previews", "hover previews", "1", "0") ?></p>
+		<p><?= prefSwitch("hover_link_previews", "hover previews <small>show link previews on hover.</small>", "1", "0") ?></p>
 	</div>
 
 	<div class="heading">image list:</div>
@@ -185,7 +179,7 @@
 			$imageList = me()->getPref("index") != "thumbs" ? "text"
 			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
 		?>
-		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
 			<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
@@ -196,10 +190,9 @@
 
 	<div class="heading" id="votes">votes in threads:</div>
 	<div class="bluebox">
-		<p>comments that are only a vote pile up. collapse runs of them into one row of totals with the "collapse votes" link at the top of a thread, or here.</p>
-		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?> data-submit-on-change/> collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</label>
+			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?>/> <span>collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</span></label>
 			<input type="submit" value="save"/>
 		</form>
 	</div>
@@ -207,24 +200,9 @@
 	<div class="heading">long threads:</div>
 	<div class="bluebox">
 		<p>a link to a comment opens the thread a little before it, with the earlier comments collapsed and links to load more of them. any other link to a long thread shows that many from its start and end, half each, with the rest collapsed between them.</p>
-		<form style="text-align:center" action="/offensive/setPref.php">
+		<form style="text-align:center" action="/offensive/setPref.php" data-autosave>
 			<input type="hidden" name="p" value="comment_window"/>
 			<label>show <input type="number" name="v" min="0" value="<?= commentWindowSize() ?>" style="width:5em" aria-label="earlier comments to show"/> comments before the linked one (0 always shows the whole thread)</label>
-			<input type="submit" value="save"/>
-		</form>
-	</div>
-
-	<div class="heading" id="mentions">mention notifications:</div>
-	<div class="bluebox">
-		<?php
-			$mentionNotify = mentionNotifySettings(me()->id());
-			$canEmail = isValidEmailFormat(me()->email());
-		?>
-		<p>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</p>
-		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<input type="hidden" name="mention_notify" value="1"/>
-			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me<?= $canEmail ? " at ".htmlEscape(me()->email()) : " (add an email address below first)" ?></label>
 			<input type="submit" value="save"/>
 		</form>
 	</div>
@@ -241,18 +219,30 @@
 		?>
 		<form class="fieldform" method="post" action="<?= Link::content("settings") ?>">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<p>we’ll send a link to the new address and a notification to the old one.</p>
 			<?php if($emailResult) { ?>
 				<p role="status"><?= htmlEscape($emailResult) ?></p>
 			<?php } ?>
-			<label for="current_email">current address:</label>
-			<output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output>
+			<label for="current_email">email:</label>
+			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label><input type="checkbox" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/><span>change</span><span>cancel</span></label></span>
+			<p>we’ll send a link to the new address and a notification to the old one.</p>
 			<label for="change_email">new address:</label>
 			<input type="email" id="change_email" name="change_email" maxlength="60" autocomplete="email" required/>
 			<label for="change_email_password">your password:</label>
 			<input type="password" id="change_email_password" name="password" autocomplete="current-password" required/>
 			<input type="submit" value="send confirmation"/>
 		</form>
+		<?php
+			// mention emails need somewhere to go
+			if(isValidEmailFormat($email)) {
+				$mentionNotify = mentionNotifySettings(me()->id());
+		?>
+		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="margin-top:var(--spacing-lg);display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<input type="hidden" name="mention_notify" value="1"/>
+			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</small></label>
+			<input type="submit" value="save"/>
+		</form>
+		<?php } ?>
 	</div>
 
 	<div class="heading">keyboard navigation:</div>
