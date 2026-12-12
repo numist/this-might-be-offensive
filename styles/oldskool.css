@@ -255,6 +255,11 @@ form.fieldform > span label {
 	}
 }
 
+/* room between the rows and "add row", and between it and Save */
+#key_add {
+	margin-block: var(--spacing);
+}
+
 #content {
 	display: grid;
 	/* minmax(0, …) so a long unbroken word can't stretch the column past max-width */
