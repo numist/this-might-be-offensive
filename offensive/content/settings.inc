@@ -242,7 +242,8 @@
 		?>
 		<form id="password" class="fieldform" method="post" action="<?= Link::content("settings") ?>">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<span><label><input type="checkbox" name="change_password_open"<?= $passwordResult ? " checked" : "" ?>/><span>change password</span><span>cancel</span></label></span>
+			<input type="checkbox" id="change_password_open" name="change_password_open" aria-label="change password"<?= $passwordResult ? " checked" : "" ?>/>
+			<span><label for="change_password_open">change password</label></span>
 			<?php if($passwordResult) { ?>
 				<p role="status"><?= htmlEscape($passwordResult) ?></p>
 			<?php } ?>
@@ -255,7 +256,7 @@
 			<?php if(!$passwordResult || !isPasswordRuleError($passwordResult)) { ?>
 				<small id="new_password_rule"><?= htmlEscape(passwordRequirement()) ?></small>
 			<?php } ?>
-			<input type="submit" value="change password"/>
+			<span><label for="change_password_open">cancel</label> <input type="submit" value="change password"/></span>
 		</form>
 		<?php
 			// mention emails need somewhere to go
