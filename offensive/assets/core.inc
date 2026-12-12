@@ -611,8 +611,9 @@
 		if($row["userid"] != me()->id()) {
 			throw new Exception("that's not your comment", 403);
 		}
-		// a vote alone has no text to edit
-		if($row["comment"] === "") {
+		// a comment with no text can still have its vote changed. a tmbo or
+		// repost flag alone has nothing to edit.
+		if($row["comment"] === "" && $row["vote"] === null) {
 			throw new Exception("there's no comment to edit", 403);
 		}
 		$upload = new Upload((int)$row["fileid"]);
@@ -661,20 +662,27 @@
 		return array("id" => (int)$id,
 		             "revision" => (int)$row["revision"],
 		             "comment" => $row["comment"],
+		             "vote" => $row["vote"],
 		             "seconds" => (int)$seconds);
 	}
 
 	/*
 	 * replaces the text of the viewer's comment $args["id"] with
-	 * $args["comment"]. $args["revision"], when given, is the revision the
-	 * text was edited from: a comment saved somewhere else since is a 409.
-	 * returns the comment. the save goes through while the edit window is
-	 * open, or while the viewer's edit session (core_begineditcomment) is.
+	 * $args["comment"], and its vote with $args["vote"] ("this is good",
+	 * "this is bad" or "novote"). either can be left out to keep it. a vote
+	 * can be switched, or dropped from a comment with text, but not added to
+	 * a comment without one: that would be voting, which has its own rules
+	 * (User::canVote()). a comment without text stays without.
+	 * $args["revision"], when given, is the revision the edit was made from:
+	 * a comment saved somewhere else since is a 409. returns the comment. the
+	 * save goes through while the edit window is open, or while the viewer's
+	 * edit session (core_begineditcomment) is.
 	 */
 	function core_editcomment($args) {
 		global $link;
 		$id = check_arg("id", "integer", $args);
-		$comment = check_arg("comment", "string", $args);
+		$comment = check_arg("comment", "string", $args, false);
+		$vote = check_arg("vote", "string", $args, false, array("this is good", "this is bad", "novote"));
 		$revision = check_arg("revision", "integer", $args, false);
 		handle_errors();
 
@@ -682,17 +690,33 @@
 			throw new Exception("the site is read-only right now", 503);
 		}
 
-		$comment = trim($comment);
-		if($comment === "") {
-			throw new Exception("an edit can't empty a comment", 400);
-		}
-
 		$row = editableCommentRow($id);
 		$current = (int)$row["revision"];
 		if($revision !== false && (int)$revision != $current) {
 			throw new Exception("that comment was edited somewhere else", 409);
 		}
-		if($comment === $row["comment"]) {
+
+		if($comment === false) {
+			$comment = $row["comment"];
+		}
+		$comment = trim($comment);
+		if($row["comment"] === "" && $comment !== "") {
+			throw new Exception("a vote can't get text by editing. post a comment instead", 400);
+		}
+		if($row["comment"] !== "" && $comment === "") {
+			throw new Exception("an edit can't empty a comment", 400);
+		}
+
+		$old_vote = $row["vote"];
+		$new_vote = $vote === false ? $old_vote : ($vote === "novote" ? null : $vote);
+		if($old_vote === null && $new_vote !== null) {
+			throw new Exception("an edit can't add a vote", 400);
+		}
+		if($comment === "" && $new_vote === null) {
+			throw new Exception("a vote with no comment can be switched, not taken back", 400);
+		}
+
+		if($comment === $row["comment"] && $new_vote === $old_vote) {
 			return new Comment((int)$id);
 		}
 
@@ -711,18 +735,23 @@
 		// the text being replaced. if this save then loses, the row is at the
 		// current revision or later and history() never shows it; the save
 		// that won rewrites it with what it replaced.
-		tmbo_query("INSERT INTO offensive_comment_revisions (commentid, revision, comment, created, user_ip)
-		            VALUES ($id, $current, '".sqlEscape($row["comment"])."',
+		// the vote too, as "none" for no vote (NULL is a row from before votes
+		// could change: the same vote as the next version)
+		$old_vote_sql = $old_vote === null ? "'none'" : "'".sqlEscape($old_vote)."'";
+		tmbo_query("INSERT INTO offensive_comment_revisions (commentid, revision, comment, vote, created, user_ip)
+		            VALUES ($id, $current, '".sqlEscape($row["comment"])."', $old_vote_sql,
 		                    '".sqlEscape($row["edited_at"] ? $row["edited_at"] : $row["timestamp"])."',
 		                    ".($row["user_ip"] === null ? "NULL" : "'".sqlEscape($row["user_ip"])."'").")
-		            ON DUPLICATE KEY UPDATE comment = VALUES(comment), created = VALUES(created),
-		                                    user_ip = VALUES(user_ip)");
+		            ON DUPLICATE KEY UPDATE comment = VALUES(comment), vote = VALUES(vote),
+		                                    created = VALUES(created), user_ip = VALUES(user_ip)");
 
 		// revision = $current makes two saves of the same revision a race the
 		// database decides. a save allowed by the window checks it again, in
 		// case it closed in between.
+		$new_vote_sql = $new_vote === null ? "NULL" : "'".sqlEscape($new_vote)."'";
 		$sql = "UPDATE offensive_comments
-		        SET comment = '".sqlEscape($comment)."', revision = revision + 1, edited_at = NOW(),
+		        SET comment = '".sqlEscape($comment)."', vote = $new_vote_sql,
+		            revision = revision + 1, edited_at = NOW(),
 		            user_ip = '".sqlEscape($_SERVER['REMOTE_ADDR'])."', timestamp = timestamp
 		        WHERE id = $id AND userid = $userid AND revision = $current";
 		if($in_window) {
@@ -731,8 +760,30 @@
 				$sql .= " AND timestamp >= NOW() - INTERVAL $max_age SECOND";
 			}
 		}
+		// a changed vote changes the thread's counts with it, or neither
+		$vote_changed = $new_vote !== $old_vote;
+		if($vote_changed) {
+			tmbo_query("START TRANSACTION");
+		}
 		tmbo_query($sql);
-		if(mysqli_affected_rows($link) == 0) {
+		$saved = mysqli_affected_rows($link) > 0;
+		if($vote_changed) {
+			if($saved) {
+				// unsigned: never below 0, even if the counts were off
+				$count = function($column, $vote) use ($old_vote, $new_vote) {
+					if($old_vote === $vote) return "$column = IF($column > 0, $column - 1, 0)";
+					if($new_vote === $vote) return "$column = $column + 1";
+					return "$column = $column";
+				};
+				tmbo_query("UPDATE offensive_count_cache
+				            SET ".$count("good", "this is good").", ".$count("bad", "this is bad")."
+				            WHERE threadid = ".(int)$row["fileid"]);
+				tmbo_query("COMMIT");
+			} else {
+				tmbo_query("ROLLBACK");
+			}
+		}
+		if(!$saved) {
 			$now = tmbo_query("SELECT revision FROM offensive_comments WHERE id = $id");
 			$now = mysqli_fetch_assoc($now);
 			if($now && (int)$now["revision"] != $current) {
@@ -744,14 +795,17 @@
 		commentEditSessionEnd($id, $current);
 		Comment::forget($id);
 		$ret = new Comment($id);
-		$ret->updateMentions($row["comment"]);
+		if($comment !== $row["comment"]) {
+			$ret->updateMentions($row["comment"]);
+		}
 		publishChange("commentedit", $ret->channels(), $ret->api_data(true));
 		return $ret;
 	}
 
 	/*
-	 * the text of comment $args["id"] over time, oldest first, each as
-	 * array(revision, timestamp, comment, html, diff). diff is what that
+	 * the text and vote of comment $args["id"] over time, oldest first, each
+	 * as array(revision, timestamp, comment, vote, html, diff). vote is null
+	 * for none. html starts with the vote. diff is what that
 	 * version changed from the one before it, as html (null for the
 	 * first). the last is the current text. a squelched commenter's history is one "[ squelched ]" entry.
 	 */
@@ -773,6 +827,7 @@
 
 		$ret = array();
 		$previous = null;
+		$previous_vote = null;
 		foreach($comment->history() as $version) {
 			$html = Comment::formatHTML($version["comment"], $comment->id());
 			// what this version changed from the one before it
@@ -781,9 +836,26 @@
 				$html = "<span class='blocked'>$html</span>";
 				if($diff !== null) $diff = "<span class='blocked'>$diff</span>";
 			}
+			// the vote above the text, and in the diff what it was before
+			$vote = Comment::voteHTML($version["vote"]);
+			if($vote !== "") {
+				$html = "<div>$vote</div>$html";
+			}
+			if($diff !== null) {
+				if($version["vote"] === $previous_vote) {
+					$changed = $vote;
+				} else {
+					$was = Comment::voteHTML($previous_vote);
+					$changed = trim(($was !== "" ? "<del>$was</del> " : "").($vote !== "" ? "<ins>$vote</ins>" : ""));
+				}
+				if($changed !== "") {
+					$diff = "<div>$changed</div>$diff";
+				}
+			}
 			$version["html"] = $html;
 			$version["diff"] = $diff;
 			$previous = $version["comment"];
+			$previous_vote = $version["vote"];
 			$ret[] = $version;
 		}
 		return $ret;

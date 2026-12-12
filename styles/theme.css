@@ -346,12 +346,72 @@ p:has(+ .comment_history) {
 		display: none;
 	}
 
-	/* cancel, then save, on the right */
+	/* the vote: good, bad, and no vote for a comment with text. centered
+		on phones, beside the buttons on desktop (below) */
+	> p[role="radiogroup"] {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--spacing-sm) var(--spacing);
+	}
+
+	/* cancel, then save, on the right. before them, with javascript, the
+		time left to save */
 	> p:last-child {
 		display: flex;
 		justify-content: flex-end;
 		align-items: baseline;
-		gap: var(--spacing-sm);
+		gap: var(--spacing-lg);
+
+		> .timestamp {
+			font-weight: bold;
+			font-variant-numeric: tabular-nums;
+			/* room for the background of the last minute, so nothing moves */
+			padding: 0.2em 1em;
+			border-radius: 3px;
+			/* one fade into the last minute's colors, no loop */
+			transition: color 1s, background-color 1s;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		/* the last minute: orange on dark blue */
+		> .timestamp[data-ending] {
+			color: var(--orange);
+			background: var(--color-brand-dark);
+		}
+	}
+
+	/* on desktop the vote and the buttons share a line, under the text. the
+		notes (the time left, a save that didn't go through) go below it. */
+	@media (width >= 800px) {
+		&:has(> p[role="radiogroup"]) {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			column-gap: var(--spacing);
+
+			> * {
+				flex: 1 0 100%;
+			}
+
+			> p[role="radiogroup"] {
+				flex: 1 1 auto;
+				justify-content: flex-start;
+				order: 1;
+			}
+
+			> p:last-child {
+				flex: 0 0 auto;
+				order: 1;
+			}
+
+			> :not(textarea, p:has(> textarea), [role="radiogroup"], :last-child) {
+				order: 2;
+			}
+		}
 	}
 }
 

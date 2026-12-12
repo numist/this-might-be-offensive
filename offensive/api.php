@@ -431,7 +431,7 @@
 	 * All parameters to this function are processed via the POST method.
 	 *
 	 * @param id integer required The comment to edit.
-	 * @return An object with the comment's id, its revision (pass it to editcomment), its raw text as comment, and the seconds left to save the edit.
+	 * @return An object with the comment's id, its revision (pass it to editcomment), its raw text as comment, its vote (null for none), and the seconds left to save the edit.
 	 */
 	function api_begineditcomment() {
 		check_arg("id", "integer", $_POST);
@@ -442,20 +442,22 @@
 
 	/**
 	 * @method editcomment
-	 * Change the text of one of your own comments.
+	 * Change the text or the vote of one of your own comments.
 	 *
-	 * Accepted while the comment can still be edited (see begineditcomment), or while your edit session for it lasts. The text it replaces stays in the comment's history (getcommentrevisions). An edit can't empty a comment (400). 403 once it's too late, 409 if the comment was edited somewhere else since the revision you give.
+	 * Accepted while the comment can still be edited (see begineditcomment), or while your edit session for it lasts. The text and vote it replaces stay in the comment's history (getcommentrevisions). An edit can't empty a comment (400). 403 once it's too late, 409 if the comment was edited somewhere else since the revision you give.
 	 *
 	 * All parameters to this function are processed via the POST method.
 	 *
 	 * @param id integer required The comment to edit.
-	 * @param comment string required The new text.
+	 * @param comment string optional The new text. Leave it out to keep the text. A comment without text can't get any.
+	 * @param vote string optional "this is good", "this is bad" or "novote". Leave it out to keep the vote. A vote can be switched, or dropped from a comment with text, but not added.
 	 * @param revision integer optional The revision the new text was edited from, as begineditcomment returned it.
 	 * @return The edited comment object.
 	 */
 	function api_editcomment() {
 		check_arg("id", "integer", $_POST);
-		check_arg("comment", "string", $_POST);
+		check_arg("comment", "string", $_POST, false);
+		check_arg("vote", "string", $_POST, false, array("this is good", "this is bad", "novote"));
 		check_arg("revision", "integer", $_POST, false);
 		handle_errors();
 
@@ -467,7 +469,7 @@
 	 * The text of a comment over time, oldest first. The last is the current text. Only comments that were edited have more than one.
 	 *
 	 * @param id integer required The comment.
-	 * @return An array of objects with revision, timestamp (when that text was written), comment (raw text), html, and diff (html marking what that version changed from the one before it with del and ins; null for the first).
+	 * @return An array of objects with revision, timestamp (when that version was written), comment (raw text), vote (null for none), html (starting with the vote), and diff (html marking what that version changed from the one before it with del and ins; null for the first).
 	 * @example id=1
 	 */
 	function api_getcommentrevisions() {

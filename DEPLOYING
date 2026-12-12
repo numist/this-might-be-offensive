@@ -586,6 +586,14 @@ Setting it up, once. In this order:
 3. Add the settings above to admin/.config on both hosts. Turning it on before
    both run the code would let old code show edited text without the mark.
 
+Changing votes (2026-12-12). An edit can switch a comment's vote between good
+and bad, or drop it from a comment that has text. It can't add one. The thread's
+counts in offensive_count_cache change in the same transaction. Each revision
+keeps the vote it had, so run this migration BEFORE deploying that code, or
+every edit fails on the missing column:
+
+       mysql -u <user> -p <database> < admin/database/2026-12-12.sql
+
 The search index picks up edits on its own (search.sql adds the column it needs
 on the next sync run). Mention emails wait until a comment can't be edited any
 more, so they quote its final text.

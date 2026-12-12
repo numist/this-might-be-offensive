@@ -41,16 +41,23 @@
 		}
 
 		try {
-			if(array_key_exists("comment", $_POST)) {
-				$editText = is_string($_POST["comment"]) ? $_POST["comment"] : "";
-				if(trim($editText) === "") {
-					throw new Exception("an edit can't empty a comment", 400);
-				}
-				$saved = core_editcomment(array(
+			// the editor posts the text, the vote, or both
+			if(array_key_exists("comment", $_POST) || array_key_exists("vote", $_POST)) {
+				$args = array(
 					"id" => (int)$id,
-					"comment" => $editText,
 					"revision" => isset($_POST["revision"]) && is_intger($_POST["revision"]) ? $_POST["revision"] : ""
-				));
+				);
+				if(array_key_exists("comment", $_POST)) {
+					$editText = is_string($_POST["comment"]) ? $_POST["comment"] : "";
+					if(trim($editText) === "") {
+						throw new Exception("an edit can't empty a comment", 400);
+					}
+					$args["comment"] = $editText;
+				}
+				if(array_key_exists("vote", $_POST)) {
+					$args["vote"] = is_string($_POST["vote"]) ? $_POST["vote"] : "";
+				}
+				$saved = core_editcomment($args);
 				header("Location: ".Link::comment($saved));
 				exit;
 			}
@@ -98,7 +105,22 @@
 				<input type="hidden" name="id" value="<?= $comment->id() ?>">
 				<input type="hidden" name="revision" value="<?= (int)$editData["revision"] ?>">
 				<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>">
-				<p><textarea name="comment" rows="12" cols="64" aria-label="edit your comment"><?= htmlEscape($editText) ?></textarea></p>
+				<?php if($editData["comment"] !== "") { ?>
+					<p><textarea name="comment" rows="12" cols="64" aria-label="edit your comment"><?= htmlEscape($editText) ?></textarea></p>
+				<?php } ?>
+				<?php if($editData["vote"]) { ?>
+					<p role="radiogroup" aria-label="your vote">
+						<?php
+							// switching is always fine. taking it back only from a
+							// comment with text, or nothing would be left.
+							$choices = array("this is good" => "[ this is good ]", "this is bad" => "[ this is bad ]");
+							if($editData["comment"] !== "") $choices["novote"] = "no vote";
+							foreach($choices as $value => $label) {
+						?>
+							<label><input type="radio" name="vote" value="<?= $value ?>"<?= $value == $editData["vote"] ? " checked" : "" ?>> <?= $label ?></label>
+						<?php } ?>
+					</p>
+				<?php } ?>
 				<?php
 					// in the clock the comment times are shown in, the
 					// database's, like the edit button (comment_parts.inc)

@@ -146,32 +146,55 @@ class Comment {
 	 * the same for every viewer: whether the viewer is the author is up to
 	 * the caller. */
 	public function editSecondsLeft() {
-		if(commentEditWindow() == 0 || $this->getCommentRow("comment") === "") return 0;
+		// a comment with no text can only have its vote changed
+		if(commentEditWindow() == 0 ||
+		   ($this->getCommentRow("comment") === "" && !$this->getCommentRow("vote"))) return 0;
 		return commentEditSecondsLeft($this->getCommentRow("edit_age"),
 		                              $this->getCommentRow("edit_since_saved"));
 	}
 
 	/* the comment's text over time, oldest first, as arrays of revision,
-	 * comment (raw text) and timestamp (when that text was written). the last
-	 * is the current text. squelching is up to the caller. */
+	 * comment (raw text), vote (null for none) and timestamp (when that
+	 * version was written). the last is the current one. squelching is up to
+	 * the caller. */
 	public function history() {
 		$id = (int)$this->id();
 		$current = $this->revision();
 		$ret = array();
 		if($current > 0) {
 			// a row at or past the current revision is a save that didn't land
-			$result = tmbo_query("SELECT revision, comment, created FROM offensive_comment_revisions
+			$result = tmbo_query("SELECT revision, comment, vote, created FROM offensive_comment_revisions
 			                      WHERE commentid = $id AND revision < $current ORDER BY revision");
 			while($row = mysqli_fetch_assoc($result)) {
 				$ret[] = array("revision" => (int)$row["revision"],
 				               "comment" => $row["comment"],
+				               "vote" => $row["vote"],
 				               "timestamp" => $row["created"]);
 			}
 		}
 		$ret[] = array("revision" => $current,
 		               "comment" => $this->getCommentRow("comment"),
+		               "vote" => $this->vote(),
 		               "timestamp" => $this->modified());
+		// "none" is no vote. no vote recorded (a row from before votes could
+		// change) is the same vote as the next version.
+		for($i = count($ret) - 2; $i >= 0; $i--) {
+			if($ret[$i]["vote"] === null) {
+				$ret[$i]["vote"] = $ret[$i + 1]["vote"];
+			} else if($ret[$i]["vote"] === "none") {
+				$ret[$i]["vote"] = null;
+			}
+		}
 		return $ret;
+	}
+
+	/* a vote ("this is good", "this is bad" or null) the way a comment shows
+	 * it beside its author (commentVotes() in templates/comment_parts.inc),
+	 * or "" for none. */
+	public static function voteHTML($vote) {
+		if($vote !== "this is good" && $vote !== "this is bad") return "";
+		$class = $vote == "this is good" ? "good" : "bad";
+		return "<span class=\"comment_votes\"><span class=\"vote $class\"><span>[ $vote ]</span></span></span>";
 	}
 	
 	public function exists() {
