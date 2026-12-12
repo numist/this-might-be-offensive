@@ -2,7 +2,9 @@
 /* keyboard shortcut preferences (key_next, key_good and the rest of
  * $key_options in offensive/data/keynav.inc).
  *
- * each is stored as a PHP-serialized array of ints, one key code per binding:
+ * each is stored as a PHP-serialized array of ints, one key code per binding
+ * (settings.inc stored them as digit strings until August 2026, and those are
+ * still read):
  * the low byte is the key code and the bits above it are the KEY_* modifier
  * flags. the format stays serialized so API clients that read these prefs keep
  * working.
@@ -38,6 +40,8 @@ function keyPrefDecode($value)
 
 	$out = array();
 	foreach($codes as $code) {
+		// older prefs hold digit strings ("83"), not ints.
+		if(is_string($code) && ctype_digit($code) && strlen($code) <= 5) $code = (int)$code;
 		if(!is_int($code) || $code < 0 || $code > KEY_PREF_MAX_CODE) return null;
 		$out[] = $code;
 	}
