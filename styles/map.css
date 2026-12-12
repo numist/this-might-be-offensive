@@ -59,6 +59,12 @@
 		   the list can't follow the map */
 		label {
 			font-weight: bold;
+
+			/* oldskool.css lays out a label holding a switch as inline-flex,
+			   which would beat the hidden attribute */
+			&[hidden] {
+				display: none;
+			}
 		}
 
 		/* the count, with the sort menu (listOptions() in functions.inc)

@@ -96,7 +96,7 @@
 				<section class="maxxerlist" aria-label="maxxers on the map">
 					<header>
 						<input type="search" placeholder="find a maxxer" aria-label="find a maxxer" hidden>
-						<label hidden><input type="checkbox" checked> filter to current map view</label>
+						<label hidden><input type="checkbox" switch checked> filter to current map view</label>
 <?php
 		$sorts = array(
 			'name' => array('name', $map),
