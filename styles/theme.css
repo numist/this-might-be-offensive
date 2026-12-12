@@ -191,6 +191,13 @@ small {
 	& > form.comment_edit button {
 		font-size: 0.875em;
 		font-variant-numeric: tabular-nums;
+
+		/* the countdown is muted like "edited" and the time beside it,
+			without the button's underline */
+		.timestamp {
+			display: inline-block;
+			margin-left: 0.3em;
+		}
 	}
 }
 

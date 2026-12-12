@@ -107,10 +107,12 @@ const commentEdit = (function() {
 		if(!form)
 			form = makeEditForm(entry);
 		const button = form.querySelector('button');
-		button.textContent = 'edit (';
+		// the countdown looks like the times beside it (styles/theme.css)
+		button.textContent = 'edit';
 		const time = document.createElement('span');
+		time.className = 'timestamp';
 		time.setAttribute('aria-hidden', 'true');
-		button.append(time, ')');
+		button.append(time);
 		if(entry.editDeadline === undefined)
 			entry.editDeadline = performance.now() + seconds * 1000;
 		delete entry.editMinutes;
@@ -134,7 +136,7 @@ const commentEdit = (function() {
 				return;
 			}
 			const button = form.querySelector('button');
-			button.querySelector('span').textContent = clock(left);
+			button.querySelector('span').textContent = '(' + clock(left) + ')';
 			// a screen reader hears the minutes, not every second
 			const minutes = Math.ceil(left / 60);
 			if(entry.editMinutes !== minutes) {
