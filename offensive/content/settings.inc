@@ -162,8 +162,9 @@
 	?>
 	<div class="heading">browsing filters:</div>
 	<div class="bluebox">
-		<p>use the nsfw and tmbo filters to block images that are not safe for work or potentially offensive.  <br />use the bad filter if you trust the judgement of your fellow maxxers.  10 [this is bad] votes and a ratio of 9 bad for every [this is good] causes the bad filter to activate.</p>
-		<p><?= prefSwitch("hide_nsfw", "nsfw filter") ?> <?= prefSwitch("hide_tmbo", "tmbo filter") ?> <?= prefSwitch("hide_bad", "bad filter") ?></p>
+		<p><?= prefSwitch("hide_nsfw", "nsfw filter") ?><br/>hide images tagged not safe for work.</p>
+		<p><?= prefSwitch("hide_tmbo", "tmbo filter") ?><br/>hide images tagged as maybe offensive.</p>
+		<p><?= prefSwitch("hide_bad", "bad filter") ?><br/>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</p>
 	</div>
 
 	<div class="heading">link previews:</div>
