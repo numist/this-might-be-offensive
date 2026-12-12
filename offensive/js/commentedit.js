@@ -11,6 +11,8 @@
  *   content/editcomment.inc). here it opens an editor in place instead.
  *   opening it starts an edit session on the server, and a save is accepted
  *   until the session ends, even after the countdown reached 0.
+ * - the editor changes the text, the vote, or both. a comment with no text
+ *   only gets the vote.
  * - the "edited" link opens the comment's earlier versions under it.
  *
  * comments.inc passes edits that come in over the realtime socket to
@@ -170,12 +172,38 @@ const commentEdit = (function() {
 		const form = document.createElement('form');
 		form.className = 'comment_editor';
 		form.dataset.revision = data.revision;
+		// a comment with no text only gets the vote (content/editcomment.inc)
 		// no data-draft: an edit draft would be stale long before it came back
-		const textarea = document.createElement('textarea');
-		textarea.name = 'comment';
-		textarea.rows = 6;
-		textarea.setAttribute('aria-label', 'edit your comment');
-		textarea.value = data.comment;
+		let textarea = null;
+		if(data.comment !== '') {
+			textarea = document.createElement('textarea');
+			textarea.name = 'comment';
+			textarea.rows = 6;
+			textarea.setAttribute('aria-label', 'edit your comment');
+			textarea.value = data.comment;
+			form.append(textarea);
+		}
+		// switching is always fine. taking it back only from a comment with
+		// text, or nothing would be left.
+		if(data.vote) {
+			const votes = document.createElement('p');
+			votes.setAttribute('role', 'radiogroup');
+			votes.setAttribute('aria-label', 'your vote');
+			const choices = [['this is good', '[ this is good ]'], ['this is bad', '[ this is bad ]']];
+			if(textarea)
+				choices.push(['novote', 'no vote']);
+			choices.forEach(function(choice) {
+				const label = document.createElement('label');
+				const radio = document.createElement('input');
+				radio.type = 'radio';
+				radio.name = 'vote';
+				radio.value = choice[0];
+				radio.checked = choice[0] == data.vote;
+				label.append(radio, ' ' + choice[1]);
+				votes.append(label, ' ');
+			});
+			form.append(votes);
+		}
 		const note = document.createElement('p');
 		note.className = 'note';
 		note.setAttribute('role', 'status');
@@ -188,15 +216,19 @@ const commentEdit = (function() {
 		cancel.className = 'linkbutton';
 		cancel.textContent = 'cancel';
 		buttons.append(cancel, save);
-		form.append(textarea, note, buttons);
+		form.append(note, buttons);
 		body.hidden = true;
 		entry.insertBefore(form, meta);
 		const editButton = editForm(entry);
 		if(editButton)
 			editButton.hidden = true;
 
-		textarea.focus();
-		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+		if(textarea) {
+			textarea.focus();
+			textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+		} else {
+			form.querySelector('input[name=vote]:checked').focus();
+		}
 
 		// no countdown while typing: ten minutes is plenty, and a ticking
 		// clock would only rush people. a note in the last minute.
@@ -237,13 +269,15 @@ const commentEdit = (function() {
 				if(moveToCommentForm(textarea.value))
 					close();
 			});
-			note.append(move);
+			// a vote alone has no text to move
+			if(textarea)
+				note.append(move);
 			save.disabled = true;
 		}
 
 		cancel.addEventListener('click', close);
 
-		textarea.addEventListener('keydown', function(e) {
+		form.addEventListener('keydown', function(e) {
 			if(e.key == 'Escape') {
 				e.preventDefault();
 				close();
@@ -259,12 +293,13 @@ const commentEdit = (function() {
 				return;
 			save.disabled = true;
 			note.textContent = 'saving…';
-			post('editcomment', {
-				id: entry.id,
-				comment: textarea.value,
-				revision: form.dataset.revision,
-				html: 1
-			}).then(function(comment) {
+			const params = { id: entry.id, revision: form.dataset.revision, html: 1 };
+			if(textarea)
+				params.comment = textarea.value;
+			const vote = form.querySelector('input[name=vote]:checked');
+			if(vote)
+				params.vote = vote.value;
+			post('editcomment', params).then(function(comment) {
 				// not tmbo:commentposted: that's for the new comment box's draft
 				clearInterval(sessionTimer);
 				form.remove();
@@ -432,10 +467,33 @@ const commentEdit = (function() {
 		if(meta && edited)
 			meta.insertBefore(edited, meta.lastElementChild);
 
-		// the old history is out of date
+		// a changed vote. its tooltip had the running totals up to it, which
+		// are off by one now, so the new one has none. an edit can't add a
+		// vote, only switch or drop one.
+		['tig', 'tib'].forEach(function(name) {
+			entry.classList.toggle(name, fresh.classList.contains(name));
+		});
+		const vote = meta && meta.querySelector('.comment_votes > .vote:is(.good, .bad)');
+		if(vote) {
+			const now = fresh.querySelector('.comment_meta .comment_votes > .vote:is(.good, .bad)');
+			if(!now) {
+				const votes = vote.parentElement;
+				vote.remove();
+				if(!votes.querySelector('.vote'))
+					votes.remove();
+			} else if(now.className != vote.className) {
+				now.removeAttribute('title');
+				vote.replaceWith(now);
+			}
+		}
+
+		// the old history is out of date, and the row above it goes too
 		const history = entry.querySelector(':scope > ol.comment_history');
-		if(history)
+		if(history) {
+			if(history.previousElementSibling && history.previousElementSibling.matches('p'))
+				history.previousElementSibling.remove();
 			history.remove();
+		}
 
 		// a save starts a new window, and its countdown starts over
 		if(fresh.dataset.editSeconds)

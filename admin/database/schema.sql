@@ -189,6 +189,7 @@ CREATE TABLE `offensive_comment_revisions` (
   `commentid` int(11) NOT NULL,
   `revision` smallint(5) unsigned NOT NULL,
   `comment` text NOT NULL,
+  `vote` enum('this is good','this is bad','none') DEFAULT NULL,
   `created` timestamp NULL DEFAULT NULL,
   `user_ip` varchar(45) DEFAULT NULL,
   PRIMARY KEY (`id`),

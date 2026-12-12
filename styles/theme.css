@@ -346,6 +346,13 @@ p:has(+ .comment_history) {
 		display: none;
 	}
 
+	/* the vote: good, bad, and no vote for a comment with text */
+	> p[role="radiogroup"] {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm) var(--spacing);
+	}
+
 	/* cancel, then save, on the right */
 	> p:last-child {
 		display: flex;
