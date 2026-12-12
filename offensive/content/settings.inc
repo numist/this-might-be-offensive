@@ -222,7 +222,7 @@
 			<?php if($emailResult) { ?>
 				<p role="status"><?= htmlEscape($emailResult) ?></p>
 			<?php } ?>
-			<label for="current_email">current address:</label>
+			<label for="current_email">email:</label>
 			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label><input type="checkbox" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/><span>change</span><span>cancel</span></label></span>
 			<p>we’ll send a link to the new address and a notification to the old one.</p>
 			<label for="change_email">new address:</label>
