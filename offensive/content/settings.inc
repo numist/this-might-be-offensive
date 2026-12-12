@@ -242,8 +242,7 @@
 		?>
 		<form id="password" class="fieldform" method="post" action="<?= Link::content("settings") ?>">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<label for="change_password_open">password:</label>
-			<span><label><input type="checkbox" id="change_password_open" name="change_password_open" aria-label="change your password"<?= $passwordResult ? " checked" : "" ?>/><span>change</span><span>cancel</span></label></span>
+			<span><label><input type="checkbox" name="change_password_open"<?= $passwordResult ? " checked" : "" ?>/><span>change password</span><span>cancel</span></label></span>
 			<?php if($passwordResult) { ?>
 				<p role="status"><?= htmlEscape($passwordResult) ?></p>
 			<?php } ?>

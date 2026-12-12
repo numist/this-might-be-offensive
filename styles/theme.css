@@ -915,14 +915,18 @@ p:has(+ .comment_history) {
 }
 
 /* a toggle in the tmbo style: link-like text that says what clicking it will
-	do.  the checkbox stays for keyboards and screen readers (its aria-label
-	names it, and checked says whether previews are showing) but isn't drawn. */
+	do. the checkbox stays for keyboards and screen readers (its aria-label
+	names it, and checked says whether previews are showing) but isn't drawn.
+	"change password" is drawn as a button instead (forms.css). */
 label:has(> input:is([name="link_previews"], [name="collapse_votes"], [name="change_email_open"], [name="change_password_open"])) {
-	color: var(--color-link);
-	font-weight: normal;
-	text-decoration: underline;
 	white-space: nowrap;
 	cursor: pointer;
+
+	&:not(:has(> [name="change_password_open"])) {
+		color: var(--color-link);
+		font-weight: normal;
+		text-decoration: underline;
+	}
 
 	&:has(> input:focus-visible) {
 		outline: 2px solid var(--color-link);

@@ -1,7 +1,10 @@
 /* buttons that open a popover (the tab bar menus, link previews, collapsed vote
-   totals) and .linkbutton look like links or icons, not buttons */
+   totals) and .linkbutton look like links or icons, not buttons. settings'
+   "change password" is a checkbox toggle (theme.css) drawn as a button; :is()
+   keeps a browser without :has() from dropping the whole rule. */
 a.button.button, button:not([popovertarget], .linkbutton), input[type=submit],
-input[type=file]::file-selector-button, select {
+input[type=file]::file-selector-button, select,
+:is(label:has(> [name="change_password_open"])) {
 	appearance: none;
 	border: none;
 	padding: 0.5em 1em;

@@ -171,6 +171,12 @@ form.fieldform:has(> span > label > [name^="change_"][name$="_open"]:not(:checke
 	}
 }
 
+/* a value cell with no label of its own (settings' "change password") still
+   sits in the inputs column */
+form.fieldform > :not(label) + span {
+	grid-column: 2;
+}
+
 /* a control beside a read-only value matches the value's size, not a
    label's, and stands a little apart from it */
 form.fieldform > span label {
