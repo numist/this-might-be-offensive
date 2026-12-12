@@ -368,6 +368,12 @@ p:has(+ .comment_history) {
 			/* room for the background of the last minute, so nothing moves */
 			padding: 0.2em 1em;
 			border-radius: 3px;
+			/* one fade into the last minute's colors, no loop */
+			transition: color 1s, background-color 1s;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
 		}
 
 		/* the last minute: bold orange on dark blue */
