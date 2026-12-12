@@ -359,11 +359,16 @@ p:has(+ .comment_history) {
 		time left to save */
 	> p:last-child {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: flex-end;
 		align-items: baseline;
-		gap: var(--spacing-lg);
+		gap: var(--spacing-sm) var(--spacing-lg);
 
 		> .timestamp {
+			/* the size of cancel beside it, not the author line's 10px. on
+				a narrow phone it gets its own line rather than wrapping. */
+			font-size: inherit;
+			white-space: nowrap;
 			font-weight: bold;
 			font-variant-numeric: tabular-nums;
 			/* room for the background of the last minute, so nothing moves */
