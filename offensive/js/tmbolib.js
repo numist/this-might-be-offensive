@@ -223,3 +223,13 @@ document.addEventListener("click", function(e) {
 	var link = e.target.closest("#commentList [popover] a[href^='#']");
 	if(link) link.closest("[popover]").hidePopover();
 });
+
+/* a switch with data-submit-on-change saves itself: flipping it submits
+   its form, which sets the setting and reloads the page, like the links
+   these replaced (prefSwitch() in functions.inc, the settings page). without
+   javascript the form's save button does it. */
+document.addEventListener("change", (e) => {
+	if(e.target.matches("input[switch][data-submit-on-change]") && e.target.form) {
+		e.target.form.requestSubmit();
+	}
+});

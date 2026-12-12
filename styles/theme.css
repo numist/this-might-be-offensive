@@ -194,6 +194,31 @@ small {
 	}
 }
 
+/* an on/off pref's switch (prefSwitch() in functions.inc) sits inline, like
+	the link it replaced.  its save button is for browsers without
+	javascript: with it, flipping the switch submits the form (tmbolib.js). */
+form[action="/offensive/setPref.php"]:has(> label > [switch]) {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	vertical-align: middle;
+
+	/* a row of them, like the filters */
+	& + & {
+		margin-inline-start: var(--spacing);
+	}
+
+	> label {
+		white-space: nowrap;
+	}
+
+	@media (scripting: enabled) {
+		> button {
+			display: none;
+		}
+	}
+}
+
 /* <input type="checkbox" switch>, an on/off switch: native in safari, drawn
 	here where the browser doesn't know switch (it shows a plain checkbox).
 	the same colors either way. */
@@ -237,6 +262,11 @@ input[switch] {
 		&:focus-visible {
 			outline: 2px solid var(--color-link);
 			outline-offset: 2px;
+		}
+
+		&:disabled {
+			opacity: 0.5;
+			cursor: default;
 		}
 
 		@media (prefers-reduced-motion: reduce) {
