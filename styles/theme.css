@@ -333,6 +333,12 @@ p:has(+ .comment_history) {
 	}
 }
 
+@keyframes comment-editor-ending {
+	50% {
+		opacity: 0.2;
+	}
+}
+
 /* the comment editor: in place (commentedit.js) or on its own page
 	(content/editcomment.inc). the note under it is for the last minute of an
 	edit session or a save that didn't go through. */
@@ -365,6 +371,15 @@ p:has(+ .comment_history) {
 
 		> .timestamp {
 			font-variant-numeric: tabular-nums;
+		}
+
+		/* the last minute fades in and out */
+		> .timestamp[data-ending] {
+			animation: comment-editor-ending 2s ease-in-out infinite;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: none;
+			}
 		}
 	}
 
