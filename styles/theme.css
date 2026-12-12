@@ -210,6 +210,20 @@ form[action="/offensive/setPref.php"]:has(> label > [switch]) {
 
 	> label {
 		white-space: nowrap;
+
+		/* a description under the name, lined up with it: the switch in
+			the first column, the name and the <small> in the second */
+		&:has(> small) {
+			display: inline-grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			row-gap: var(--spacing-xs);
+
+			> small {
+				grid-column: 2;
+				font-weight: normal;
+				white-space: normal;
+			}
+		}
 	}
 
 	@media (scripting: enabled) {
