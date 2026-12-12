@@ -232,15 +232,17 @@
 			<input type="submit" value="send confirmation"/>
 		</form>
 		<?php
-			$mentionNotify = mentionNotifySettings(me()->id());
-			$canEmail = isValidEmailFormat($email);
+			// mention emails need somewhere to go
+			if(isValidEmailFormat($email)) {
+				$mentionNotify = mentionNotifySettings(me()->id());
 		?>
 		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="margin-top:var(--spacing-lg);display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<input type="hidden" name="mention_notify" value="1"/>
-			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.<?= $canEmail ? "" : " add an email address above first." ?></small></label>
+			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</small></label>
 			<input type="submit" value="save"/>
 		</form>
+		<?php } ?>
 	</div>
 
 	<div class="heading">keyboard navigation:</div>
