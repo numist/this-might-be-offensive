@@ -44,6 +44,8 @@ $key_defaults = array(
 	"key_bad" => array(109 | KEY_META_AWARE, // - (numpad)
 	                   189 | KEY_META_AWARE), // -
 	
+	"key_subscribe" => array(83 | KEY_META_AWARE), // s
+	
 	"key_quick" => array(81 | KEY_META_AWARE), // q
 	
 	"key_random" => array(191 | KEY_META_AWARE | KEY_SHIFT) // ?
