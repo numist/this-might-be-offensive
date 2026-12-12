@@ -335,7 +335,8 @@ p:has(+ .comment_history) {
 
 @keyframes comment-editor-ending {
 	50% {
-		opacity: 0.2;
+		color: var(--orange);
+		background: var(--color-brand-dark);
 	}
 }
 
@@ -371,9 +372,12 @@ p:has(+ .comment_history) {
 
 		> .timestamp {
 			font-variant-numeric: tabular-nums;
+			/* room for the background of the last minute, so nothing moves */
+			padding: 0.2em 0.5em;
+			border-radius: 3px;
 		}
 
-		/* the last minute fades in and out */
+		/* the last minute pulses from muted to orange on dark blue */
 		> .timestamp[data-ending] {
 			animation: comment-editor-ending 2s ease-in-out infinite;
 
