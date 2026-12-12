@@ -219,12 +219,12 @@
 		?>
 		<form class="fieldform" method="post" action="<?= Link::content("settings") ?>">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<p>we’ll send a link to the new address and a notification to the old one.</p>
 			<?php if($emailResult) { ?>
 				<p role="status"><?= htmlEscape($emailResult) ?></p>
 			<?php } ?>
 			<label for="current_email">current address:</label>
-			<output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output>
+			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label><input type="checkbox" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/><span>change</span><span>cancel</span></label></span>
+			<p>we’ll send a link to the new address and a notification to the old one.</p>
 			<label for="change_email">new address:</label>
 			<input type="email" id="change_email" name="change_email" maxlength="60" autocomplete="email" required/>
 			<label for="change_email_password">your password:</label>
