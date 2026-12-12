@@ -149,17 +149,36 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
-/* settings, email address: the fields for a new address stay hidden until
-   the "change" toggle next to the current one opens them */
-form.fieldform:has(> span [name="change_email_open"]:not(:checked)) > span ~ * {
+/* settings, account: the fields for a new email address or password stay
+   hidden until the "change" toggle in the row above them opens them */
+form.fieldform:has(> span > label > [name^="change_"][name$="_open"]:not(:checked)) > span ~ * {
 	display: none;
+}
+
+/* fieldforms one after another in a box share their columns, so they read
+   as one form */
+:has(> form.fieldform + form.fieldform) {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 8px;
+
+	> * {
+		grid-column: 1 / -1;
+	}
+
+	> form.fieldform {
+		grid-template-columns: subgrid;
+	}
 }
 
 /* a control beside a read-only value matches the value's size, not a
    label's, and stands a little apart from it */
 form.fieldform > span label {
 	font-size: inherit;
-	margin-inline-start: var(--spacing-sm);
+
+	&:not(:first-child) {
+		margin-inline-start: var(--spacing-sm);
+	}
 }
 
 /* settings, keyboard navigation: one row per key binding (action, key,

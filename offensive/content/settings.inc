@@ -209,7 +209,7 @@
 		</form>
 	</div>
 
-	<div class="heading">email address:</div>
+	<div class="heading">account:</div>
 	<div class="bluebox">
 		<?php
 			$emailResult = null;
@@ -221,17 +221,42 @@
 		?>
 		<form class="fieldform" method="post" action="<?= Link::content("settings") ?>">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label for="current_email">email:</label>
+			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label><input type="checkbox" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/><span>change</span><span>cancel</span></label></span>
 			<?php if($emailResult) { ?>
 				<p role="status"><?= htmlEscape($emailResult) ?></p>
 			<?php } ?>
-			<label for="current_email">email:</label>
-			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label><input type="checkbox" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/><span>change</span><span>cancel</span></label></span>
 			<p>we’ll send a link to the new address and a notification to the old one.</p>
 			<label for="change_email">new address:</label>
 			<input type="email" id="change_email" name="change_email" maxlength="60" autocomplete="email" required/>
 			<label for="change_email_password">your password:</label>
 			<input type="password" id="change_email_password" name="password" autocomplete="current-password" required/>
 			<input type="submit" value="send confirmation"/>
+		</form>
+		<?php
+			$passwordResult = null;
+			if(array_key_exists("password_change_result", $_SESSION)) {
+				$passwordResult = $_SESSION['password_change_result'];
+				unset($_SESSION['password_change_result']);
+			}
+		?>
+		<form id="password" class="fieldform" method="post" action="<?= Link::content("settings") ?>">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label for="change_password_open">password:</label>
+			<span><label><input type="checkbox" id="change_password_open" name="change_password_open" aria-label="change your password"<?= $passwordResult ? " checked" : "" ?>/><span>change</span><span>cancel</span></label></span>
+			<?php if($passwordResult) { ?>
+				<p role="status"><?= htmlEscape($passwordResult) ?></p>
+			<?php } ?>
+			<label for="current_password">current password:</label>
+			<input type="password" id="current_password" name="password" autocomplete="current-password" required/>
+			<label for="new_password">new password:</label>
+			<input type="password" id="new_password" name="new_password" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="new_password_rule" required/>
+			<label for="new_password2">new password again:</label>
+			<input type="password" id="new_password2" name="new_password2" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="new_password_rule" required/>
+			<?php if(!$passwordResult || !isPasswordRuleError($passwordResult)) { ?>
+				<small id="new_password_rule"><?= htmlEscape(passwordRequirement()) ?></small>
+			<?php } ?>
+			<input type="submit" value="change password"/>
 		</form>
 		<?php
 			// mention emails need somewhere to go
@@ -318,32 +343,6 @@
 			</div>
 	</div>
 
-	<div class="heading" id="password">password:</div>
-	<div class="bluebox">
-		<?php
-			$passwordResult = null;
-			if(array_key_exists("password_change_result", $_SESSION)) {
-				$passwordResult = $_SESSION['password_change_result'];
-				unset($_SESSION['password_change_result']);
-			}
-		?>
-		<form class="fieldform" method="post" action="<?= Link::content("settings") ?>">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<?php if($passwordResult) { ?>
-				<p role="status"><?= htmlEscape($passwordResult) ?></p>
-			<?php } ?>
-			<label for="current_password">current password:</label>
-			<input type="password" id="current_password" name="password" autocomplete="current-password" required/>
-			<label for="new_password">new password:</label>
-			<input type="password" id="new_password" name="new_password" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="new_password_rule" required/>
-			<label for="new_password2">new password again:</label>
-			<input type="password" id="new_password2" name="new_password2" minlength="<?= PASSWORD_MIN_LENGTH ?>" autocomplete="new-password" aria-describedby="new_password_rule" required/>
-			<?php if(!$passwordResult || !isPasswordRuleError($passwordResult)) { ?>
-				<small id="new_password_rule"><?= htmlEscape(passwordRequirement()) ?></small>
-			<?php } ?>
-			<input type="submit" value="change password"/>
-		</form>
-	</div>
 </div>
 <?php
 	}
