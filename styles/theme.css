@@ -358,7 +358,36 @@ p:has(+ .comment_history) {
 		display: flex;
 		justify-content: flex-end;
 		align-items: baseline;
-		gap: var(--spacing-sm);
+		gap: var(--spacing-lg);
+	}
+
+	/* on desktop the vote and the buttons share a line, under the text. the
+		notes (the time left, a save that didn't go through) go below it. */
+	@media (width >= 800px) {
+		&:has(> p[role="radiogroup"]) {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			column-gap: var(--spacing);
+
+			> * {
+				flex: 1 0 100%;
+			}
+
+			> p[role="radiogroup"] {
+				flex: 1 1 auto;
+				order: 1;
+			}
+
+			> p:last-child {
+				flex: 0 0 auto;
+				order: 1;
+			}
+
+			> :not(textarea, p:has(> textarea), [role="radiogroup"], :last-child) {
+				order: 2;
+			}
+		}
 	}
 }
 
