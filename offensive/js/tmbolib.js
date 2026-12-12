@@ -223,3 +223,14 @@ document.addEventListener("click", function(e) {
 	var link = e.target.closest("#commentList [popover] a[href^='#']");
 	if(link) link.closest("[popover]").hidePopover();
 });
+
+/* an on/off pref's switch (prefSwitch() in functions.inc) saves itself:
+   submitting its form sets the pref and reloads the page, like the links
+   these replaced. without javascript the form shows a save button. */
+document.addEventListener("change", (e) => {
+	if(!e.target.matches("input[switch]")) return;
+	const form = e.target.form;
+	if(form && form.getAttribute("action") === "/offensive/setPref.php") {
+		form.requestSubmit();
+	}
+});

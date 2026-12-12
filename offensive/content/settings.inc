@@ -146,31 +146,7 @@
 	<div class="heading">browsing filters:</div>
 	<div class="bluebox">
 		<p>use the nsfw and tmbo filters to block images that are not safe for work or potentially offensive.  <br />use the bad filter if you trust the judgement of your fellow maxxers.  10 [this is bad] votes and a ratio of 9 bad for every [this is good] causes the bad filter to activate.</p>
-		<div style="text-align:center">
-			<span><?php
-				if(me()->getPref("hide_nsfw") == 1) { ?>
-					<a href="<?= Link::setPref("hide_nsfw", "") ?>">turn nsfw filter off</a>
-				<?php } else { ?>
-					<a href="<?= Link::setPref("hide_nsfw", 1) ?>">turn nsfw filter on</a>
-				<?php } ?>
-			</span>
-						
-			<span style="margin-left:48px;"><?php
-				if(me()->getPref("hide_tmbo") == 1) { ?>
-					<a href="<?= Link::setPref("hide_tmbo", "") ?>">turn tmbo filter off</a>
-				<?php } else { ?>
-					<a href="<?= Link::setPref("hide_tmbo", 1) ?>">turn tmbo filter on</a>
-				<?php } ?>
-			</span>
-			
-			<span style="margin-left:48px;"><?php
-				if(me()->getPref("hide_bad") == 1) { ?>
-					<a href="<?= Link::setPref("hide_bad", "") ?>">turn bad filter off</a>
-				<?php } else { ?>
-					<a href="<?= Link::setPref("hide_bad", 1) ?>">turn bad filter on</a>
-				<?php } ?>
-			</span>
-		</div>
+		<p><?= prefSwitch("hide_nsfw", "nsfw filter") ?> <?= prefSwitch("hide_tmbo", "tmbo filter") ?> <?= prefSwitch("hide_bad", "bad filter") ?></p>
 	</div>
 
 	<div class="heading">link previews:</div>
@@ -181,13 +157,7 @@
 				: "want link previews on hover? enable that shit.";
 		?>
 		<p><?= $hoverPreviewText ?></p>
-		<div style="text-align:center"><?php
-			if(me()->getPref("hover_link_previews") == 1) { ?>
-				<a href="<?= Link::setPref("hover_link_previews", 0) ?>">turn hover previews off</a>
-			<?php } else { ?>
-				<a href="<?= Link::setPref("hover_link_previews", 1) ?>">turn hover previews on</a>
-			<?php } ?>
-		</div>
+		<p><?= prefSwitch("hover_link_previews", "hover previews", "1", "0") ?></p>
 	</div>
 
 	<div class="heading">image list:</div>
@@ -214,13 +184,7 @@
 			<label>collapse <input type="number" name="v" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</label>
 			<input type="submit" value="save"/>
 		</form>
-		<div style="text-align:center"><?php
-			if(me()->getPref("collapse_votes") == 1) { ?>
-				<a href="<?= Link::setPref("collapse_votes", 0) ?>">turn collapsing off</a>
-			<?php } else { ?>
-				<a href="<?= Link::setPref("collapse_votes", 1) ?>">turn collapsing on</a>
-			<?php } ?>
-		</div>
+		<p><?= prefSwitch("collapse_votes", "collapse votes", "1", "0") ?></p>
 	</div>
 
 	<div class="heading">long threads:</div>
@@ -243,7 +207,7 @@
 		<form action="<?= Link::content("settings") ?>" method="POST" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<input type="hidden" name="mention_notify" value="1"/>
-			<label><input type="checkbox" name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me<?= $canEmail ? " at ".htmlEscape(me()->email()) : " (add an email address below first)" ?></label>
+			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?><?= $canEmail ? "" : " disabled" ?>/> email me<?= $canEmail ? " at ".htmlEscape(me()->email()) : " (add an email address below first)" ?></label>
 			<input type="submit" value="save"/>
 		</form>
 	</div>

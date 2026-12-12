@@ -364,6 +364,21 @@ function thumbnailSizeAttr()
 	return thumbnailSize() == "small" ? ' data-thumbnail-size="small"' : "";
 }
 
+// an on/off pref as a switch: a little form that sets it through
+// setPref.php, which sends the browser back to the page.  the hidden v is
+// sent when the switch is off, and the switch's own v, after it, wins when
+// it's on.  with javascript, flipping the switch submits the form
+// (tmbolib.js); without, theme.css shows a save button.  $on and $off are
+// the pref's values for each state, $label names the setting, and $attrs
+// is any extra markup for the <input>.
+function prefSwitch($pref, $label, $on = "1", $off = "", $attrs = "")
+{
+	$checked = me()->getPref($pref) == $on;
+	ob_start();
+?><form action="/offensive/setPref.php"><input type="hidden" name="p" value="<?= htmlEscape($pref) ?>"/><input type="hidden" name="v" value="<?= htmlEscape($off) ?>"/><label><input type="checkbox" switch name="v" value="<?= htmlEscape($on) ?>"<?= $checked ? " checked" : "" ?><?= $attrs ?>/> <?= $label ?></label><button>save</button></form><?php
+	return ob_get_clean();
+}
+
 // the view options menu above a list: a button showing the current view
 // and sort, which opens a popover listing the choices as links. it works
 // without JavaScript (popovertarget), and styles/grid.css anchors it to
