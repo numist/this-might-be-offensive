@@ -364,6 +364,7 @@ p:has(+ .comment_history) {
 		gap: var(--spacing-lg);
 
 		> .timestamp {
+			font-weight: bold;
 			font-variant-numeric: tabular-nums;
 			/* room for the background of the last minute, so nothing moves */
 			padding: 0.2em 1em;
@@ -376,9 +377,8 @@ p:has(+ .comment_history) {
 			}
 		}
 
-		/* the last minute: bold orange on dark blue */
+		/* the last minute: orange on dark blue */
 		> .timestamp[data-ending] {
-			font-weight: bold;
 			color: var(--orange);
 			background: var(--color-brand-dark);
 		}
