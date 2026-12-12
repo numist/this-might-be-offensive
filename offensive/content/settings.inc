@@ -162,16 +162,29 @@
 		global $activeTab;
 		tabs();
 	?>
-	<div class="heading">browsing filters:</div>
-	<div class="bluebox">
-		<p><?= prefSwitch("hide_nsfw", "nsfw filter <small>hide images tagged not safe for work.</small>") ?></p>
-		<p><?= prefSwitch("hide_tmbo", "tmbo filter <small>hide images tagged as maybe offensive.</small>") ?></p>
-		<p><?= prefSwitch("hide_bad", "bad filter <small>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</small>") ?></p>
-	</div>
-
-	<div class="heading">link previews:</div>
-	<div class="bluebox">
-		<p><?= prefSwitch("hover_link_previews", "hover previews <small>show link previews on hover.</small>", "1", "0") ?></p>
+	<div class="heading">prefs:</div>
+	<div class="bluebox" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing)">
+		<div><?= prefSwitch("hide_nsfw", "nsfw filter <small>hide images tagged not safe for work.</small>") ?></div>
+		<div><?= prefSwitch("hide_tmbo", "tmbo filter <small>hide images tagged as maybe offensive.</small>") ?></div>
+		<div><?= prefSwitch("hide_bad", "bad filter <small>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</small>") ?></div>
+		<div><?= prefSwitch("hover_link_previews", "hover previews <small>show link previews on hover.</small>", "1", "0") ?></div>
+		<form id="votes" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?>/> <span>collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</span></label>
+			<input type="submit" value="save"/>
+		</form>
+		<?php
+			// mention emails need somewhere to go
+			if(isValidEmailFormat(me()->email())) {
+				$mentionNotify = mentionNotifySettings(me()->id());
+		?>
+		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<input type="hidden" name="mention_notify" value="1"/>
+			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</small></label>
+			<input type="submit" value="save"/>
+		</form>
+		<?php } ?>
 	</div>
 
 	<div class="heading">image list:</div>
@@ -186,15 +199,6 @@
 			<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
 			<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
 			<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
-			<input type="submit" value="save"/>
-		</form>
-	</div>
-
-	<div class="heading" id="votes">votes in threads:</div>
-	<div class="bluebox">
-		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?>/> <span>collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</span></label>
 			<input type="submit" value="save"/>
 		</form>
 	</div>
@@ -258,18 +262,6 @@
 			<?php } ?>
 			<span><label for="change_password_open">cancel</label> <input type="submit" value="change password"/></span>
 		</form>
-		<?php
-			// mention emails need somewhere to go
-			if(isValidEmailFormat($email)) {
-				$mentionNotify = mentionNotifySettings(me()->id());
-		?>
-		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="margin-top:var(--spacing-lg);display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<input type="hidden" name="mention_notify" value="1"/>
-			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</small></label>
-			<input type="submit" value="save"/>
-		</form>
-		<?php } ?>
 	</div>
 
 	<div class="heading">keyboard navigation:</div>
