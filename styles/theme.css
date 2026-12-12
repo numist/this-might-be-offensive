@@ -195,8 +195,7 @@ small {
 }
 
 /* an on/off pref's switch (prefSwitch() in functions.inc) sits inline, like
-	the link it replaced.  its save button is for browsers without
-	javascript: with it, flipping the switch submits the form (tmbolib.js). */
+	the link it replaced. */
 form[action="/offensive/setPref.php"]:has(> label > [switch]) {
 	display: inline-flex;
 	align-items: center;
@@ -225,11 +224,13 @@ form[action="/offensive/setPref.php"]:has(> label > [switch]) {
 			}
 		}
 	}
+}
 
-	@media (scripting: enabled) {
-		> button {
-			display: none;
-		}
+/* a form that saves itself when a control in it changes (tmbolib.js) keeps
+	its save button only for browsers without javascript */
+@media (scripting: enabled) {
+	form[data-autosave] > :is(button, [type="submit"]) {
+		display: none;
 	}
 }
 

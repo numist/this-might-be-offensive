@@ -365,19 +365,18 @@ function thumbnailSizeAttr()
 }
 
 // an on/off pref as a switch: a little form that sets it through
-// setPref.php, which sends the browser back to the page.  the hidden v is
+// setPref.php, which sends the browser back to the page. the hidden v is
 // sent when the switch is off, and the switch's own v, after it, wins when
-// it's on.  with javascript, flipping the switch submits the form
-// (tmbolib.js, data-submit-on-change); without, theme.css shows a save
-// button.  $on and $off are the pref's values for each state.  $label is
-// HTML naming the setting; a <small> at its end is a description, which
-// theme.css lines up under the name.  $attrs is any extra markup for the
-// <input>.
+// it's on. with javascript, flipping the switch saves it (data-autosave,
+// tmbolib.js); without, the save button does. $on and $off are the pref's
+// values for each state. $label is HTML naming the setting; a <small> at
+// its end is a description, which theme.css lines up under the name.
+// $attrs is any extra markup for the <input>.
 function prefSwitch($pref, $label, $on = "1", $off = "", $attrs = "")
 {
 	$checked = me()->getPref($pref) == $on;
 	ob_start();
-?><form action="/offensive/setPref.php"><input type="hidden" name="p" value="<?= htmlEscape($pref) ?>"/><input type="hidden" name="v" value="<?= htmlEscape($off) ?>"/><label><input type="checkbox" switch name="v" value="<?= htmlEscape($on) ?>"<?= $checked ? " checked" : "" ?> data-submit-on-change<?= $attrs ?>/> <?= $label ?></label><button>save</button></form><?php
+?><form action="/offensive/setPref.php" data-autosave><input type="hidden" name="p" value="<?= htmlEscape($pref) ?>"/><input type="hidden" name="v" value="<?= htmlEscape($off) ?>"/><label><input type="checkbox" switch name="v" value="<?= htmlEscape($on) ?>"<?= $checked ? " checked" : "" ?><?= $attrs ?>/> <?= $label ?></label><button>save</button></form><?php
 	return ob_get_clean();
 }
 
