@@ -1,10 +1,10 @@
 /* buttons that open a popover (the tab bar menus, link previews, collapsed vote
    totals) and .linkbutton look like links or icons, not buttons. the labels
-   of settings' "change password" checkbox toggle (oldskool.css) are drawn as
-   buttons too. */
+   of settings' "change password" checkbox toggle and the email change's
+   "cancel" (oldskool.css) are drawn as buttons too. */
 a.button.button, button:not([popovertarget], .linkbutton), input[type=submit],
 input[type=file]::file-selector-button, select,
-label[for="change_password_open"] {
+label[for="change_password_open"], label[for="change_email_open"]:has(+ [type="submit"]) {
 	appearance: none;
 	border: none;
 	padding: 0.5em 1em;
