@@ -161,6 +161,69 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
+/* settings, prefs: one grid, the switches in the first column and every
+   label, description and the image list in the second, so they all line up
+   whatever width the browser draws a switch. each row (a <div> or a form),
+   the form in it and its label pass the columns down with subgrid. */
+#prefs {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--spacing) var(--spacing-sm);
+
+	> *,
+	> * > form,
+	form > label:has(> [switch]) {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		row-gap: var(--spacing-sm);
+		margin: 0;
+	}
+
+	/* a switch's label: the switch on the first line of the text after it,
+	   as in the label rule above, and a description under the text */
+	form > label:has(> [switch]) {
+		align-items: first baseline;
+		row-gap: var(--spacing-xs);
+		white-space: normal;
+
+		> [switch] {
+			translate: 0 0.3em;
+		}
+
+		> :not([switch]) {
+			grid-column: 2;
+		}
+	}
+
+	/* the image list: its name at the left edge across the whole row (so it
+	   doesn't widen the switch column), the radios under it in the second
+	   column with the switch labels */
+	[role="radiogroup"] {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		row-gap: var(--spacing-sm);
+		justify-items: start;
+
+		> span {
+			grid-column: 1 / -1;
+			font-weight: bold;
+			font-size: 11px;
+		}
+
+		> label {
+			grid-column: 2;
+		}
+	}
+
+	/* the save buttons without javascript, under their row */
+	form > :is(button, [type="submit"]) {
+		grid-column: 1 / -1;
+		justify-self: start;
+	}
+}
+
 /* settings, account: the fields for a new email address stay hidden until
    the "change" toggle beside the current one opens them */
 form.fieldform:has(> span > label > [name="change_email_open"]:not(:checked)) > span ~ * {

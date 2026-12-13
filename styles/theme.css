@@ -223,6 +223,8 @@ label:has(> input[switch]):has(> small) {
 		grid-column: 2;
 		font-weight: normal;
 		white-space: normal;
+		/* no lone last word */
+		text-wrap: pretty;
 	}
 }
 
