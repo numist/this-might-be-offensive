@@ -1,116 +1,89 @@
-/*! ©/info: http://benalman.com/projects/jquery-dotimeout-plugin/ (v1.0 - 3/3/2010) */
-/* jQuery doTimeout: Like setTimeout, but better! - v1.0 - 3/3/2010
- * http://benalman.com/projects/jquery-dotimeout-plugin/
- * 
- * Copyright (c) 2010 "Cowboy" Ben Alman
- * Dual licensed under the MIT and GPL licenses.
- * http://benalman.com/about/license/
- */
- (function($){var a={},c="doTimeout",d=Array.prototype.slice;$[c]=function(){return b.apply(window,[0].concat(d.call(arguments)))};$.fn[c]=function(){var f=d.call(arguments),e=b.apply(this,[c+f[0]].concat(f));return typeof f[0]==="number"||typeof f[1]==="number"?this:e};function b(l){var m=this,h,k={},g=l?$.fn:$,n=arguments,i=4,f=n[1],j=n[2],p=n[3];if(typeof f!=="string"){i--;f=l=0;j=n[1];p=n[2]}if(l){h=m.eq(0);h.data(l,k=h.data(l)||{})}else{if(f){k=a[f]||(a[f]={})}}k.id&&clearTimeout(k.id);delete k.id;function e(){if(l){h.removeData(l)}else{if(f){delete a[f]}}}function o(){k.id=setTimeout(function(){k.fn()},j)}if(p){k.fn=function(q){if(typeof p==="string"){p=g[p]}p.apply(m,d.call(n,i))===true&&!q?o():e()};o()}else{if(k.fn){j===undefined?e():k.fn(j===false);return true}else{e()}}}})(jQuery);
- 
-/*! ©/info: https://github.com/numist/jslib/blob/master/infScr.js */
-// loading feedback used when XHR is active
-var infScrLoadingFeedback = 'loading…';
+/* infinite scroll for the lists that end in a "more…" link (p#morelink):
+   the images list and thumbnails, discussions, audio, subscriptions, the
+   hall of fame and the yearbook. when the link comes within a screen of the
+   viewport, this fetches its page and appends that page's rows
+   (li[data-fileid]) to the list that holds this page's rows, skipping any
+   already shown (a new upload shifts the pages by one), then points the link
+   at the page after. without javascript the link still pages normally.
 
-(function(){
-  // infScrStates = states of the InfScr system:
-  var infScrStates = {
-    idle: 0,    // (-> loading)
-    loading: 1  // (-> idle)
-  };
-  
-  // infScr = current state of infinite scroll
-  var infScrState = infScrStates.idle;
-  
-  // first page in range of pages shown, set once.
-  var infScrUrlBasePage = null;
-  
-  var hasMore = true;
-  
-  // worker function
-  function infScrExecute() {
-    /*
-     * get more content if:
-     * • not already loading new content
-     * • viewport is less than one $(window).height() from bottom of document.
-     *   see: http://www.tbray.org/ongoing/When/201x/2011/11/26/Misscrolling
-     */
-    
-    var moreNode = $('p#morelink').last();
-    if(moreNode.length == 0) {
-      return;
-    }
-     
-    if(infScrState == infScrStates.idle
-    && ($(document).height() < $(document).scrollTop() + (2 * $(window).height())
-       || moreNode.offset().top < $(window).scrollTop() + $(window).height()))
-    {
-      // block potentially concurrent requests
-      infScrState = infScrStates.loading;
-  
-      // get next page's URL
-      var moreURL = moreNode.find('a').last().attr("href");
-  
-      // make request if node was found, not hidden, and updatepath is supported
-      if(moreURL.length > 0 && moreNode.css('display') != 'none')
-      {
-        $.ajax({
-          type: 'GET',
-          url: moreURL,
-          dataType: "html",
-          beforeSend: function() {
-            // display loading feedback
-            moreNode.clone().empty().insertBefore(moreNode).append(infScrLoadingFeedback);
+   the viewer's thumbnail filters (hideFilteredThumbnails() in tmbolib.js)
+   are each page's own business: a page that needs them on added rows
+   watches its list with a MutationObserver. */
+(function() {
+	function init() {
+		const more = document.querySelector('#morelink');
+		if(!more || !('IntersectionObserver' in window)) return;
+		const link = more.querySelector('a');
+		if(!link) return;
+		let loading = false;
 
-            // hide 'more' browser
-            moreNode.hide();
-          },
-          success: function(data) {
-            // use nodetype to grab elements
-            var filteredData = $(data).find("li[data-fileid]");
+		// the list this page's rows are in. #grid-container also holds the
+		// list options menu, a ul of its own, so it can't just be "the ul".
+		function list() {
+			const rows = document.querySelectorAll('#grid-container li[data-fileid]');
+			return rows.length ? rows[rows.length - 1].parentElement : null;
+		}
 
-            if(filteredData.length > 0) {
-              // append unique items (determined by fileid=xxxx)
-              $.each(filteredData, function(i, item) {
-                if($('li[data-fileid="'+$(item).attr("data-fileid")+'"]').length == 0) {
-                  if(typeof prep_item == "function") {
-                    // if needed, prep the item (for css)
-                    item = prep_item(item, $('li[data-fileid]').last());
-                  }
-                  $('#grid-container ul, #grid-container ol').append(item);
-                }
-              });
-              
-              // update moreNode with url from data
-              moreNode.find('a').last().attr("href", $(data).find('p#morelink').last().find('a').last().attr("href"));
-            } else if($(data).find('#grid-container ul, #grid-container ol').length > 0) {
-              // make sure the error exists before assuming no elements—this could be an error page
-              hasMore = false;
-            }
-          },
-          complete: function(jqXHR, textStatus) {
-            // remove loading feedback
-            moreNode.prev().remove();
+		function done() {
+			observer.disconnect();
+			more.remove();
+		}
 
-            if(hasMore) {
-              moreNode.show();
-            } else {
-              moreNode.remove();
-            }
-  
-						$(document).trigger('lazyload_complete');
-            infScrState = infScrStates.idle;
-          }
-        });
-      }
-    }
-  }
-  
-  $(document).ready(function () {
-    // http://unscriptable.com/index.php/2009/03/20/debouncing-javascript-methods/
-    // http://paulirish.com/2009/throttled-smartresize-jquery-event-handler/
-    $(window).scroll(function() {
-      $.doTimeout('scroll', 200 /* milliseconds */, infScrExecute);
-    });
-  });
+		function load() {
+			const target = list();
+			if(loading || !target) return;
+			loading = true;
+			link.textContent = 'loading…';
+			fetch(link.href, { credentials: 'same-origin' })
+				.then(function(response) {
+					if(!response.ok) throw new Error(response.status);
+					return response.text();
+				})
+				.then(function(html) {
+					const doc = new DOMParser().parseFromString(html, 'text/html');
+					// not a list page (an error page, say): leave the link to retry by hand
+					if(!doc.querySelector('#grid-container')) throw new Error('no list in the response');
+
+					const rows = doc.querySelectorAll('#grid-container li[data-fileid]');
+					if(!rows.length) {
+						done();
+						return;
+					}
+					rows.forEach(function(row) {
+						const id = row.dataset.fileid;
+						if(!target.querySelector(':scope > li[data-fileid="' + CSS.escape(id) + '"]')) {
+							target.append(document.adoptNode(row));
+						}
+					});
+
+					const next = doc.querySelector('#morelink a');
+					if(!next) {
+						done();
+						return;
+					}
+					link.href = next.href;
+					link.textContent = 'more…';
+					loading = false;
+					// still in view after a short page: keep going
+					observer.unobserve(more);
+					observer.observe(more);
+				})
+				.catch(function() {
+					link.textContent = 'more…';
+					loading = false;
+					observer.disconnect();
+				});
+		}
+
+		const observer = new IntersectionObserver(function(entries) {
+			if(entries.some(function(entry) { return entry.isIntersecting; })) load();
+		}, { rootMargin: '0px 0px 100% 0px' });
+		observer.observe(more);
+	}
+
+	if(document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
 })();

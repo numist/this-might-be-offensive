@@ -34,9 +34,14 @@
 	function head_post_js() {
 		?>
 		<script type="text/javascript">
-			$(function() {
-				$().hideFilteredThumbnails();
-				$(document).bind('lazyload_complete', function() {$().hideFilteredThumbnails();});
+			// the viewer's thumbnail filters (tmbolib.js), on this page and on
+			// the ones lazyload_bottom.js adds to it
+			document.addEventListener('DOMContentLoaded', function() {
+				hideFilteredThumbnails();
+				const list = document.querySelector('#thumbnails > ul');
+				if(list) {
+					new MutationObserver(hideFilteredThumbnails).observe(list, { childList: true });
+				}
 			});
 
 			getSocket("<?php $t = new Token("realtime"); echo $t->tokenid(); ?>", function(socket) {

@@ -13,7 +13,6 @@
 
 	function head() {
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/prep_evenodd.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 		?>
 		<link id="gallery" rel="alternate" href="<?= Link::rss("audio") ?>" type="application/rss+xml" title="audio stream" />
