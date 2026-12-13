@@ -112,6 +112,18 @@ label:has(> input:is([type="radio"], [switch])) {
 	> input {
 		margin: 0;
 	}
+
+	/* text that may wrap (one <span> after the switch) keeps the switch on
+	   its first line, not centered on all of them: the switch's bottom goes
+	   on the first line's baseline, then moves down to sit centered on the
+	   text */
+	&:has(> [switch] + span) {
+		align-items: first baseline;
+
+		> [switch] {
+			translate: 0 0.3em;
+		}
+	}
 }
 
 /* a form of label/input pairs as direct children: labels in one column, inputs
