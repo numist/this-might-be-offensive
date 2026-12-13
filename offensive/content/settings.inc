@@ -178,7 +178,7 @@
 		tabs();
 	?>
 	<div class="heading">prefs:</div>
-	<div class="bluebox" id="prefs">
+	<div class="bluebox" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing)">
 		<div><?= prefSwitch("hide_nsfw", "nsfw filter <small>hide images tagged not safe for work.</small>") ?></div>
 		<div><?= prefSwitch("hide_tmbo", "tmbo filter <small>hide images tagged as maybe offensive.</small>") ?></div>
 		<div><?= prefSwitch("hide_bad", "bad filter <small>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</small>") ?></div>

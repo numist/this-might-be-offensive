@@ -161,19 +161,6 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
-/* settings, prefs: one switch per line, in two columns on desktop */
-#prefs {
-	display: flex;
-	flex-direction: column;
-	align-items: start;
-	gap: var(--spacing);
-
-	@media (width >= 800px) {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-	}
-}
-
 /* settings, account: the fields for a new email address stay hidden until
    the "change" toggle beside the current one opens them */
 form.fieldform:has(> span > label > [name="change_email_open"]:not(:checked)) > span ~ * {
