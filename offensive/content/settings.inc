@@ -248,7 +248,8 @@
 		<form class="fieldform" method="post" action="<?= Link::content("settings") ?>">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label for="current_email">email:</label>
-			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label><input type="checkbox" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/><span>change</span><span>cancel</span></label></span>
+			<input type="checkbox" id="change_email_open" name="change_email_open" aria-label="change your email address"<?= $email && !$emailResult ? "" : " checked" ?>/>
+			<span><output id="current_email"><?= $email ? htmlEscape($email) : "none" ?></output> <label for="change_email_open">change</label></span>
 			<?php if($emailResult) { ?>
 				<p role="status"><?= htmlEscape($emailResult) ?></p>
 			<?php } ?>
@@ -257,7 +258,7 @@
 			<input type="email" id="change_email" name="change_email" maxlength="60" autocomplete="email" required/>
 			<label for="change_email_password">your password:</label>
 			<input type="password" id="change_email_password" name="password" autocomplete="current-password" required/>
-			<input type="submit" value="send confirmation"/>
+			<span><label for="change_email_open">cancel</label> <input type="submit" value="send confirmation"/></span>
 		</form>
 		<?php
 			$passwordResult = null;

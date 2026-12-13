@@ -919,7 +919,8 @@ p:has(+ .comment_history) {
 /* a toggle in the tmbo style: link-like text that says what clicking it will
 	do. the checkbox stays for keyboards and screen readers (its aria-label
 	names it, and checked says whether previews are showing) but isn't drawn. */
-label:has(> input:is([name="link_previews"], [name="collapse_votes"], [name="change_email_open"])) {
+label:has(> input:is([name="link_previews"], [name="collapse_votes"])),
+label[for="change_email_open"]:not(:has(+ [type="submit"])) {
 	color: var(--color-link);
 	font-weight: normal;
 	text-decoration: underline;

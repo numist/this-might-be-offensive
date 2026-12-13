@@ -278,19 +278,14 @@ form.fieldform > [type="submit"] {
 	}
 }
 
-/* settings, account: the fields for a new email address stay hidden until
-   the "change" toggle beside the current one opens them */
-form.fieldform:has(> span > label > [name="change_email_open"]:not(:checked)) > span ~ * {
-	display: none;
-}
-
-/* settings, account: the password fields stay hidden until the "change
-   password" button opens them, and then it gives way to a "cancel" beside
-   the submit button. both are labels of one checkbox, which stays for
-   keyboards and screen readers but isn't drawn, so it works without
-   javascript. */
-form.fieldform:has(> [name="change_password_open"]) {
-	> [name="change_password_open"] {
+/* settings, account: the new email address and password fields stay
+   hidden until their toggle opens them: "change" beside the current address,
+   or the "change password" button. while open, the toggle gives way to a
+   "cancel" beside the submit button. each pair of labels shares one
+   checkbox, which stays for keyboards and screen readers but isn't drawn,
+   so it works without javascript. */
+form.fieldform:has(> :is([name="change_email_open"], [name="change_password_open"])) {
+	> [type="checkbox"] {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -299,15 +294,31 @@ form.fieldform:has(> [name="change_password_open"]) {
 		clip-path: inset(50%);
 	}
 
-	&:has(> [name="change_password_open"]:focus-visible) label[for="change_password_open"] {
+	&:has(> [type="checkbox"]:focus-visible) label[for$="_open"] {
 		outline: 2px solid var(--color-link);
 		outline-offset: 2px;
 	}
 
-	&:has(> [name="change_password_open"]:not(:checked)) > span ~ *,
+	/* "cancel" and the submit button, apart even when they wrap */
+	> span:has(> [type="submit"]) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+	}
+
+	&:has(> [type="checkbox"]:not(:checked)) > span ~ *,
+	&:has(> [name="change_email_open"]:checked) label[for="change_email_open"]:not(:has(+ [type="submit"])),
 	&:has(> [name="change_password_open"]:checked) > [name="change_password_open"] + span {
 		display: none;
 	}
+}
+
+/* one account change at a time: while the email change is open, the
+   password form (and its button) steps aside, and while the password change
+   is open, so does the email's "change" */
+:has(> form.fieldform > [name="change_email_open"]:checked) > form:has(> [name="change_password_open"]),
+:has(> form.fieldform > [name="change_password_open"]:checked) label[for="change_email_open"] {
+	display: none;
 }
 
 /* fieldforms one after another in a box share their columns, so they read
