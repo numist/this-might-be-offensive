@@ -161,6 +161,60 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
+/* settings, tokens: one per row, the name and its facts on the left, the
+   revoke button on the right */
+#tokens {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--spacing) var(--spacing-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		row-gap: var(--spacing-xs);
+		align-items: center;
+
+		& + li {
+			padding-block-start: var(--spacing);
+			border-block-start: 1px solid var(--color-brand-medium);
+		}
+
+		> :not(form) {
+			grid-column: 1;
+			overflow-wrap: break-word;
+		}
+
+		> small {
+			text-wrap: pretty;
+
+			/* each fact ("issued 3 years ago") wraps whole */
+			> span {
+				white-space: nowrap;
+			}
+
+			/* the masked id at the size of the text around it (a lone
+			   monospace would get the browser's smaller monospace size) */
+			> code {
+				font-family: ui-monospace, monospace, monospace;
+				font-size: 1em;
+				/* set off from the text, like the buttons' fill */
+				padding: 0 0.3em;
+				border-radius: 0.25em;
+				background: var(--color-brand-lighter);
+			}
+		}
+
+		> form {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+		}
+	}
+}
+
 /* settings, prefs: one grid, the switches in the first column and every
    label, description and the image list in the second, so they all line up
    whatever width the browser draws a switch. each row (a <div> or a form),
