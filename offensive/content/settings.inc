@@ -198,6 +198,21 @@
 			<input type="submit" value="save"/>
 		</form>
 		<?php
+			// the view the images tab opens in, which is whichever was used last
+			$imageList = me()->getPref("index") != "thumbs" ? "text"
+			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
+		?>
+		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave>
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<fieldset>
+				<legend>image listings</legend>
+				<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
+				<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
+				<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
+			</fieldset>
+			<input type="submit" value="save"/>
+		</form>
+		<?php
 			// mention emails need somewhere to go
 			if(isValidEmailFormat(me()->email())) {
 				$mentionNotify = mentionNotifySettings(me()->id());
@@ -209,22 +224,6 @@
 			<input type="submit" value="save"/>
 		</form>
 		<?php } ?>
-	</div>
-
-	<div class="heading">image list:</div>
-	<div class="bluebox">
-		<?php
-			// the view the images tab opens in, which is whichever was used last
-			$imageList = me()->getPref("index") != "thumbs" ? "text"
-			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
-		?>
-		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
-			<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
-			<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
-			<input type="submit" value="save"/>
-		</form>
 	</div>
 
 	<div class="heading">account:</div>
