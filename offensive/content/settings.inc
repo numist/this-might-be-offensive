@@ -178,12 +178,12 @@
 		tabs();
 	?>
 	<div class="heading">prefs:</div>
-	<div class="bluebox" style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing)">
+	<div id="prefs" class="bluebox">
 		<div><?= prefSwitch("hide_nsfw", "nsfw filter <small>hide images tagged not safe for work.</small>") ?></div>
 		<div><?= prefSwitch("hide_tmbo", "tmbo filter <small>hide images tagged as maybe offensive.</small>") ?></div>
 		<div><?= prefSwitch("hide_bad", "bad filter <small>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</small>") ?></div>
 		<div><?= prefSwitch("hover_link_previews", "hover previews <small>show link previews on hover.</small>", "1", "0") ?></div>
-		<form id="votes" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+		<form id="votes" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?>/> <span>collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</span></label>
 			<input type="submit" value="save"/>
@@ -192,7 +192,7 @@
 			// a threshold of 0 (the old "always show the whole thread") reads as off
 			$commentWindow = commentWindowSetting();
 		?>
-		<form id="threads" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+		<form id="threads" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label><input type="checkbox" switch name="collapse_threads" value="1"<?= commentWindowSize() > 0 ? " checked" : "" ?>/> <span>collapse long threads to <input type="number" name="comment_window" min="1" value="<?= $commentWindow > 0 ? $commentWindow : 100 ?>" style="width:5em" aria-label="comments to show"/> comments</span> <small>a link to a comment shows that many before it. other links show half from the start and half from the end.</small></label>
 			<input type="submit" value="save"/>
@@ -204,12 +204,12 @@
 		?>
 		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<fieldset>
-				<legend>image listings</legend>
+			<div role="radiogroup" aria-labelledby="image_list_name">
+				<span id="image_list_name">image listings</span>
 				<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
 				<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
 				<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
-			</fieldset>
+			</div>
 			<input type="submit" value="save"/>
 		</form>
 		<?php
@@ -217,7 +217,7 @@
 			if(isValidEmailFormat(me()->email())) {
 				$mentionNotify = mentionNotifySettings(me()->id());
 		?>
-		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<input type="hidden" name="mention_notify" value="1"/>
 			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</small></label>

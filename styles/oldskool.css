@@ -161,25 +161,59 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
-/* settings, prefs: the image list's radios under a legend, both lined up
-   with the switch labels above them, past the switches. the indent is the
-   drawn switch's width (theme.css: 2.4em of the 13.33px form control font)
-   plus its label's gap. */
-fieldset:has([name="image_list"]) {
-	display: flex;
-	flex-direction: column;
-	align-items: start;
-	gap: var(--spacing-sm);
-	margin: 0;
-	border: 0;
-	padding: 0 0 0 calc(32px + var(--spacing-sm));
+/* settings, prefs: one grid, the switches in the first column and every
+   label, description and the image list in the second, so they all line up
+   whatever width the browser draws a switch. each row (a <div> or a form),
+   the form in it and its label pass the columns down with subgrid. */
+#prefs {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--spacing) var(--spacing-sm);
 
-	/* the same type as the labels around it */
-	> legend {
-		padding: 0;
-		margin-block-end: var(--spacing-sm);
-		font-weight: bold;
-		font-size: 11px;
+	> *,
+	> * > form,
+	form > label:has(> [switch]) {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		row-gap: var(--spacing-sm);
+		margin: 0;
+	}
+
+	/* a switch's label: the switch on the first line of the text after it,
+	   as in the label rule above, and a description under the text */
+	form > label:has(> [switch]) {
+		align-items: first baseline;
+		row-gap: var(--spacing-xs);
+		white-space: normal;
+
+		> [switch] {
+			translate: 0 0.3em;
+		}
+
+		> :not([switch]) {
+			grid-column: 2;
+		}
+	}
+
+	/* the image list's radios, under their name */
+	[role="radiogroup"] {
+		grid-column: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: start;
+		gap: var(--spacing-sm);
+
+		> span {
+			font-weight: bold;
+			font-size: 11px;
+		}
+	}
+
+	/* the save buttons without javascript, under their row */
+	form > :is(button, [type="submit"]) {
+		grid-column: 1 / -1;
+		justify-self: start;
 	}
 }
 
