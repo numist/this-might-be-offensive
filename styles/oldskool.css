@@ -201,6 +201,10 @@ form.fieldform > [type="submit"] {
 			> code {
 				font-family: ui-monospace, monospace, monospace;
 				font-size: 1em;
+				/* set off from the text, like the buttons' fill */
+				padding: 0 0.3em;
+				border-radius: 0.25em;
+				background: var(--color-brand-lighter);
 			}
 		}
 
