@@ -177,7 +177,6 @@
 		global $activeTab;
 		tabs();
 	?>
-	<div class="heading">prefs:</div>
 	<div id="prefs" class="bluebox">
 		<?php
 			// the view the images tab opens in, which is whichever was used last
