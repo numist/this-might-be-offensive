@@ -139,9 +139,19 @@
 			}
 		}
 		
-		if(array_key_exists("revoke", $_REQUEST)) {
-			core_destroytoken($_REQUEST["revoke"]);
-			header("Location: ".Link::content("settings"));
+		// the form names a token by a hash of its id, so no page carries the
+		// credential itself.
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("revoke", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected a token revoke with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			foreach(core_gettokens() as $token) {
+				if(is_string($_POST['revoke']) && hash_equals(tokenHandle($token), $_POST['revoke'])) {
+					core_destroytoken($token);
+				}
+			}
+			header("Location: ".Link::content("settings")."#tokens");
 			exit;
 		}
 
@@ -321,36 +331,67 @@
 
 	<div class="heading">tokens:</div>
 	<div class="bluebox">
-		<p>RSS feeds, the web site, and external applications use tokens to log in as you. Here you can see all of your tokens, when they were issued, for whom they were issued, and when they were last used. You can also revoke them here.</p>
-
-			<div align="center" style="padding:1em;">
-			<?php
-				$tokens = core_gettokens();
-				foreach($tokens as $token) {
+		<p>these let feed readers, live updates and apps act as you without your password. revoke any you don't recognize.</p>
+		<?php
+			$tokens = core_gettokens();
+			usort($tokens, function($a, $b) {
+				return tokenOrder($a) <=> tokenOrder($b) ?: strcmp($b->last_used(), $a->last_used());
+			});
+		?>
+		<ul id="tokens">
+			<?php foreach($tokens as $token) {
+				list($name, $note) = tokenDescription($token);
+				$used = $token->last_used();
+				$facts = array("issued ".time_ago($token->issue_date())." ago");
+				// the realtime service never records its use
+				if($token->issued_to() != "realtime") {
+					$facts[] = strtotime($used) > 0 ? "last used ".time_ago($used)." ago" : "never used";
+				}
+				$facts[] = "ends in ".substr($token->tokenid(), -6);
 			?>
-			<table>
-				<tr>
-					<td colspan="2">application: <?= htmlEscape((strlen($token->issued_to()) > 64) ? substr($token->issued_to(), 0, 61)."…" : $token->issued_to()) ?></td>
-				</tr>
-				<tr>
-					<td colspan="2">token: <?= $token->tokenid() ?><?= $token->readonly() ? " (read only)" : "" ?></td>
-				</tr>
-				<tr>
-					<td>issued date: <?= $token->issue_date() ?></td>
-					<td>last used: <?= $token->last_used() ?></td>
-				</tr>
-				<tr>
-					<td colspan="2" style="text-align: center;"><a href="<?= $_SERVER["REQUEST_URI"] ?>&revoke=<?= $token->tokenid() ?>">revoke this token</a></td>
-				</tr>
-			</table>
+			<li>
+				<strong><?= htmlEscape($name) ?></strong>
+				<small><span><?= implode("</span> · <span>", array_map("htmlEscape", $facts)) ?>.</span><?= $note ? "<br/>".htmlEscape($note) : "" ?></small>
+				<form action="<?= Link::content("settings") ?>" method="POST">
+					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+					<button name="revoke" value="<?= tokenHandle($token) ?>">revoke</button>
+				</form>
+			</li>
 			<?php } ?>
-			</div>
+		</ul>
+		<?php if(count($tokens) == 0) { ?>
+			<p>no tokens.</p>
+		<?php } ?>
 	</div>
 
 </div>
 <?php
 	}
 	
+	// what the tokens list calls a token, and a note on what revoking it does.
+	// the site's own tokens are named with a leading space (or "realtime"),
+	// apps by their user agent.
+	function tokenDescription($token) {
+		$to = $token->issued_to();
+		if($to == " rss") return array("RSS feeds (read only)", "revoking it changes your feed links, so feed readers need the new ones.");
+		if($to == "realtime") return array("live updates", "renews itself: revoking it makes a new one on your next page load.");
+		if($to == " tmbo") return array("old site token", "the site no longer uses this.");
+		if($to == " (no name)" || trim($to) == "") return array("an app with no name", "");
+		return array(strlen($to) > 64 ? substr($to, 0, 61)."…" : $to, "");
+	}
+
+	// the site's own tokens first, then apps
+	function tokenOrder($token) {
+		$order = array(" rss" => 0, "realtime" => 1, " tmbo" => 2);
+		$to = $token->issued_to();
+		return array_key_exists($to, $order) ? $order[$to] : 3;
+	}
+
+	// names a token in the revoke form without the id, which logs in as you
+	function tokenHandle($token) {
+		return hash("sha256", $token->tokenid());
+	}
+
 	// $n numbers the field names so the form saves without JS too. the row
 	// template passes null for both.
 	function emitRow($prefname, $keycode, $n) {
