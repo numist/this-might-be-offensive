@@ -111,7 +111,8 @@
 			$args["type"] = "image";
 		}
 		// newest first, or by latest comment (core_getuploads() checks it)
-		$sort = isset($args["sort"]) && is_string($args["sort"]) ? $args["sort"] : "date_desc";
+		$sort = imagesListSort();
+		$args["sort"] = $sort;
 		if($args["type"] == "topic") {
 			trigger_error("topics do not have thumbnails", E_USER_ERROR);
 		}

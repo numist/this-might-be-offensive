@@ -12,6 +12,8 @@ $prefnames = array(
 	"sortorder_discussions",
 	// sorting for yearbook
 	"sortorder_yearbook",
+	// sorting for the images tab, "date_desc" or "commented_desc"
+	"sortorder_images",
 	
 	// type of frontpage, "thumbs" or blank
 	"index",

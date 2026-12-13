@@ -113,7 +113,8 @@
 			$args["type"] = "image";
 		}
 		// newest first, or by latest comment (core_getuploads() checks it)
-		$sort = isset($args["sort"]) && is_string($args["sort"]) ? $args["sort"] : "date_desc";
+		$sort = imagesListSort();
+		$args["sort"] = $sort;
 
 		// newest first, the rows where you left off are marked
 		PickupLink::markRows($sort == "date_desc");
