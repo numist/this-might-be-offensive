@@ -218,7 +218,7 @@
 		?>
 		<form id="threads" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<label><input type="checkbox" switch name="collapse_threads" value="1"<?= commentWindowSize() > 0 ? " checked" : "" ?>/> <span>collapse long threads to <input type="number" name="comment_window" min="1" value="<?= $commentWindow > 0 ? $commentWindow : 100 ?>" style="width:5em" aria-label="comments to show"/> comments</span> <small>a link to a comment shows that many before it. other links show half from the start and half from the end.</small></label>
+			<label><input type="checkbox" switch name="collapse_threads" value="1"<?= commentWindowSize() > 0 ? " checked" : "" ?>/> <span>collapse long threads to <input type="number" name="comment_window" min="1" value="<?= $commentWindow > 0 ? $commentWindow : 100 ?>" style="width:5em" aria-label="comments to show"/> comments</span> <small>a link to a comment shows that many around it, half before and half after. other thread links show the first half and the last half. the rest are collapsed with links to load more.</small></label>
 			<input type="submit" value="save"/>
 		</form>
 		<?php

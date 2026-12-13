@@ -407,6 +407,24 @@ class Upload {
 		return (int)$row["n"];
 	}
 
+	// how many comments came after the one with id $id.
+	public function commentCountAfter($id) {
+		$sql = "SELECT COUNT(*) AS n FROM offensive_comments
+		        WHERE fileid = ".$this->id()." AND id > ".(int)$id;
+		$row = mysqli_fetch_assoc(tmbo_query($sql));
+		return (int)$row["n"];
+	}
+
+	// the good and bad votes cast before the comment with id $id, as
+	// array(good, bad).
+	public function votesBefore($id) {
+		$sql = "SELECT SUM(vote = 'this is good') AS good, SUM(vote = 'this is bad') AS bad
+		        FROM offensive_comments
+		        WHERE fileid = ".$this->id()." AND id < ".(int)$id;
+		$row = mysqli_fetch_assoc(tmbo_query($sql));
+		return array((int)$row["good"], (int)$row["bad"]);
+	}
+
 	// whether the comment with id $id is in this thread.
 	public function hasComment($id) {
 		$sql = "SELECT 1 FROM offensive_comments WHERE id = ".(int)$id." AND fileid = ".$this->id();
