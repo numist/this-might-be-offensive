@@ -26,6 +26,8 @@ $prefnames = array(
 	"collapse_votes",
 	// how many consecutive comments without text it takes for collapse_votes to collapse them
 	"collapse_votes_min",
+	// indicates if the user wants long threads collapsed to comment_window comments
+	"collapse_threads",
 	// how many earlier comments a link to one comment in a thread shows, and how many more "load more" adds (0 always shows the whole thread)
 	"comment_window",
 	// size of the thumbnails in thumbnail views, "large" or "small"
@@ -71,6 +73,7 @@ $prefdefaults = array(
 	"remark_previews" => "1",
 	"collapse_votes" => "1",
 	"collapse_votes_min" => "5",
+	"collapse_threads" => "1",
 	"comment_window" => "100",
 	"thumbnail_size" => "large"
 );

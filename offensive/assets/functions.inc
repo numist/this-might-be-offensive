@@ -479,8 +479,16 @@ function collapseVotesMin()
 
 // how many comments before it a link to one comment shows, the rest of
 // the thread collapsed (the comment_window pref, set on the settings page).
-// 0 shows the whole thread.
+// 0 shows the whole thread, as does turning off the collapse_threads pref.
 function commentWindowSize()
+{
+	if(me()->getPref("collapse_threads") === "0") return 0;
+	return commentWindowSetting();
+}
+
+// the comment_window pref alone, what the settings page shows next to the
+// collapse_threads switch
+function commentWindowSetting()
 {
 	$size = me()->getPref("comment_window");
 	return is_intger($size) && $size >= 0 ? (int)$size : 100;

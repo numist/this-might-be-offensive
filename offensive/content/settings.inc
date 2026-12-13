@@ -67,6 +67,21 @@
 			exit;
 		}
 
+		// "collapse long threads" and how many comments it keeps are two prefs,
+		// set by one form like collapse votes
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("comment_window", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected a long thread change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			me()->setPref("collapse_threads", empty($_POST['collapse_threads']) ? "0" : "1");
+			if(is_intger($_POST['comment_window']) && $_POST['comment_window'] >= 1) {
+				me()->setPref("comment_window", (int)$_POST['comment_window']);
+			}
+			header("Location: ".Link::content("settings")."#threads");
+			exit;
+		}
+
 		// the image list's view and thumbnail size are two prefs, set by one
 		// set of radios
 		$imageLists = array(
@@ -174,6 +189,15 @@
 			<input type="submit" value="save"/>
 		</form>
 		<?php
+			// a threshold of 0 (the old "always show the whole thread") reads as off
+			$commentWindow = commentWindowSetting();
+		?>
+		<form id="threads" action="<?= Link::content("settings") ?>" method="POST" data-autosave style="display:flex;flex-direction:column;align-items:start;gap:var(--spacing-sm)">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<label><input type="checkbox" switch name="collapse_threads" value="1"<?= commentWindowSize() > 0 ? " checked" : "" ?>/> <span>collapse long threads to <input type="number" name="comment_window" min="1" value="<?= $commentWindow > 0 ? $commentWindow : 100 ?>" style="width:5em" aria-label="comments to show"/> comments</span> <small>a link to a comment shows that many before it. other links show half from the start and half from the end.</small></label>
+			<input type="submit" value="save"/>
+		</form>
+		<?php
 			// mention emails need somewhere to go
 			if(isValidEmailFormat(me()->email())) {
 				$mentionNotify = mentionNotifySettings(me()->id());
@@ -199,16 +223,6 @@
 			<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
 			<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
 			<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
-			<input type="submit" value="save"/>
-		</form>
-	</div>
-
-	<div class="heading">long threads:</div>
-	<div class="bluebox">
-		<p>a link to a comment opens the thread a little before it, with the earlier comments collapsed and links to load more of them. any other link to a long thread shows that many from its start and end, half each, with the rest collapsed between them.</p>
-		<form style="text-align:center" action="/offensive/setPref.php" data-autosave>
-			<input type="hidden" name="p" value="comment_window"/>
-			<label>show <input type="number" name="v" min="0" value="<?= commentWindowSize() ?>" style="width:5em" aria-label="earlier comments to show"/> comments before the linked one (0 always shows the whole thread)</label>
 			<input type="submit" value="save"/>
 		</form>
 	</div>
