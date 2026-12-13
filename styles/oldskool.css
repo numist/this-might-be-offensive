@@ -313,6 +313,14 @@ form.fieldform:has(> :is([name="change_email_open"], [name="change_password_open
 	}
 }
 
+/* one account change at a time: while the email change is open, the
+   password form (and its button) steps aside, and while the password change
+   is open, so does the email's "change" */
+:has(> form.fieldform > [name="change_email_open"]:checked) > form:has(> [name="change_password_open"]),
+:has(> form.fieldform > [name="change_password_open"]:checked) label[for="change_email_open"] {
+	display: none;
+}
+
 /* fieldforms one after another in a box share their columns, so they read
    as one form */
 :has(> form.fieldform + form.fieldform) {
