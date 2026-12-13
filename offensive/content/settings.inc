@@ -179,6 +179,21 @@
 	?>
 	<div class="heading">prefs:</div>
 	<div id="prefs" class="bluebox">
+		<?php
+			// the view the images tab opens in, which is whichever was used last
+			$imageList = me()->getPref("index") != "thumbs" ? "text"
+			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
+		?>
+		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave>
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<div role="radiogroup" aria-labelledby="image_list_name">
+				<span id="image_list_name">image listings</span>
+				<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
+				<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
+				<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
+			</div>
+			<input type="submit" value="save"/>
+		</form>
 		<div><?= prefSwitch("hide_nsfw", "nsfw filter <small>hide images tagged not safe for work.</small>") ?></div>
 		<div><?= prefSwitch("hide_tmbo", "tmbo filter <small>hide images tagged as maybe offensive.</small>") ?></div>
 		<div><?= prefSwitch("hide_bad", "bad filter <small>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</small>") ?></div>
@@ -195,21 +210,6 @@
 		<form id="threads" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label><input type="checkbox" switch name="collapse_threads" value="1"<?= commentWindowSize() > 0 ? " checked" : "" ?>/> <span>collapse long threads to <input type="number" name="comment_window" min="1" value="<?= $commentWindow > 0 ? $commentWindow : 100 ?>" style="width:5em" aria-label="comments to show"/> comments</span> <small>a link to a comment shows that many before it. other links show half from the start and half from the end.</small></label>
-			<input type="submit" value="save"/>
-		</form>
-		<?php
-			// the view the images tab opens in, which is whichever was used last
-			$imageList = me()->getPref("index") != "thumbs" ? "text"
-			           : (me()->getPref("thumbnail_size") == "small" ? "small" : "large");
-		?>
-		<form action="<?= Link::content("settings") ?>" method="POST" data-autosave>
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<div role="radiogroup" aria-labelledby="image_list_name">
-				<span id="image_list_name">image listings</span>
-				<label><input type="radio" name="image_list" value="text"<?= $imageList == "text" ? " checked" : "" ?>/> text</label>
-				<label><input type="radio" name="image_list" value="large"<?= $imageList == "large" ? " checked" : "" ?>/> bigger thumbnails</label>
-				<label><input type="radio" name="image_list" value="small"<?= $imageList == "small" ? " checked" : "" ?>/> smaller thumbnails</label>
-			</div>
 			<input type="submit" value="save"/>
 		</form>
 		<?php
