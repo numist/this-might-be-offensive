@@ -352,7 +352,7 @@
 			?>
 			<li>
 				<strong><?= htmlEscape($name) ?></strong>
-				<small><span><?= implode("</span> · <span>", array_map("htmlEscape", $facts)) ?></span> · <code><?= htmlEscape($masked) ?></code><?= $note ? "<br/>".htmlEscape($note) : "" ?></small>
+				<small><code><?= htmlEscape($masked) ?></code><br/><span><?= implode("</span> · <span>", array_map("htmlEscape", $facts)) ?></span><?= $note ? "<br/>".htmlEscape($note) : "" ?></small>
 				<form action="<?= Link::content("settings") ?>" method="POST">
 					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 					<button name="revoke" value="<?= tokenHandle($token) ?>">revoke</button>
