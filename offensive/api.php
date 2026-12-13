@@ -618,6 +618,7 @@
 	 * •&nbsp;<b>hide_bad</b> - indicates the user wants to hide content that has been deemed by others as "bad"
 	 * •&nbsp;<b>sortorder_discussions</b> - sorting for discussions
 	 * •&nbsp;<b>sortorder_yearbook</b> - sorting for yearbook
+	 * •&nbsp;<b>sortorder_images</b> - sorting for the images tab
 	 * •&nbsp;<b>index</b> - type of frontpage, "thumbs" or blank
 	 * •&nbsp;<b>thumbnails_in_comments</b> - indicates if the user wants to view thumbnails in comments
  * •&nbsp;<b>hover_link_previews</b> - indicates if the user wants link previews in comments to show on hover
@@ -663,6 +664,7 @@
 	 * •&nbsp;<b>hide_bad</b> - indicates the user wants to hide content that has been deemed by others as "bad"
 	 * •&nbsp;<b>sortorder_discussions</b> - sorting for discussions
 	 * •&nbsp;<b>sortorder_yearbook</b> - sorting for yearbook
+	 * •&nbsp;<b>sortorder_images</b> - sorting for the images tab
 	 * •&nbsp;<b>index</b> - type of frontpage, "thumbs" or blank
 	 * •&nbsp;<b>thumbnails_in_comments</b> - indicates if the user wants to view thumbnails in comments
  * •&nbsp;<b>hover_link_previews</b> - indicates if the user wants link previews in comments to show on hover

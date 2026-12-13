@@ -445,10 +445,28 @@ function imagesListOptions($page, $sort)
 		Link::content("thumbs").$keep,
 		$page == "main" ? "list" : thumbnailSize(),
 		array(
-			"date_desc" => array("newest", Link::content($page).query_string("c p sort", "&")),
+			"date_desc" => array("newest", Link::content($page).query_string("c p sort", "&")."&sort=date_desc"),
 			"commented_desc" => array("latest comment", Link::content($page).query_string("c p sort", "&")."&sort=commented_desc"),
 		),
 		$sort);
+}
+
+// the images tab's sort, shared by its list and thumbnail views: &sort= picks
+// one and remembers it in the sortorder_images pref, and without &sort= the
+// tab shows the one last picked, so leaving the tab and coming back keeps it.
+// a &sort= core_getuploads() doesn't take is returned as is, for it to reject.
+function imagesListSort()
+{
+	$sorts = array("date_desc", "commented_desc");
+	$sort = isset($_GET["sort"]) && is_string($_GET["sort"]) ? $_GET["sort"] : null;
+	if($sort !== null) {
+		if(in_array($sort, $sorts, true) && me()->getPref("sortorder_images") != $sort) {
+			me()->setPref("sortorder_images", $sort);
+		}
+		return $sort;
+	}
+	$sort = me()->getPref("sortorder_images");
+	return in_array($sort, $sorts, true) ? $sort : "date_desc";
 }
 
 // whether a list of images shows thumbnails. the images tab, the hall of
