@@ -495,7 +495,7 @@ function collapseVotesMin()
 	return is_intger($min) && $min >= 1 ? (int)$min : 5;
 }
 
-// how many comments before it a link to one comment shows, the rest of
+// how many comments around it a link to one comment shows, the rest of
 // the thread collapsed (the comment_window pref, set on the settings page).
 // 0 shows the whole thread, as does turning off the collapse_threads pref.
 function commentWindowSize()

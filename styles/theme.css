@@ -779,7 +779,7 @@ p:has(+ .comment_history) {
 }
 
 /* the rows that stand in for comments: the runs of votes while they're
-	collapsed, and the earlier comments a link to one comment leaves out
+	collapsed, and the comments a long thread leaves out
 	(nav.entry, comments.inc). rules above and below, so they don't read as
 	comments. */
 #commentList > nav.entry,
