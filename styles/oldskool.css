@@ -195,6 +195,13 @@ form.fieldform > [type="submit"] {
 			> span {
 				white-space: nowrap;
 			}
+
+			/* the masked id at the size of the text around it (a lone
+			   monospace would get the browser's smaller monospace size) */
+			> code {
+				font-family: ui-monospace, monospace, monospace;
+				font-size: 1em;
+			}
 		}
 
 		> form {

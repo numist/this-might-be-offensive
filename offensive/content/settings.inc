@@ -347,11 +347,12 @@
 				if($token->issued_to() != "realtime") {
 					$facts[] = strtotime($used) > 0 ? "last used ".time_ago($used)." ago" : "never used";
 				}
-				$facts[] = "ends in ".substr($token->tokenid(), -6);
+				// the id logs in as you, so only its end shows
+				$masked = "****".substr($token->tokenid(), -6);
 			?>
 			<li>
 				<strong><?= htmlEscape($name) ?></strong>
-				<small><span><?= implode("</span> · <span>", array_map("htmlEscape", $facts)) ?>.</span><?= $note ? "<br/>".htmlEscape($note) : "" ?></small>
+				<small><span><?= implode("</span> · <span>", array_map("htmlEscape", $facts)) ?></span> · <code><?= htmlEscape($masked) ?></code><?= $note ? "<br/>".htmlEscape($note) : "" ?></small>
 				<form action="<?= Link::content("settings") ?>" method="POST">
 					<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 					<button name="revoke" value="<?= tokenHandle($token) ?>">revoke</button>
