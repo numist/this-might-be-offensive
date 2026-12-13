@@ -26,7 +26,6 @@
 		<link rel="alternate" type="application/rss+xml" title="daily archives" href="<?= Link::rss("zip") ?>" />
 		<?php
 		CSS::add("/styles/grid.css");
-		JS::add("/offensive/js/prep_evenodd.js");
 		JS::add("/offensive/js/lazyload_bottom.js");
 		JS::add("/offensive/js/imagelist_realtime.js");
 	}
