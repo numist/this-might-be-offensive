@@ -141,7 +141,7 @@ class PickupLink {
 
 	// where to pick up: the account's link, and this device's when it is
 	// older. update() raises both, so the account's is never older than the
-	// device's, and an equal device link adds nothing. returns
+	// device's, and a device link in the same place adds nothing. returns
 	// array("account" => id or false, "device" => id or false).
 	private static function links() {
 		$links = PickupLink::get();
@@ -152,6 +152,13 @@ class PickupLink {
 			$device = false;
 		}
 		if($device !== false && $device >= $account) {
+			$device = false;
+		}
+		// the same count of new uploads means nothing you'd see is between
+		// them: the device left off in the same place as the account
+		if($device !== false && PickupLink::type() !== false
+		   && is_int(PickupLink::newCount($device))
+		   && PickupLink::newCount($device) === PickupLink::newCount($account)) {
 			$device = false;
 		}
 		return array("account" => $account, "device" => $device);
@@ -186,14 +193,17 @@ class PickupLink {
 	// link for the account and one for the device, each with its count,
 	// which wrap together. when the account is caught up (read on another
 	// device) but this device isn't, the account's reads "0 new", and the
-	// p key follows the device's. nothing when there is nothing new.
+	// p key follows the device's. when neither has anything new, it says so.
 	// styles/grid.css draws it.
 	public static function emit() {
 		$links = PickupLink::links();
 		if($links["account"] === false || PickupLink::type() === false) return;
 		$count = PickupLink::newCount($links["account"]);
 		$deviceCount = $links["device"] !== false ? PickupLink::newCount($links["device"]) : 0;
-		if($count === 0 && $deviceCount === 0) return;
+		if($count === 0 && $deviceCount === 0) {
+?><div id="pickuplink">nothing new since you were here</div><?php
+			return;
+		}
 		if($deviceCount === 0) {
 ?><div id="pickuplink"><span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">pick up where you left off</a> <?= $count ?> new</span></div><?php
 			return;

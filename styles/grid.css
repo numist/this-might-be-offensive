@@ -424,7 +424,8 @@
    to the last upload you saw, then how many are new since. when this
    device is further behind, a link each for the account and the device,
    with their counts. the two stay on one line, beside the text when they
-   fit and on their own line under it when they don't */
+   fit and on their own line under it when they don't. with nothing new,
+   just a quiet line saying so */
 #pickuplink {
     /* the same size as the list under it */
     font-size: max(12px, 1em);
@@ -447,6 +448,12 @@
 
     a {
         font-weight: bold;
+    }
+
+    /* nothing new: quieter than the links */
+    &:not(:has(a)) {
+        font-weight: normal;
+        color: var(--color-brand-medium);
     }
 }
 
