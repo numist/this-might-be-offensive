@@ -476,7 +476,7 @@
     }
 
     &::before {
-        content: attr(data-pickup);
+        content: attr(data-pickup) " (" attr(data-pickup-new) ")";
         grid-row: 1;
         grid-column: 1 / -1;
         padding: 0 0 var(--spacing-xs) 1.4em;
@@ -485,7 +485,7 @@
     }
 
     &[data-pickup-device]::before {
-        content: attr(data-pickup-device);
+        content: attr(data-pickup-device) " (" attr(data-pickup-new) ")";
         font-weight: normal;
     }
 
@@ -506,8 +506,8 @@
 
 /* on a desktop wide enough for the margin beside the main column to hold
    it, the label moves out there, centered on the row: a triangle pointing
-   back at the row, then the label, "N new since you were here". the rule
-   above the row stays. narrower windows keep the label in the list */
+   back at the row, "you were here." and under it "N new". the rule above
+   the row stays. narrower windows keep the label in the list */
 @media (width >= 1080px) {
     /* the list's scroll box would clip the label */
     #grid-container:has(.imagelist li:is([data-pickup], [data-pickup-device])) {
@@ -527,33 +527,52 @@
         &::before,
         &::after {
             position: absolute;
-            top: 50%;
-            translate: 0 -50%;
+            left: var(--pickup-left);
             grid-row: auto;
             grid-column: auto;
             margin: 0;
-        }
-
-        /* the label as it is in the list, wrapping to fit the margin */
-        &::before {
-            left: calc(var(--pickup-left) + 1.2em);
-            width: max-content;
+            box-sizing: border-box;
+            padding: 0 0 0 1.2em;
             /* the margin: the window less #content's max-width and the
                body's margins */
-            max-width: calc((100vw - 791px) / 2 - 1.2em - var(--spacing-lg));
-            box-sizing: border-box;
-            padding: 0;
+            max-width: calc((100vw - 791px) / 2 - var(--spacing-lg));
             /* the list's line height is for single lines between rows */
             line-height: 1.2;
-            text-wrap: balance;
+            clip-path: none;
         }
 
-        /* an equilateral triangle pointing left */
+        /* the label on the line above the middle of the row, after an
+           equilateral triangle pointing left at the middle (two halves,
+           each a gradient across its box's diagonal) */
+        &::before {
+            content: attr(data-pickup);
+            /* reaching 0.4em past the middle, for the triangle's lower half */
+            bottom: calc(50% - 0.4em);
+            padding-bottom: 0.4em;
+            width: max-content;
+            --pickup-triangle-width: calc(0.8em * 0.8660254);
+            background:
+                linear-gradient(to bottom right, transparent 50%, var(--pickup-color) 50%)
+                    0 calc(100% - 0.4em) / var(--pickup-triangle-width) 0.4em,
+                linear-gradient(to top right, transparent 50%, var(--pickup-color) 50%)
+                    0 100% / var(--pickup-triangle-width) 0.4em;
+            background-repeat: no-repeat;
+            background-origin: border-box;
+        }
+
+        &[data-pickup-device]::before {
+            content: attr(data-pickup-device);
+        }
+
+        /* how many are new since, on the line below the middle */
         &::after {
-            left: var(--pickup-left);
-            width: calc(0.8em * 0.8660254);
-            aspect-ratio: 1.7320508 / 2;
-            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            content: attr(data-pickup-new);
+            top: 50%;
+            width: max-content;
+            aspect-ratio: auto;
+            font-weight: normal;
+            color: var(--color-brand-light);
+            background: none;
         }
     }
 }
@@ -576,7 +595,7 @@
     }
 
     &::before {
-        content: attr(data-pickup);
+        content: attr(data-pickup) " (" attr(data-pickup-new) ")";
         position: absolute;
         z-index: 1;
         inset: 0 auto auto 0;
@@ -587,7 +606,7 @@
     }
 
     &[data-pickup-device]::before {
-        content: attr(data-pickup-device);
+        content: attr(data-pickup-device) " (" attr(data-pickup-new) ")";
         font-weight: normal;
         color: var(--color-brand-medium);
     }
