@@ -543,6 +543,8 @@
             max-width: calc((100vw - 791px) / 2 - 1.2em - var(--spacing-lg));
             box-sizing: border-box;
             padding: 0;
+            /* the list's line height is for single lines between rows */
+            line-height: 1.2;
             text-wrap: balance;
         }
 
