@@ -6,6 +6,28 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 echo "Setting up TMBO development environment..."
 
+# Clear an empty directory that Docker left where a file belongs.
+#
+# When a bind mount's host path is missing, Docker creates it as a directory.
+# Running `docker compose up` before this script therefore turns
+# admin/.config.generated and admin/.config into directories, and every later
+# run fails ("Is a directory", or "not a directory" when mounting). Docker only
+# ever creates empty ones, so an empty directory is removed. Anything else is
+# left for a human to look at.
+clear_docker_dir() {
+    local path="$1"
+    if [ -d "$path" ] && [ ! -L "$path" ]; then
+        if [ -z "$(ls -A "$path")" ]; then
+            echo "Warning: ${path#"$PROJECT_ROOT/"} is an empty directory, probably made by Docker. Removing it."
+            rmdir "$path"
+        else
+            echo "Error: ${path#"$PROJECT_ROOT/"} is a directory with files in it, but should be a file." >&2
+            echo "Move it out of the way and rerun this script." >&2
+            exit 1
+        fi
+    fi
+}
+
 # Create SSL certificate directories
 mkdir -p "$PROJECT_ROOT/services/nginx/certs"
 mkdir -p "$PROJECT_ROOT/services/nginx/private"
@@ -34,6 +56,7 @@ fi
 # Regenerating invalidates outstanding remember cookies and activation/reset
 # links, so an existing file is left alone. Delete it to get new secrets.
 CONFIG_GENERATED="$PROJECT_ROOT/admin/.config.generated"
+clear_docker_dir "$CONFIG_GENERATED"
 if [ ! -f "$CONFIG_GENERATED" ]; then
     echo "Generating auth secrets..."
     # umask so the secrets are not world-readable even briefly.
@@ -48,6 +71,22 @@ if [ ! -f "$CONFIG_GENERATED" ]; then
 else
     echo "Auth secrets already exist, skipping generation."
 fi
+
+# Create the mountpoints that nested bind mounts need inside the checkout.
+#
+# Several containers mount the checkout read-only at /var/www/html and then
+# mount admin/.config.generated over admin/.config and the upload directories
+# over offensive/uploads, zips and quarantine. Docker can't create a missing
+# mountpoint inside a read-only mount ("read-only file system"), and the
+# mountpoint has to be the same type as what is mounted on it ("not a
+# directory"). So admin/.config must exist as a file, here an empty
+# placeholder, and the upload mountpoints as directories. All are gitignored.
+# A real admin/.config (legacy Vagrant setups) is left alone.
+clear_docker_dir "$PROJECT_ROOT/admin/.config"
+[ -e "$PROJECT_ROOT/admin/.config" ] || touch "$PROJECT_ROOT/admin/.config"
+mkdir -p "$PROJECT_ROOT/offensive/uploads"
+mkdir -p "$PROJECT_ROOT/offensive/zips"
+mkdir -p "$PROJECT_ROOT/offensive/quarantine"
 
 # On Linux, run PHP-FPM as the user who owns this checkout.
 #
