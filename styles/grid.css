@@ -505,46 +505,56 @@
 }
 
 /* on a desktop wide enough for the margin beside the main column to hold
-   it, the label moves out there: a tag pointing back at the row, saying
-   "you were here" (the count is in the catch up link above the list). the
-   rule above the row stays. narrower windows keep the label in the list */
+   it, the label moves out there, centered on the row: a triangle pointing
+   back at the row and a dark capsule with the label, "N new since you
+   were here". the rule above the row stays.
+   narrower windows keep the label in the list */
 @media (width >= 1080px) {
-    /* the list's scroll box would clip the tag */
+    /* the list's scroll box would clip the label */
     #grid-container:has(.imagelist li:is([data-pickup], [data-pickup-device])) {
         overflow-x: visible;
     }
 
     .imagelist li:is([data-pickup], [data-pickup-device]) {
+        --pickup-color: var(--orange);
+        /* past the list's box: its padding and border */
+        --pickup-left: calc(100% + var(--spacing-lg) + 2px);
         position: relative;
 
-        /* the label row goes, and ::before becomes the tag */
-        &::after {
-            display: none;
+        &[data-pickup-device] {
+            --pickup-color: var(--color-brand-light-alt);
         }
 
         &::before,
-        &[data-pickup-device]::before {
-            content: "you were here";
+        &::after {
             position: absolute;
-            /* past the list's box: its padding and border */
-            left: calc(100% + var(--spacing-lg) + 2px);
-            top: 0;
+            top: 50%;
+            translate: 0 -50%;
             grid-row: auto;
             grid-column: auto;
-            white-space: nowrap;
-            font-weight: bold;
-            line-height: 1;
-            padding: 0.35em 0.7em 0.35em 1.3em;
-            background: var(--orange);
-            color: var(--color-brand-dark);
-            /* a point on the left, at the row */
-            clip-path: polygon(0.7em 0, 100% 0, 100% 100%, 0.7em 100%, 0 50%);
+            margin: 0;
         }
 
-        &[data-pickup-device]::before {
-            content: "this device was here";
-            font-weight: normal;
-            background: var(--color-brand-light-alt);
+        /* the label as it is in the list, wrapping to fit the margin */
+        &::before {
+            left: calc(var(--pickup-left) + 1.1em);
+            width: max-content;
+            /* the margin: the window less #content's max-width and the
+               body's margins */
+            max-width: calc((100vw - 791px) / 2 - 1.1em - var(--spacing-lg));
+            box-sizing: border-box;
+            line-height: 1.2;
+            padding: 0.3em 0.7em;
+            border-radius: 0.9em;
+            background: var(--color-brand-dark);
+        }
+
+        /* an equilateral triangle pointing left */
+        &::after {
+            left: var(--pickup-left);
+            width: calc(0.8em * 0.8660254);
+            aspect-ratio: 1.7320508 / 2;
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
         }
     }
 }
