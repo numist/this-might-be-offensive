@@ -420,44 +420,44 @@
         }
     }
 }
-/* the "catch up" link above a list (PickupLink::emit()): a pill linking
-   to the last upload you saw, how many are new since, and a plain link to
-   this device's last one when that's older */
+/* "pick up where you left off" above a list (PickupLink::emit()): a link
+   to the last upload you saw, then how many are new since. when this
+   device is further behind, a link each for the account and the device,
+   with their counts. the two move together: beside the text, on their
+   own line under it, or each on its own line. with nothing new,
+   just a quiet line saying so */
 #pickuplink {
     /* the same size as the list under it */
     font-size: max(12px, 1em);
+    color: var(--color-brand);
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--spacing-xs) 0.6em;
+    gap: var(--spacing-xs) 0.3em;
 
-    > a:first-child {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4em;
-        text-decoration: none;
-        background: var(--color-brand);
-        color: var(--color-brand-light);
-        padding: 0.15em 0.6em;
-        border-radius: 999px;
-
-        /* an equilateral triangle pointing right */
-        &::after {
-            content: "";
-            width: calc(0.8em * 0.8660254);
-            aspect-ratio: 1.7320508 / 2;
-            background: currentColor;
-            clip-path: polygon(0 0, 100% 50%, 0 100%);
-        }
+    span {
+        white-space: nowrap;
     }
 
+    /* the account and device links: side by side, or each on its own
+       line when the two don't fit, never one beside the text and the
+       other under it */
     > span {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-xs) 0.8em;
         font-weight: normal;
         color: var(--color-brand-medium);
     }
 
-    > a + span + a {
+    a {
+        font-weight: bold;
+    }
+
+    /* nothing new: quieter than the links */
+    &:not(:has(a)) {
         font-weight: normal;
+        color: var(--color-brand-medium);
     }
 }
 

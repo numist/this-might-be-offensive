@@ -141,7 +141,7 @@ class PickupLink {
 
 	// where to pick up: the account's link, and this device's when it is
 	// older. update() raises both, so the account's is never older than the
-	// device's, and an equal device link adds nothing. returns
+	// device's, and a device link in the same place adds nothing. returns
 	// array("account" => id or false, "device" => id or false).
 	private static function links() {
 		$links = PickupLink::get();
@@ -152,6 +152,13 @@ class PickupLink {
 			$device = false;
 		}
 		if($device !== false && $device >= $account) {
+			$device = false;
+		}
+		// the same count of new uploads means nothing you'd see is between
+		// them: the device left off in the same place as the account
+		if($device !== false && PickupLink::type() !== false
+		   && is_int(PickupLink::newCount($device))
+		   && PickupLink::newCount($device) === PickupLink::newCount($account)) {
 			$device = false;
 		}
 		return array("account" => $account, "device" => $device);
@@ -180,27 +187,28 @@ class PickupLink {
 		return $counts[$id];
 	}
 
-	// the "catch up" link above a list, with how many uploads are new since
-	// the account's pickup link, and this device's when it is older. when
-	// the account is caught up (read on another device) but this device
-	// isn't, the link picks up where this device left off instead, so it
-	// agrees with the device's marker in the list. nothing when there is
-	// nothing new. styles/grid.css draws it.
+	// "pick up where you left off" above a list: a link to the last upload
+	// the account saw, with how many are new since. when this device is
+	// further behind, it reads "pick up where you left off:" with a link
+	// "on this account" and one "on this device", each with its count,
+	// which wrap together. when the account is caught up (read on another
+	// device) but this device isn't, the account's reads "0 new", and the
+	// p key follows the device's. when neither has anything new, it says so.
+	// styles/grid.css draws it.
 	public static function emit() {
 		$links = PickupLink::links();
 		if($links["account"] === false || PickupLink::type() === false) return;
 		$count = PickupLink::newCount($links["account"]);
 		$deviceCount = $links["device"] !== false ? PickupLink::newCount($links["device"]) : 0;
-		if($count === 0 && $deviceCount === 0) return;
-		if($count === 0) {
-?><div id="pickuplink"><a href="<?= Link::upload($links["device"]) ?>" id="pickUp">catch up</a> <span>this device: <?= $deviceCount ?> new</span></div><?php
+		if($count === 0 && $deviceCount === 0) {
+?><div id="pickuplink">nothing new since you were here</div><?php
 			return;
 		}
-?><div id="pickuplink"><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">catch up</a> <span><?= $count ?> new</span><?php
-		if($deviceCount !== 0) {
-			?> <a href="<?= Link::upload($links["device"]) ?>">this device: <?= $deviceCount ?> new</a><?php
+		if($deviceCount === 0) {
+?><div id="pickuplink"><span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">pick up where you left off</a> <?= $count ?> new</span></div><?php
+			return;
 		}
-?></div><?php
+?><div id="pickuplink">pick up where you left off: <span><span><a href="<?= Link::upload($links["account"]) ?>"<?= $count !== 0 ? ' id="pickUp"' : "" ?>>on this account</a> <?= $count ?> new</span> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?>>on this device</a> <?= $deviceCount ?> new</span></span></div><?php
 	}
 
 	// whether the list on this page marks the rows the pickup links point
