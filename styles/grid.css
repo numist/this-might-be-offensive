@@ -504,6 +504,51 @@
     }
 }
 
+/* on a desktop wide enough for the margin beside the main column to hold
+   it, the label moves out there: a tag pointing back at the row, saying
+   "you were here" (the count is in the catch up link above the list). the
+   rule above the row stays. narrower windows keep the label in the list */
+@media (width >= 1080px) {
+    /* the list's scroll box would clip the tag */
+    #grid-container:has(.imagelist li:is([data-pickup], [data-pickup-device])) {
+        overflow-x: visible;
+    }
+
+    .imagelist li:is([data-pickup], [data-pickup-device]) {
+        position: relative;
+
+        /* the label row goes, and ::before becomes the tag */
+        &::after {
+            display: none;
+        }
+
+        &::before,
+        &[data-pickup-device]::before {
+            content: "you were here";
+            position: absolute;
+            /* past the list's box: its padding and border */
+            left: calc(100% + var(--spacing-lg) + 2px);
+            top: 0;
+            grid-row: auto;
+            grid-column: auto;
+            white-space: nowrap;
+            font-weight: bold;
+            line-height: 1;
+            padding: 0.35em 0.7em 0.35em 1.3em;
+            background: var(--orange);
+            color: var(--color-brand-dark);
+            /* a point on the left, at the row */
+            clip-path: polygon(0.7em 0, 100% 0, 100% 100%, 0.7em 100%, 0 50%);
+        }
+
+        &[data-pickup-device]::before {
+            content: "this device was here";
+            font-weight: normal;
+            background: var(--color-brand-light-alt);
+        }
+    }
+}
+
 /* the same thumbnails in the thumbnail views: a ring around the
    thumbnail, set off by a dark gap, and the label over its corner. the
    ring is an outline outside the box, so the thumbnail (positioned) can't
