@@ -422,8 +422,9 @@
 }
 /* "pick up where you left off" above a list (PickupLink::emit()): a link
    to the last upload you saw, then how many are new since. when this
-   device is further behind, a link each for this account and this device.
-   each link keeps its count with it when the line wraps on a phone */
+   device is further behind, a link each for the account and the device,
+   with their counts. the two stay on one line, beside the text when they
+   fit and on their own line under it when they don't */
 #pickuplink {
     /* the same size as the list under it */
     font-size: max(12px, 1em);
@@ -431,10 +432,15 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--spacing-xs) 0.8em;
+    gap: var(--spacing-xs) 0.3em;
+
+    span {
+        white-space: nowrap;
+    }
 
     > span {
-        white-space: nowrap;
+        display: inline-flex;
+        gap: 0.8em;
         font-weight: normal;
         color: var(--color-brand-medium);
     }

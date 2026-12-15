@@ -182,11 +182,12 @@ class PickupLink {
 
 	// "pick up where you left off" above a list: a link to the last upload
 	// the account saw, with how many are new since. when this device is
-	// further behind, it reads "pick up where you left off on" with a link
-	// for this account and one for this device, each with its count. when
-	// the account is caught up (read on another device) but this device
-	// isn't, only this device's link is shown, so it agrees with the
-	// device's marker in the list. nothing when there is nothing new.
+	// further behind, it reads "pick up where you left off on this" with a
+	// link for the account and one for the device, each with its count,
+	// which wrap together. when the account is caught up (read on another
+	// device) but this device isn't, only the device's link is shown, so it
+	// agrees with the device's marker in the list. nothing when there is
+	// nothing new.
 	// styles/grid.css draws it.
 	public static function emit() {
 		$links = PickupLink::links();
@@ -198,11 +199,11 @@ class PickupLink {
 ?><div id="pickuplink"><span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">pick up where you left off</a> <?= $count ?> new</span></div><?php
 			return;
 		}
-?><div id="pickuplink">pick up where you left off on<?php
+?><div id="pickuplink">pick up where you left off on this <span><?php
 		if($count !== 0) {
-			?> <span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">this account</a> <?= $count ?> new</span><?php
+			?><span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">account</a> <?= $count ?> new</span> <?php
 		}
-		?> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?>>this device</a> <?= $deviceCount ?> new</span></div><?php
+		?><span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?>>device</a> <?= $deviceCount ?> new</span></span></div><?php
 	}
 
 	// whether the list on this page marks the rows the pickup links point
