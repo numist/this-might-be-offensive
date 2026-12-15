@@ -546,6 +546,9 @@
            each a gradient across its box's diagonal) */
         &::before {
             content: attr(data-pickup);
+            /* the same light text for both. the triangle keeps the rule's
+               color */
+            color: var(--color-brand-light-alt);
             /* reaching 0.4em past the middle, for the triangle's lower half */
             bottom: calc(50% - 0.4em);
             padding-bottom: 0.4em;
@@ -562,7 +565,7 @@
 
         &[data-pickup-device]::before {
             content: attr(data-pickup-device);
-            /* bold like the account's, apart from the count under it */
+            /* bold, apart from the count under it */
             font-weight: bold;
         }
 
