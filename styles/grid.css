@@ -506,9 +506,8 @@
 
 /* on a desktop wide enough for the margin beside the main column to hold
    it, the label moves out there, centered on the row: a triangle pointing
-   back at the row and a dark capsule with the label, "N new since you
-   were here". the rule above the row stays.
-   narrower windows keep the label in the list */
+   back at the row, then the label, "N new since you were here". the rule
+   above the row stays. narrower windows keep the label in the list */
 @media (width >= 1080px) {
     /* the list's scroll box would clip the label */
     #grid-container:has(.imagelist li:is([data-pickup], [data-pickup-device])) {
@@ -537,16 +536,14 @@
 
         /* the label as it is in the list, wrapping to fit the margin */
         &::before {
-            left: calc(var(--pickup-left) + 1.1em);
+            left: calc(var(--pickup-left) + 1.2em);
             width: max-content;
             /* the margin: the window less #content's max-width and the
                body's margins */
-            max-width: calc((100vw - 791px) / 2 - 1.1em - var(--spacing-lg));
+            max-width: calc((100vw - 791px) / 2 - 1.2em - var(--spacing-lg));
             box-sizing: border-box;
-            line-height: 1.2;
-            padding: 0.3em 0.7em;
-            border-radius: 0.9em;
-            background: var(--color-brand-dark);
+            padding: 0;
+            text-wrap: balance;
         }
 
         /* an equilateral triangle pointing left */
