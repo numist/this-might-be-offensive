@@ -202,7 +202,7 @@ class PickupLink {
 		if($count !== 0) {
 			?> <span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">this account</a> <?= $count ?> new</span><?php
 		}
-		?> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?> data-device>this device</a> <?= $deviceCount ?> new</span></div><?php
+		?> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?>>this device</a> <?= $deviceCount ?> new</span></div><?php
 	}
 
 	// whether the list on this page marks the rows the pickup links point

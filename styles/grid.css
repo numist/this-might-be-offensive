@@ -420,11 +420,10 @@
         }
     }
 }
-/* "pick up where you left off" above a list (PickupLink::emit()): a pill
-   linking to the last upload you saw, then how many are new since. when
-   this device is further behind, a pill each for this account and this
-   device, the device's dashed like its rule in the list. each pill keeps
-   its count with it when the line wraps on a phone */
+/* "pick up where you left off" above a list (PickupLink::emit()): a link
+   to the last upload you saw, then how many are new since. when this
+   device is further behind, a link each for this account and this device.
+   each link keeps its count with it when the line wraps on a phone */
 #pickuplink {
     /* the same size as the list under it */
     font-size: max(12px, 1em);
@@ -441,32 +440,7 @@
     }
 
     a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4em;
-        margin-right: 0.2em;
-        text-decoration: none;
         font-weight: bold;
-        background: var(--color-brand);
-        color: var(--color-brand-light);
-        border: 1px solid var(--color-brand);
-        padding: 0.15em 0.6em;
-        border-radius: 999px;
-
-        /* an equilateral triangle pointing right */
-        &::after {
-            content: "";
-            width: calc(0.8em * 0.8660254);
-            aspect-ratio: 1.7320508 / 2;
-            background: currentColor;
-            clip-path: polygon(0 0, 100% 50%, 0 100%);
-        }
-    }
-
-    a[data-device] {
-        background: none;
-        color: var(--color-brand);
-        border: 1px dashed var(--color-brand-medium);
     }
 }
 
