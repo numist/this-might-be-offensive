@@ -211,21 +211,26 @@ class PickupLink {
 		PickupLink::$markRows = $mark;
 	}
 
-	// the attribute marking $upload's row in a list as where the account
+	// the attributes marking $upload's row in a list as where the account
 	// (data-pickup) or this device (data-pickup-device) left off, holding
-	// its label. "" for any other row, or when the list doesn't mark rows.
-	// styles/grid.css draws it.
+	// its label, and how many are new since (data-pickup-new). "" for any
+	// other row, or when the list doesn't mark rows. styles/grid.css draws
+	// them.
 	public static function rowAttr($upload) {
 		if(!PickupLink::$markRows || PickupLink::type() === false) return "";
 		$links = PickupLink::links();
 		$id = $upload->id();
 		if($links["account"] !== false && $id == $links["account"]) {
 			$count = PickupLink::newCount($id);
-			return $count === 0 ? "" : ' data-pickup="'.htmlEscape("$count new since you were here").'"';
+			return $count === 0 ? "" :
+				' data-pickup="you were here."'
+				.' data-pickup-new="'.htmlEscape("$count new since then").'"';
 		}
 		if($links["device"] !== false && $id == $links["device"]) {
 			$count = PickupLink::newCount($id);
-			return $count === 0 ? "" : ' data-pickup-device="'.htmlEscape("$count new since this device was here").'"';
+			return $count === 0 ? "" :
+				' data-pickup-device="this device was here."'
+				.' data-pickup-new="'.htmlEscape("$count new since then").'"';
 		}
 		return "";
 	}

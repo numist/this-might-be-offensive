@@ -476,7 +476,7 @@
     }
 
     &::before {
-        content: attr(data-pickup);
+        content: attr(data-pickup) " (" attr(data-pickup-new) ")";
         grid-row: 1;
         grid-column: 1 / -1;
         padding: 0 0 var(--spacing-xs) 1.4em;
@@ -485,7 +485,7 @@
     }
 
     &[data-pickup-device]::before {
-        content: attr(data-pickup-device);
+        content: attr(data-pickup-device) " (" attr(data-pickup-new) ")";
         font-weight: normal;
     }
 
@@ -501,6 +501,82 @@
         aspect-ratio: 2 / 1.7320508;
         background: var(--pickup-color);
         clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+}
+
+/* on a desktop wide enough for the margin beside the main column to hold
+   it, the label moves out there, centered on the row: a triangle pointing
+   back at the row, "you were here." and under it "N new since then". the
+   rule above the row stays. narrower windows keep the label in the list */
+@media (width >= 1080px) {
+    /* the list's scroll box would clip the label */
+    #grid-container:has(.imagelist li:is([data-pickup], [data-pickup-device])) {
+        overflow-x: visible;
+    }
+
+    .imagelist li:is([data-pickup], [data-pickup-device]) {
+        /* the same light text and triangle for both */
+        &,
+        &[data-pickup-device] {
+            --pickup-color: var(--color-brand-light-alt);
+        }
+
+        /* past the list's box: its padding and border */
+        --pickup-left: calc(100% + var(--spacing-lg) + 2px);
+        position: relative;
+
+        &::before,
+        &::after {
+            position: absolute;
+            left: var(--pickup-left);
+            grid-row: auto;
+            grid-column: auto;
+            margin: 0;
+            box-sizing: border-box;
+            padding: 0 0 0 1.2em;
+            /* the margin: the window less #content's max-width and the
+               body's margins */
+            max-width: calc((100vw - 791px) / 2 - var(--spacing-lg));
+            /* the list's line height is for single lines between rows */
+            line-height: 1.2;
+            clip-path: none;
+        }
+
+        /* the label on the line above the middle of the row, after an
+           equilateral triangle pointing left at the middle (two halves,
+           each a gradient across its box's diagonal) */
+        &::before {
+            content: attr(data-pickup);
+            /* reaching 0.4em past the middle, for the triangle's lower half */
+            bottom: calc(50% - 0.4em);
+            padding-bottom: 0.4em;
+            width: max-content;
+            --pickup-triangle-width: calc(0.8em * 0.8660254);
+            background:
+                linear-gradient(to bottom right, transparent 50%, var(--pickup-color) 50%)
+                    0 calc(100% - 0.4em) / var(--pickup-triangle-width) 0.4em,
+                linear-gradient(to top right, transparent 50%, var(--pickup-color) 50%)
+                    0 100% / var(--pickup-triangle-width) 0.4em;
+            background-repeat: no-repeat;
+            background-origin: border-box;
+        }
+
+        &[data-pickup-device]::before {
+            content: attr(data-pickup-device);
+            /* bold, apart from the count under it */
+            font-weight: bold;
+        }
+
+        /* how many are new since, on the line below the middle */
+        &::after {
+            content: attr(data-pickup-new);
+            top: 50%;
+            width: max-content;
+            aspect-ratio: auto;
+            font-weight: normal;
+            color: var(--color-brand-light);
+            background: none;
+        }
     }
 }
 
@@ -522,7 +598,7 @@
     }
 
     &::before {
-        content: attr(data-pickup);
+        content: attr(data-pickup) " (" attr(data-pickup-new) ")";
         position: absolute;
         z-index: 1;
         inset: 0 auto auto 0;
@@ -533,7 +609,7 @@
     }
 
     &[data-pickup-device]::before {
-        content: attr(data-pickup-device);
+        content: attr(data-pickup-device) " (" attr(data-pickup-new) ")";
         font-weight: normal;
         color: var(--color-brand-medium);
     }
