@@ -506,8 +506,8 @@
 
 /* on a desktop wide enough for the margin beside the main column to hold
    it, the label moves out there, centered on the row: a triangle pointing
-   back at the row, "you were here." and under it "N new since then". the rule above
-   the row stays. narrower windows keep the label in the list */
+   back at the row, "you were here." and under it "N new since then". the
+   rule above the row stays. narrower windows keep the label in the list */
 @media (width >= 1080px) {
     /* the list's scroll box would clip the label */
     #grid-container:has(.imagelist li:is([data-pickup], [data-pickup-device])) {
@@ -515,14 +515,15 @@
     }
 
     .imagelist li:is([data-pickup], [data-pickup-device]) {
-        --pickup-color: var(--orange);
-        /* past the list's box: its padding and border */
-        --pickup-left: calc(100% + var(--spacing-lg) + 2px);
-        position: relative;
-
+        /* the same light text and triangle for both */
+        &,
         &[data-pickup-device] {
             --pickup-color: var(--color-brand-light-alt);
         }
+
+        /* past the list's box: its padding and border */
+        --pickup-left: calc(100% + var(--spacing-lg) + 2px);
+        position: relative;
 
         &::before,
         &::after {
@@ -546,9 +547,6 @@
            each a gradient across its box's diagonal) */
         &::before {
             content: attr(data-pickup);
-            /* the same light text for both. the triangle keeps the rule's
-               color */
-            color: var(--color-brand-light-alt);
             /* reaching 0.4em past the middle, for the triangle's lower half */
             bottom: calc(50% - 0.4em);
             padding-bottom: 0.4em;
