@@ -562,6 +562,8 @@
 
         &[data-pickup-device]::before {
             content: attr(data-pickup-device);
+            /* bold like the account's, apart from the count under it */
+            font-weight: bold;
         }
 
         /* how many are new since, on the line below the middle */
