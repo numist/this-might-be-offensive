@@ -60,7 +60,8 @@
 <head>
 	<title><?= $_SERVER['HTTP_HOST'] ?> : do we know you?</title>
 	<?php include 'includes/meta.inc'; ?>
-	<link rel="stylesheet" type="text/css" href="/styles/sparse.css"/>
+	<!-- <link rel="stylesheet" type="text/css" href="/styles/theme.css"/> -->
+	<link rel="stylesheet" type="text/css" href="/styles/logn.css"/>
 	<?php
 		include_once("analytics.inc");
 		JS::add("/offensive/js/jquery-1.7.1.min.js");
@@ -70,63 +71,41 @@
 </head>
 
 
-<body bgcolor="#ffffff" onLoad="document.forms[0].howsername.focus();">
+<body onLoad="document.forms[0].howsername.focus();">
 
-	<table border="0" cellpadding="0" cellspacing="0" height="400" width="100%">
-		<tr>
-			<td valign="center" height="100%" align="center">
-	
-				<p>
+	<form class="lognform" action="./logn.php" method="post">
 
-				<span class="small">
-					<form action="./logn.php" method="post">
-						<!-- <?= sha1("tester") ?> -->
-						<table>
-							<tr>
-								<td colspan="2"><p><?php echo $login_message ?></p></td>
-							</tr>
-							<?php if($prompt) { ?>
-							<tr>
-								<td class="label"><p>user name:</p></td>
-								<td><input type="text" name="howsername" size="12"/></td>
-							</tr>
-							<tr>
-								<td class="label"><p>password:</p></td>
-								<td><input type="password" name="password" size="12"/></td>
-							</tr>
-							<tr>
-								<td class="label"></td>
-								<td><p><input type="checkbox" name="rememberme" id="rememberme" value="1"><label for="rememberme">remember me</label></p></td>
-							</tr>
-							<tr>
-								<td colspan="2" class="submitcell">
-									<input type="submit" class="button" value="log in"/>
-								</td>
-							</tr>
-							<?php } ?>
-						</table>
-						<?php if (isOpenRegistration()) { ?>
-							<p id="signup_link" style="text-align: center; opacity: 0;">
-								new here? it's your lucky day.<br />
-								<a href="/offensive/registr.php">create an account</a>
-							</p>
-						<?php } ?>
-						<?php if($redirect) { ?>
-							<input type="hidden" name="redirect" value="<?= htmlEscape($redirect) ?>" />
-						<?php } ?>
-					</form>
-				
-				</span>
+		<div class="login_message"><?php echo $login_message ?></div>
 
-				</p>
-	
-			</td>
-		</tr>
-	</table>
+		<?php if($prompt) { ?>
+			<label>
+				<span>username</span>
+				<input type="text" name="howsername" />
+			</label>
+			<label>
+				<span>password</span>
+				<input type="password" name="password" />
+			</label>
+			<label>
+				<input type="checkbox" name="rememberme" switch value="1" />
+				<span>remember me</span>
+			</label>
+			<input type="submit" class="button" value="log in"/>
+		<?php } ?>
 
-	
-	
-<?php include 'includes/footer.txt' ?>
+		<?php if (isOpenRegistration()) { ?>
+			<p id="signup_link" style="text-align: center; grid-column: 1/-1; margin-top: 2em; opacity: 0;">
+				new here? it's your lucky day.<br />
+				<a href="/offensive/registr.php">create an account</a>
+			</p>
+		<?php } ?>
+
+		<?php if($redirect) { ?>
+			<input type="hidden" name="redirect" value="<?= htmlEscape($redirect) ?>" />
+		<?php } ?>
+	</form>
+
+<!-- <?php include 'includes/footer.txt' ?> -->
 
 <?php 
    // If the non-referred registration of the day hasn't been
@@ -135,7 +114,7 @@
 
    if (isOpenRegistration()) { ?>
 	<script>
-		var timeoutId = -1;
+		let timeoutId = -1;
 		resetLinkTimeout();
 
 		$('html').keydown(function(e) {
