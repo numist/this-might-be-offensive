@@ -224,13 +224,13 @@ class PickupLink {
 			$count = PickupLink::newCount($id);
 			return $count === 0 ? "" :
 				' data-pickup="you were here."'
-				.' data-pickup-new="'.htmlEscape("$count new").'"';
+				.' data-pickup-new="'.htmlEscape("$count new since then").'"';
 		}
 		if($links["device"] !== false && $id == $links["device"]) {
 			$count = PickupLink::newCount($id);
 			return $count === 0 ? "" :
 				' data-pickup-device="this device was here."'
-				.' data-pickup-new="'.htmlEscape("$count new").'"';
+				.' data-pickup-new="'.htmlEscape("$count new since then").'"';
 		}
 		return "";
 	}

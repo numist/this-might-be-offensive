@@ -506,7 +506,7 @@
 
 /* on a desktop wide enough for the margin beside the main column to hold
    it, the label moves out there, centered on the row: a triangle pointing
-   back at the row, "you were here." and under it "N new". the rule above
+   back at the row, "you were here." and under it "N new since then". the rule above
    the row stays. narrower windows keep the label in the list */
 @media (width >= 1080px) {
     /* the list's scroll box would clip the label */
