@@ -189,7 +189,7 @@ class PickupLink {
 
 	// "pick up where you left off" above a list: a link to the last upload
 	// the account saw, with how many are new since. when this device is
-	// further behind, it reads "pick up where you left off" with a link
+	// further behind, it reads "pick up where you left off:" with a link
 	// "on this account" and one "on this device", each with its count,
 	// which wrap together. when the account is caught up (read on another
 	// device) but this device isn't, the account's reads "0 new", and the
@@ -208,7 +208,7 @@ class PickupLink {
 ?><div id="pickuplink"><span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">pick up where you left off</a> <?= $count ?> new</span></div><?php
 			return;
 		}
-?><div id="pickuplink">pick up where you left off <span><span><a href="<?= Link::upload($links["account"]) ?>"<?= $count !== 0 ? ' id="pickUp"' : "" ?>>on this account</a> <?= $count ?> new</span> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?>>on this device</a> <?= $deviceCount ?> new</span></span></div><?php
+?><div id="pickuplink">pick up where you left off: <span><span><a href="<?= Link::upload($links["account"]) ?>"<?= $count !== 0 ? ' id="pickUp"' : "" ?>>on this account</a> <?= $count ?> new</span> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?>>on this device</a> <?= $deviceCount ?> new</span></span></div><?php
 	}
 
 	// whether the list on this page marks the rows the pickup links point
