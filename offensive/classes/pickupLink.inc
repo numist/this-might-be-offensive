@@ -180,27 +180,29 @@ class PickupLink {
 		return $counts[$id];
 	}
 
-	// the "catch up" link above a list, with how many uploads are new since
-	// the account's pickup link, and this device's when it is older. when
+	// "pick up where you left off" above a list: a link to the last upload
+	// the account saw, with how many are new since. when this device is
+	// further behind, it reads "pick up where you left off on" with a link
+	// for this account and one for this device, each with its count. when
 	// the account is caught up (read on another device) but this device
-	// isn't, the link picks up where this device left off instead, so it
-	// agrees with the device's marker in the list. nothing when there is
-	// nothing new. styles/grid.css draws it.
+	// isn't, only this device's link is shown, so it agrees with the
+	// device's marker in the list. nothing when there is nothing new.
+	// styles/grid.css draws it.
 	public static function emit() {
 		$links = PickupLink::links();
 		if($links["account"] === false || PickupLink::type() === false) return;
 		$count = PickupLink::newCount($links["account"]);
 		$deviceCount = $links["device"] !== false ? PickupLink::newCount($links["device"]) : 0;
 		if($count === 0 && $deviceCount === 0) return;
-		if($count === 0) {
-?><div id="pickuplink"><a href="<?= Link::upload($links["device"]) ?>" id="pickUp">catch up</a> <span>this device: <?= $deviceCount ?> new</span></div><?php
+		if($deviceCount === 0) {
+?><div id="pickuplink"><span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">pick up where you left off</a> <?= $count ?> new</span></div><?php
 			return;
 		}
-?><div id="pickuplink"><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">catch up</a> <span><?= $count ?> new</span><?php
-		if($deviceCount !== 0) {
-			?> <a href="<?= Link::upload($links["device"]) ?>">this device: <?= $deviceCount ?> new</a><?php
+?><div id="pickuplink">pick up where you left off on<?php
+		if($count !== 0) {
+			?> <span><a href="<?= Link::upload($links["account"]) ?>" id="pickUp">this account</a> <?= $count ?> new</span><?php
 		}
-?></div><?php
+		?> <span><a href="<?= Link::upload($links["device"]) ?>"<?= $count === 0 ? ' id="pickUp"' : "" ?> data-device>this device</a> <?= $deviceCount ?> new</span></div><?php
 	}
 
 	// whether the list on this page marks the rows the pickup links point
