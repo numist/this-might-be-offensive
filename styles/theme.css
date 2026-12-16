@@ -358,6 +358,22 @@ p:has(+ .comment_history) {
 		display: none;
 	}
 
+	/* the first version, as posted, is in the second one's diff already.
+		the striping counts from the version shown first. */
+	p:has(> label > [name=show_diff]:checked) + & {
+		> li:not(:has([data-version])) {
+			display: none;
+		}
+
+		> li:nth-child(even) {
+			background: var(--bg-content);
+		}
+
+		> li:nth-child(even of :has([data-version])) {
+			background: var(--color-brand-light-alt);
+		}
+	}
+
 	p:has(> label > [name=show_diff]:not(:checked)) + & {
 		[data-version="changes"] {
 			display: none;
