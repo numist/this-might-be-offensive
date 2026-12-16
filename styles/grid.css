@@ -219,12 +219,11 @@
         --columns: minmax(0, 1fr) max-content;
     }
 
-    /* the text lists. a little bigger than the site's 10px, with bold
+    /* the text lists. the site's own size (10px, 14px on phones), with bold
        titles (set per list) and room between a row's lines, since these are
-       mostly reading. phones are already 14px. */
+       mostly reading. */
     .grid {
         margin: 5px 0 15px 0;
-        font-size: max(12px, 1em);
     
         > :is(ul, ol) {
             display: grid;
@@ -427,8 +426,6 @@
    own line under it, or each on its own line. with nothing new,
    just a quiet line saying so */
 #pickuplink {
-    /* the same size as the list under it */
-    font-size: max(12px, 1em);
     color: var(--color-brand);
     display: inline-flex;
     flex-wrap: wrap;
