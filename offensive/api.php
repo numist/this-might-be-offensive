@@ -628,6 +628,7 @@
 	 * •&nbsp;<b>collapse_threads</b> - indicates if the user wants long threads collapsed to comment_window comments (default 1)
 	 * •&nbsp;<b>comment_window</b> - how many comments a link to one comment in a thread shows around it (half before, half after), and how many more "load more" adds, 0 to always show the whole thread (default 100)
 	 * •&nbsp;<b>thumbnail_size</b> - size of the thumbnails in thumbnail views, "large" (default) or "small"
+	 * •&nbsp;<b>favorites_public</b> - "1" if the user lets everyone see their favorites. Read only here: only the settings page sets it
 	 * •&nbsp;<b>ipickup</b> - pickup id for images
 	 * •&nbsp;<b>tpickup</b> - pickup id for topics (no web interface implemented)
 	 * •&nbsp;<b>apickup</b> - pickup id for audio
@@ -695,7 +696,8 @@
 	 */
 	function api_set_preference() {
 		require_once('offensive/data/preferences.inc');
-		$pref_key = check_arg('key', 'string', null, true, $prefnames);
+		// a GET can set these, so not a privacy choice (see setPref.php)
+		$pref_key = check_arg('key', 'string', null, true, array_values(array_diff($prefnames, array("favorites_public"))));
 		$pref_value = check_arg('value', 'string', null, true);
 		handle_errors();
 		me()->setPref($pref_key, $pref_value);

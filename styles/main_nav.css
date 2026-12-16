@@ -41,6 +41,35 @@
         border-bottom: 2px solid orange;
     }
 
+    /* the favorites list, flush right with the filled heart from theme.css.
+       its word is for screen readers */
+    #favoritesTab {
+        margin-left: auto;
+        border-left: 2px solid black;
+
+        a {
+            display: inline-flex;
+            vertical-align: middle;
+
+            &::before {
+                content: '';
+                width: 1.4em;
+                aspect-ratio: 1;
+                background: currentColor;
+                mask: var(--heart) center / contain no-repeat;
+            }
+        }
+
+        span {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
     .moreButton {
         anchor-name: --moreMenuButton;
     }

@@ -378,6 +378,19 @@ audio {
 				}
 			}
 
+			/* the heart has its word beside it here, like the other items */
+			form.favorite button {
+				color: var(--color-link);
+
+				> span {
+					position: static;
+					width: auto;
+					height: auto;
+					overflow: visible;
+					clip-path: none;
+				}
+			}
+
 			/* filters read as checkboxes here instead of "(on)"/"(off)";
 				data-checked marks a filter that's on */
 			#filter_controls a {
@@ -447,6 +460,12 @@ audio {
 
 	#comments, #subscribe, #filter_controls > :first-child {
 		margin-left: 48px;
+	}
+
+	/* beside subscribe, in the bar's link color */
+	#picMenu form.favorite {
+		margin-left: 1em;
+		color: var(--color-link);
 	}
 
 	#voting_controls {

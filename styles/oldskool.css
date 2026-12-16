@@ -566,6 +566,23 @@ form:has(> :is([name=avatar], [name=set_account_status])) {
 	gap: var(--spacing-sm);
 }
 
+/* the comments page's headings, above and below the thread: the title on
+   the left and the favorite heart (with subscribe, below) on the right. the
+   gap keeps a long title from running into them. */
+.contentbox > .heading:has(form.favorite) {
+	display: flex;
+	justify-content: space-between;
+	align-items: start;
+	gap: var(--spacing);
+
+	> :last-child {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: var(--spacing);
+	}
+}
+
 /* a heading with a link on the right, like "hide previews". the gap keeps
    them apart, and the link wraps to its own line when they don't fit. */
 .toggle-heading {

@@ -34,6 +34,9 @@ $prefnames = array(
 	"comment_window",
 	// size of the thumbnails in thumbnail views, "large" or "small"
 	"thumbnail_size",
+	// indicates the user lets everyone see their favorites (?c=favorites).
+	// only the settings page sets it, never setPref.php
+	"favorites_public",
 	
 	// pickup id for images
 	"ipickup",

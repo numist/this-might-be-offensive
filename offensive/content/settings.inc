@@ -50,6 +50,18 @@
 			exit;
 		}
 
+		// a POST with the token, not prefSwitch()'s setPref.php GET, since
+		// another site could make a GET (see setPref.php)
+		if($_SERVER['REQUEST_METHOD'] == "POST" && array_key_exists("favorites_privacy", $_POST)) {
+			if(!csrfValid()) {
+				trigger_error("rejected a favorites privacy change with a missing or wrong csrf token", E_USER_ERROR);
+				exit;
+			}
+			me()->setPref("favorites_public", empty($_POST['favorites_public']) ? "" : "1");
+			header("Location: ".Link::content("settings")."#favorites");
+			exit;
+		}
+
 		// "collapse votes" and how long a run it takes are two prefs, set by
 		// one form: the switch and the number in its label.  the switch isn't
 		// named collapse_votes, which the thread's own toggle uses (theme.css,
@@ -219,6 +231,12 @@
 		<form id="threads" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label><input type="checkbox" switch name="collapse_threads" value="1"<?= commentWindowSize() > 0 ? " checked" : "" ?>/> <span>collapse long threads to <input type="number" name="comment_window" min="1" value="<?= $commentWindow > 0 ? $commentWindow : 100 ?>" style="width:5em" aria-label="comments to show"/> comments</span> <small>a link to a comment shows that many around it, half before and half after. other thread links show the first half and the last half. the rest are collapsed with links to load more.</small></label>
+			<input type="submit" value="save"/>
+		</form>
+		<form id="favorites" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<input type="hidden" name="favorites_privacy" value="1"/>
+			<label><input type="checkbox" switch name="favorites_public" value="1"<?= me()->getPref("favorites_public") == "1" ? " checked" : "" ?>/> public favorites <small>let other maxxers see <a href="<?= Link::content("favorites") ?>">your favorites</a>. otherwise only you can.</small></label>
 			<input type="submit" value="save"/>
 		</form>
 		<?php

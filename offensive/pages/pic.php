@@ -193,6 +193,7 @@
 	JS::add("/offensive/js/jquery-ui-1.8.17.custom.min.js");
 	JS::add("/offensive/js/jquery.ba-outside-events.min.js");
 	JS::add("/offensive/js/subscriptions.js");
+	JS::add("/offensive/js/favorites.js");
 	JS::add("/offensive/js/irsz.js");
 	JS::add("/offensive/js/picui.js");
 	JS::add("/offensive/js/swipenav.js");
@@ -407,6 +408,11 @@
 						<a class="subscribe_toggle" id="subscribeLink" href="/offensive/subscribe.php?fileid=<?= $id ?>" title="watch this thread for new comments.">subscribe</a>
 					<?php 	} ?>
 				</span>
+
+				<!--
+					favorite block
+				-->
+				<?= favoriteToggle($upload) ?>
 
 				<!--
 					filter block

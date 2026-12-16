@@ -622,3 +622,25 @@ Edited comments then keep their newest text with no sign they were edited.
 Local development. admin/.config.docker turns editing on. scripts/dev-setup.sh
 copies it into admin/.config.generated only when that file doesn't exist yet, so
 in an older checkout add the three lines there by hand.
+
+
+###############################################################################
+FAVORITES
+###############################################################################
+
+People can heart an upload or discussion, on the pic page and the comments
+page, and see them listed on ?c=favorites (the heart tab). A list is private
+unless its owner makes it public in settings (the favorites_public pref, kept
+in Redis with the other prefs, so losing Redis makes every list private
+again).
+
+Setting it up, once. Run the migration BEFORE deploying the code, or every
+pic and comments page fails on the missing table. It adds an empty table and
+can be run twice:
+
+    mysql -u <user> -p <database> < admin/database/2026-12-16.sql
+
+Backing it out completely. Roll the code back, then drop the table, which
+loses everyone's favorites:
+
+    DROP TABLE offensive_favorites;

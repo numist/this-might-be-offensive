@@ -1066,3 +1066,53 @@ label[for="change_email_open"]:not(:has(+ [type="submit"])) {
 	font-size: 1.3em;
 	color: color-mix(in srgb, var(--color-brand-medium) 55%, var(--color-brand-light));
 }
+
+/* the favorite heart (favoriteToggle() in functions.inc): a form button,
+	outlined, and filled once the viewer has favorited the upload. the heart
+	is a mask over currentColor, so it takes the color of the text around it.
+	the tab to the favorites list (tabs.inc) uses the filled one. the button's
+	text is for screen readers, and the phone pic menu shows it beside the
+	heart (pic.css). */
+:root {
+	--heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14.2C5 11.8 1.2 9 1.2 5.6 1.2 3.4 2.9 1.8 4.9 1.8 6.3 1.8 7.4 2.6 8 3.7 8.6 2.6 9.7 1.8 11.1 1.8 13.1 1.8 14.8 3.4 14.8 5.6 14.8 9 11 11.8 8 14.2Z'/%3E%3C/svg%3E");
+	--heart-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14.2C5 11.8 1.2 9 1.2 5.6 1.2 3.4 2.9 1.8 4.9 1.8 6.3 1.8 7.4 2.6 8 3.7 8.6 2.6 9.7 1.8 11.1 1.8 13.1 1.8 14.8 3.4 14.8 5.6 14.8 9 11 11.8 8 14.2Z' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+form.favorite {
+	display: inline;
+
+	button {
+		all: unset;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-xs);
+		vertical-align: middle;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: 2px;
+		}
+
+		&::before {
+			content: '';
+			width: 1.4em;
+			aspect-ratio: 1;
+			background: currentColor;
+			mask: var(--heart-outline) center / contain no-repeat;
+		}
+
+		&[aria-pressed="true"]::before {
+			mask-image: var(--heart);
+		}
+
+		> span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+}

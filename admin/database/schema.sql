@@ -256,6 +256,22 @@ CREATE TABLE `offensive_mentions` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `offensive_favorites`
+--
+
+DROP TABLE IF EXISTS `offensive_favorites`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `offensive_favorites` (
+  `userid` int(11) NOT NULL,
+  `fileid` int(11) NOT NULL,
+  `created` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`userid`,`fileid`),
+  KEY `userid_created` (`userid`,`created`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `offensive_mention_notify`
 --
 

@@ -12,7 +12,10 @@
 	$prefname = sqlEscape( array_key_exists("p", $_REQUEST) ? $_REQUEST['p'] : "");
 	$value = sqlEscape( array_key_exists("v", $_REQUEST) ?$_REQUEST['v'] : "");
 
-	if(strlen($prefname) > 0) {
+	// setPref.php takes a GET without a csrf token, so another site could set
+	// a pref. making favorites public is a privacy choice, which only the
+	// settings page's checked POST makes.
+	if(strlen($prefname) > 0 && $prefname != "favorites_public") {
 		me()->setPref($prefname, $value);
 	}
 

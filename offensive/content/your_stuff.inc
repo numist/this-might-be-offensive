@@ -9,6 +9,8 @@
 
 		<p><a href="<?= Link::content("subscriptions") ?>">subscribed threads</a></p>
 
+		<p><a href="<?= Link::content("favorites") ?>">favorites</a></p>
+
 		<p><a href="<?= Link::content("settings") ?>">settings</a></p>
 
 		<?php /* POST, so a link preview or prefetch can't log anyone out */ ?>

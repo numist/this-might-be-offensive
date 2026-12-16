@@ -259,6 +259,13 @@ class Upload {
 		return $user->clearSubscription($this);
 	}
 	
+	public function favorited($user=null) {
+		if($user == null) $user = me();
+		if(is_numeric($user)) $user = new User($user);
+		if(!$user || !$user->exists()) throw new Exception("invalid user", 404);
+		return $user->favorited($this);
+	}
+
 	public function updateSubscriptions($comment) {
 		if(TMBO::readonly()) return;
 		
