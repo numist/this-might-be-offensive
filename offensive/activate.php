@@ -93,22 +93,9 @@
 		<div class="contentbox">
 			<div class="heading">bandwidth isn't free:</div>
 			<div class="bluebox">
-				<p>help keep this thing running. please make a small donation to help pay for bandwidth.<p>
-				<div style="text-align:center">
-										
-					<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
-						<input type="hidden" name="cmd" value="_xclick">
-		
-						<input type="hidden" name="business" value="bandwidth@thismight.be">
-						<input type="hidden" name="item_name" value="[ this might be offensive ] bandwidth">
-						<input type="hidden" name="no_shipping" value="1">
-						<input type="hidden" name="no_note" value="1">
-						<input type="hidden" name="currency_code" value="USD">
-						<input type="hidden" name="tax" value="0">
-						<input type="image" src="https://www.paypal.com/en_US/i/btn/x-click-but04.gif" border="0" name="submit" alt="Make payments with PayPal - it's fast, free and secure!">
-					</form>
-						
-				</div>
+				<p>help keep this thing running. please make a small donation to help pay for bandwidth.</p>
+				<p><a href="https://buymeacoffee.com/rayhatfield">buy ray a coffee</a></p>
+				<p>or donate via paypal: <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=bandwidth%40thismight.be&amp;item_name=%5B+this+might+be+offensive+%5D+bandwidth&amp;no_shipping=1&amp;no_note=1&amp;currency_code=USD">once</a>&nbsp;•&nbsp;<a href="<?= Link::content("ppsub") ?>">monthly</a></p>
 		
 			</div>
 		</div>
