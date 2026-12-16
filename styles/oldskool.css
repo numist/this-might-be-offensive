@@ -531,23 +531,6 @@ form.fieldform > span label {
 	background: var(--color-brand-light);
 	padding: var(--spacing);
 
-	/* the buy me a coffee link: the cup beside the text, its top level with the
-		first line however the text wraps, like github's sponsor list. the whole
-		row is the link. the subtext is inline-block so the link underline doesn't
-		reach it, and takes the box's text color. */
-	a:has(> img[src$="buymeacoffee.svg"]) {
-		display: flex;
-		align-items: start;
-		gap: var(--spacing-sm);
-		width: fit-content;
-
-		small {
-			display: inline-block;
-			font-size: inherit;
-			color: CanvasText;
-		}
-	}
-
 	/* a box that folds away, like the search forms above results */
 	> summary {
 		color: var(--color-brand-dark, #003);
