@@ -531,15 +531,20 @@ form.fieldform > span label {
 	background: var(--color-brand-light);
 	padding: var(--spacing);
 
-	/* the coffee cup beside both lines of the buy me a coffee link, like github's
-		sponsor list. inside the link, so it is clickable too. */
-	img[src$="buymeacoffee.svg"] {
-		float: left;
-		margin-inline-end: var(--spacing-sm);
-	}
+	/* the buy me a coffee link: the cup beside both lines, like github's sponsor
+		list. the whole row is the link. the subtext is inline-block so the link
+		underline doesn't reach it, and takes the box's text color. */
+	a:has(> img[src$="buymeacoffee.svg"]) {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		width: fit-content;
 
-	p:has(img[src$="buymeacoffee.svg"]) {
-		display: flow-root;
+		small {
+			display: inline-block;
+			font-size: inherit;
+			color: CanvasText;
+		}
 	}
 
 	/* a box that folds away, like the search forms above results */
