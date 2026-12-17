@@ -1,7 +1,9 @@
-// pic page, phones: when the image runs past the screen (a tall image down
-// the page, a wide one sideways in its box), a small map above the bar
-// shows the image as a rectangle and the screen as an outline over it,
-// moving as either scrolls. the screen outline is a fixed width, and the
+// pic page: when the image runs past the screen (a tall image down the
+// page, a wide one sideways in its box), a small map in the bottom right
+// corner (above the bar on phones) shows the image as a rectangle and the
+// screen as an outline over it, moving as either scrolls. it shows for a
+// couple of seconds when the page opens, then again while scrolling, and
+// fades out shortly after scrolling stops. the screen outline is a fixed width, and the
 // image is drawn at the same scale; a map longer than MAX shows a window
 // around the screen, faded at the cut edges. pic.css styles it and hides
 // the CSS scroll arrows while it's there, so without JS the arrows remain.
@@ -10,12 +12,15 @@ document.addEventListener("DOMContentLoaded", function() {
 	const SCREEN_WIDTH = 24; // px, the screen outline's width
 	const MAX = 150;         // px, the longest the map gets
 	const FADE = 12;         // px, the fade at a cut edge
+	const FIRST_LOOK = 2000; // ms shown when the page opens
+	const LINGER = 600;      // ms shown after scrolling stops
 
 	const image = document.getElementById("image");
 	const heading = document.getElementById("heading");
 	if(!image || !heading) return;
 	const box = image.closest("div");
 	const phone = window.matchMedia("(width < 800px)");
+	let hideTimer = null;
 
 	const map = document.createElement("div");
 	map.id = "imageMap";
@@ -41,12 +46,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	function update() {
 		const r = image.getBoundingClientRect();
-		// the part of the screen not under the bar
-		const bottom = heading.getBoundingClientRect().top;
+		// the part of the screen not under the phone bar
+		const bottom = phone.matches ? heading.getBoundingClientRect().top : document.documentElement.clientHeight;
 		const right = document.documentElement.clientWidth;
 		const runs = r.height > bottom + 1 || box.scrollWidth > box.clientWidth + 1;
 		const showing = r.bottom > 0 && r.top < bottom;
-		if(!phone.matches || !runs || !showing || !image.naturalWidth) {
+		if(!runs || !showing || !image.naturalWidth) {
 			map.remove();
 			return;
 		}
@@ -65,7 +70,19 @@ document.addEventListener("DOMContentLoaded", function() {
 		map.style.maskImage = masks.length ? masks.join(", ") : "";
 		place(picture, ix - x0, iy - y0, iw, ih);
 		place(screen, -x0, -y0, sw, sh);
-		if(!map.isConnected) heading.append(map);
+		map.style.bottom = phone.matches ? `calc(${window.innerHeight - bottom}px + var(--spacing-sm))` : "";
+		if(!map.isConnected) document.body.append(map);
+	}
+
+	function show(ms) {
+		map.dataset.visible = "";
+		clearTimeout(hideTimer);
+		hideTimer = setTimeout(function() { delete map.dataset.visible; }, ms);
+	}
+
+	function scrolled() {
+		show(LINGER);
+		schedule();
 	}
 
 	let pending = false;
@@ -78,12 +95,13 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	}
 
-	window.addEventListener("scroll", schedule, { passive: true });
+	window.addEventListener("scroll", scrolled, { passive: true });
 	window.addEventListener("resize", schedule);
-	box.addEventListener("scroll", schedule, { passive: true });
+	box.addEventListener("scroll", scrolled, { passive: true });
 	image.addEventListener("load", schedule);
 	phone.addEventListener("change", schedule);
 	// the actual size toggle (imagezoom.js) changes the image's size
 	new ResizeObserver(schedule).observe(image);
+	show(FIRST_LOOK);
 	schedule();
 });
