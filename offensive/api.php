@@ -643,6 +643,7 @@
 	 * •&nbsp;<b>key_escape</b> - key(s) for "close modal dialogues"
 	 * •&nbsp;<b>key_random</b> - key(s) for "random image jump"
 	 * •&nbsp;<b>key_subscribe</b> - key(s) for "subscription toggle"
+	 * •&nbsp;<b>key_favorite</b> - key(s) for "favorite toggle"
 	 * @return The value of the preference (may be null)
 	 * @example key=ipickup
 	 * @see set_preference
@@ -689,6 +690,7 @@
 	 * •&nbsp;<b>key_escape</b> - key(s) for "close modal dialogues"
 	 * •&nbsp;<b>key_random</b> - key(s) for "random image jump"
 	 * •&nbsp;<b>key_subscribe</b> - key(s) for "subscription toggle"
+	 * •&nbsp;<b>key_favorite</b> - key(s) for "favorite toggle"
 	 * @param value string The value to set. Leave blank to unset the preference.
 	 * @return true
 	 * @example key=ipickup&value=12345

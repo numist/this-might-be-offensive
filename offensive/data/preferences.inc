@@ -66,6 +66,8 @@ $prefnames = array(
 	"key_random",
 	// subscription toggle
 	"key_subscribe",
+	// favorite toggle
+	"key_favorite",
 	// image resize toggle
 	"key_image_toggle"
 );

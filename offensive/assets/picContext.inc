@@ -3,10 +3,11 @@
 require_once("offensive/assets/core.inc");
 require_once("offensive/assets/contributions.inc");
 require_once("offensive/assets/hof.inc");
+require_once("offensive/assets/favorites.inc");
 
 // a pic page opened from a list other than the main feed (a user's
 // contributions, the yearbook, the hall of fame, images by latest
-// comment) steps through that list instead: newer/older, the arrow
+// comment, a user's favorites) steps through that list instead: newer/older, the arrow
 // keys and swiping all follow its links. the list is named in the URL
 // (&ctx=...), so a link can be shared and back works, and nothing is kept
 // in the session. browsing a list doesn't move the pickup link, which
@@ -29,6 +30,9 @@ abstract class PicContext {
 		}
 		if($ctx === "commented") {
 			return CommentedContext::fromRequest($upload);
+		}
+		if($ctx === "favorites") {
+			return FavoritesContext::fromRequest($upload);
 		}
 		return null;
 	}
@@ -117,6 +121,11 @@ abstract class PicContext {
 		return $sql;
 	}
 
+	// the uploads the list is drawn from, as uploadsql() gives them.
+	protected function baseSql() {
+		return uploadsql();
+	}
+
 	// the first upload past $upload in the list's order, as keyset
 	// pagination: $cols are the list's sort columns, all descending (or
 	// all ascending, with $ascending), and $values $upload's values for
@@ -142,7 +151,7 @@ abstract class PicContext {
 			$terms[] = "{$cols[$i]} $cmp {$values[$i]}";
 			$past[] = "(".implode(" AND ", $terms).")";
 		}
-		$sql = uploadsql()." $where".$this->filterSql()."
+		$sql = $this->baseSql()." $where".$this->filterSql()."
 		       AND (".implode(" OR ", $past).")
 		       ORDER BY ".implode(", ", $order)."
 		       LIMIT 1";
@@ -519,6 +528,80 @@ class CommentedContext extends PicContext {
 // an upload whose newest comment was posted at $at.
 function commentedContextQuery($at) {
 	return "&ctx=commented&at=".rawurlencode($at);
+}
+
+// ?c=favorites&userid=<id>&sort=<sort>, in the same order, if its owner
+// lets the viewer see it. discussions are skipped, since they have no pic
+// page. the uploads come from the owner's favorites, so even a long list
+// is cheap to walk.
+class FavoritesContext extends PicContext {
+	private $user;
+	private $sort;
+	private $thumbs;
+
+	static function fromRequest($upload) {
+		if(!isset($_REQUEST['userid']) || !is_intger($_REQUEST['userid']) || $upload->type() == "topic") {
+			return null;
+		}
+		$user = new User($_REQUEST['userid']);
+		if(!$user->exists() || !$user->favoritesVisibleTo(me()) || !$user->favorited($upload)) {
+			return null;
+		}
+		return new FavoritesContext($upload, $user, favoritesSort(), favoritesThumbs());
+	}
+
+	// $thumbs only takes the index link back to the thumbnail view.
+	function __construct($upload, $user, $sort, $thumbs) {
+		parent::__construct($upload);
+		$this->user = $user;
+		$this->sort = $sort;
+		$this->thumbs = $thumbs;
+	}
+
+	function query() {
+		return favoritesContextQuery($this->user->id(), $this->sort, $this->thumbs);
+	}
+
+	function listLink() {
+		return favoritesLink($this->user, $this->sort, $this->thumbs);
+	}
+
+	function describe() {
+		$name = $this->user->username();
+		$whose = $this->user->id() == me()->id() ? "your" : htmlEscape($name)."'".(substr($name, -1) == "s" ? "" : "s");
+		$orders = array("" => "recently favorited first", "commented" => "by latest comment",
+		                "newest" => "newest first", "votes" => "by votes");
+		return '<a href="'.$this->listLink().'">'.$whose.' favorites</a>, '.$orders[$this->sort];
+	}
+
+	function labels() {
+		return $this->sort === "newest" ? parent::labels() : array("prev", "next");
+	}
+
+	protected function baseSql() {
+		return favoritesSql($this->user->id());
+	}
+
+	// favoritesQuery()'s orders. uploads without a text comment sort
+	// last by latest comment, as a date older than any comment.
+	protected function neighbor($before) {
+		$u = $this->upload;
+		$id = (int)$u->id();
+		if($this->sort == "commented") {
+			$cols = array("COALESCE(ca.last_comment, '1000-01-01')", "up.id");
+			$values = array("(SELECT COALESCE(last_comment, '1000-01-01') FROM offensive_count_cache WHERE threadid = $id)", $id);
+		} else if($this->sort == "newest") {
+			$cols = array("up.timestamp", "up.id");
+			$values = array("'".sqlEscape($u->timestamp())."'", $id);
+		} else if($this->sort == "votes") {
+			$cols = array("ca.good", "up.id");
+			$values = array((int)$u->goods(), $id);
+		} else {
+			$cols = array("f.created", "f.fileid");
+			$values = array("(SELECT created FROM offensive_favorites WHERE userid = ".(int)$this->user->id()." AND fileid = $id)", $id);
+		}
+		return $this->keyset("AND up.type <> 'topic'", $cols, $values, $before);
+	}
 }
 
 ?>
