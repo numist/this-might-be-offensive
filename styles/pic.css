@@ -582,9 +582,10 @@ audio {
 }
 
 /* imagemap.js draws a map of a tall or wide image (translucent white)
-	and the screen (outline) in the bottom right corner, above the bar on
-	phones (it sets bottom there), sized and placed by the script. it
-	shows while data-visible is set, and stands in for the arrows above */
+	and the screen (whiter, outlined) in the bottom right corner, above
+	the bar on phones (it sets bottom there), sized and placed by the
+	script. it shows while data-visible is set, and stands in for the
+	arrows above */
 #imageMap {
 	position: fixed;
 	bottom: var(--spacing-md);
@@ -614,8 +615,8 @@ audio {
 	}
 
 	> :last-child {
-		border: 1px solid var(--color-brand);
-		border-radius: 2px;
+		border: 1px solid white;
+		background: rgb(255 255 255 / 0.5);
 	}
 }
 
