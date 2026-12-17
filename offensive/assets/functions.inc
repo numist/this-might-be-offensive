@@ -380,6 +380,21 @@ function prefSwitch($pref, $label, $on = "1", $off = "", $attrs = "")
 	return ob_get_clean();
 }
 
+// the control that favorites $upload for the viewer, or takes it off their
+// favorites (?c=favorites): "favorite"/"unfavorite" in link style, like
+// subscribe, or with $heart, a heart (outlined, filled once favorited) whose
+// word is for screen readers. a form, so it works without JavaScript and
+// can't be triggered from another site; offensive/js/favorites.js posts it
+// in place. on says what a press does: 1 favorites, 0 unfavorites, and the
+// button carries data-favorited while it is one. theme.css draws both.
+function favoriteToggle($upload, $heart = false)
+{
+	$on = $upload->favorited();
+	ob_start();
+?><form class="favorite" method="post" action="/offensive/favorite.php"<?= $heart ? " data-heart" : "" ?>><input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/><input type="hidden" name="fileid" value="<?= $upload->id() ?>"/><input type="hidden" name="on" value="<?= $on ? "0" : "1" ?>"/><button<?= $heart ? "" : ' class="linkbutton"' ?><?= $on ? " data-favorited" : "" ?> title="<?= $on ? "take this off your favorites" : "add this to your favorites" ?>"><span><?= $on ? "unfavorite" : "favorite" ?></span></button></form><?php
+	return ob_get_clean();
+}
+
 // the view options menu above a list: a button showing the current view
 // and sort, which opens a popover listing the choices as links. it works
 // without JavaScript (popovertarget), and styles/grid.css anchors it to

@@ -84,6 +84,7 @@
 
 	function head() {
 		JS::add("/offensive/js/subscriptions.js");
+		JS::add("/offensive/js/favorites.js");
 		JS::add("/offensive/js/favico.js");
 		JS::add("/offensive/js/commentedit.js");
 	}
@@ -543,7 +544,7 @@
 ?>	
 
 <div class="contentbox">
-	<div class="heading"><?php
+	<div class="heading"><div><?php
 	// changeblog special header
 	if($upload->id() == "211604") {
 	?>
@@ -562,7 +563,7 @@
 		<a href="<?= $href ?>"><?= $upload->htmlFilename() ?></a><br/><span class="blame">uploaded by <?= $uploader->htmlUsername() ?></span><br/>
 <?php
 	}	
-?></div>
+?></div><?= favoriteToggle($upload, true) ?></div>
 	
 <?php
 		global $activeTab;
@@ -671,7 +672,14 @@
 				lastcomment = <?php echo $lastcomment ?>;
 			</script>
 			<div class="heading">
-				<div style="float:right">					
+					<div>
+					<?php if ($upload->type() != "topic") { ?>
+						<a class="heading" href="<?= $href ?>"><?= $upload->htmlFilename(); ?></a>
+					<?php }
+					?>
+					</div>
+				<div>
+					<?= favoriteToggle($upload) ?>
 					<?php if( $upload->subscribed() ) { ?>
 						<b><a id="subscribeLink" href="subscribe.php?un=1&fileid=<?= $upload->id() ?>" title="take this thread off my 'unread comments' watch list." class="orange">unsubscribe</a></b>
 					<?php }
@@ -680,17 +688,6 @@
 					<?php 	}
 					?>
 				</div>
-
-					<div>
-					<?php if ($upload->type() != "topic") { ?>
-						<a class="heading" href="<?= $href ?>"><?= $upload->htmlFilename(); ?></a><br/>
-					<?php }
-						else {
-						 ?>&nbsp;<?php
-						}
-					?>
-					</div>
-
 			</div>
 	</div>
 

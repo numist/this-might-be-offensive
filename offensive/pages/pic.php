@@ -138,6 +138,7 @@
       	function key_bad()  { do_vote($("#bad")); };
       	function key_quick() { $("#qc_dialog").dialog("open"); };
       	function key_subscribe() { handle_subscribe($('.subscribe_toggle:visible'),e,$("#good").attr("name")); };
+      	function key_favorite() { document.querySelector("#picMenu form.favorite")?.requestSubmit(); };
         function key_random() { document.location.href = "<?= Link::upload($upload) ?>&random"; };
         function key_image_toggle() { theimage().irsz("toggle"); };
       	
@@ -193,6 +194,7 @@
 	JS::add("/offensive/js/jquery-ui-1.8.17.custom.min.js");
 	JS::add("/offensive/js/jquery.ba-outside-events.min.js");
 	JS::add("/offensive/js/subscriptions.js");
+	JS::add("/offensive/js/favorites.js");
 	JS::add("/offensive/js/irsz.js");
 	JS::add("/offensive/js/picui.js");
 	JS::add("/offensive/js/swipenav.js");
@@ -407,6 +409,11 @@
 						<a class="subscribe_toggle" id="subscribeLink" href="/offensive/subscribe.php?fileid=<?= $id ?>" title="watch this thread for new comments.">subscribe</a>
 					<?php 	} ?>
 				</span>
+
+				<!--
+					favorite block
+				-->
+				<?= favoriteToggle($upload) ?>
 
 				<!--
 					filter block

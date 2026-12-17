@@ -193,6 +193,13 @@
 
 						<?php
 							}
+
+							// only where the viewer may see them (settings makes them public)
+							if($them->favoritesVisibleTo(me())) {
+						?>
+								<p><a href="<?= Link::content("favorites").($usrid == me()->id() ? "" : "&userid=".$usrid) ?>"><?= $usrid == me()->id() ? "your favorites" : htmlEscape($name)."'s favorites" ?>.</a></p>
+						<?php
+							}
 						?><div style="clear:both"></div><?php
 
 							// XXX: wow this is old

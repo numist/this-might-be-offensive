@@ -477,6 +477,47 @@ class User {
 	}
 
 	/*
+	 * favorites: uploads and discussions a user has hearted, listed on
+	 * ?c=favorites (content/favorites.inc).
+	 */
+	public function favorited($upload) {
+		if(is_numeric($upload)) $upload = new Upload($upload);
+		if(!$upload || !$upload->exists()) throw new Exception("invalid upload", 404);
+
+		// the comments page asks twice, for its two hearts
+		$key = "favorited:".$upload->id();
+		if(!array_key_exists($key, $this->data)) {
+			$sql = "SELECT 1 FROM offensive_favorites
+			        WHERE userid={$this->id()} AND fileid={$upload->id()}";
+			$this->data[$key] = mysqli_num_rows(tmbo_query($sql)) > 0;
+		}
+		return $this->data[$key];
+	}
+
+	public function setFavorite($upload, $on) {
+		if(TMBO::readonly()) return false;
+
+		if(is_numeric($upload)) $upload = new Upload($upload);
+		if(!$upload || !$upload->exists()) throw new Exception("invalid upload", 404);
+
+		// INSERT IGNORE, so a double click doesn't fail on the primary key
+		// or reset when it was first favorited
+		$sql = $on
+		     ? "INSERT IGNORE INTO offensive_favorites (userid, fileid) VALUES ({$this->id()}, {$upload->id()})"
+		     : "DELETE FROM offensive_favorites WHERE userid={$this->id()} AND fileid={$upload->id()}";
+		tmbo_query($sql);
+		$this->data["favorited:".$upload->id()] = (bool)$on;
+		return true;
+	}
+
+	// whether $viewer may see this user's favorites: their own always, and
+	// anyone else's only if they made the list public in settings.
+	public function favoritesVisibleTo($viewer) {
+		return ($viewer && $viewer->id() == $this->id())
+		       || $this->getPref("favorites_public") == "1";
+	}
+
+	/*
 	 * permissions
 	 */
 	public function alreadyVoted($upload) {

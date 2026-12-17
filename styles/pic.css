@@ -378,6 +378,11 @@ audio {
 				}
 			}
 
+			/* reads like the menu's links */
+			form.favorite button {
+				text-decoration: none;
+			}
+
 			/* filters read as checkboxes here instead of "(on)"/"(off)";
 				data-checked marks a filter that's on */
 			#filter_controls a {
@@ -447,6 +452,16 @@ audio {
 
 	#comments, #subscribe, #filter_controls > :first-child {
 		margin-left: 48px;
+	}
+
+	/* beside subscribe, in the browser's link color like it (pic.php
+		doesn't load oldskool.css, so its links keep the default) */
+	#picMenu form.favorite {
+		margin-left: 1em;
+
+		button {
+			color: LinkText;
+		}
 	}
 
 	#voting_controls {
