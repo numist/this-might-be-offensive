@@ -303,6 +303,7 @@
 		<div id="content">
 			<div id="heading" style="white-space:nowrap;">
 				<div class="scroll-hint"><div class="scroll-hint-icon">↓</div></div>
+				<div class="scroll-hint" data-axis="inline"><div class="scroll-hint-icon">→</div></div>
 				<span id="navigation_controls">
 				<?php
 				/*

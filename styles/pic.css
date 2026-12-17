@@ -510,7 +510,12 @@ audio {
 
 @supports (animation-timeline: view()) {
 	body {
-		timeline-scope: --pic-image;
+		timeline-scope: --pic-image, --pic-wide;
+	}
+
+	/* a wide image's box, which scrolls sideways */
+	div:has(> #imageLink > #image[data-shape="wide"]) {
+		scroll-timeline: --pic-wide inline;
 	}
 
 	/* #content rather than #image: an image that hasn't loaded yet has no
@@ -532,6 +537,29 @@ audio {
 			animation: scroll-hint-tall linear both, scroll-hint-scrolled linear both;
 			animation-timeline: --pic-image, scroll(root);
 			animation-range: entry, 0 2em;
+		}
+
+		/* a wide image gets → instead, fading as its box scrolls sideways */
+		#heading .scroll-hint[data-axis="inline"] {
+			display: none;
+		}
+
+		body:has(#image[data-shape="wide"]) #heading .scroll-hint[data-axis="inline"] {
+			display: block;
+			animation: scroll-hint-scrolled linear both;
+			animation-timeline: --pic-wide;
+			animation-range: 0 2em;
+			/* room for the bounce toward the edge */
+			right: calc(var(--spacing-sm) + 10px);
+
+			.scroll-hint-icon {
+				--bounce: 10px 0;
+			}
+		}
+
+		body:has(#image[data-shape="wide"]) #heading .scroll-hint:not([data-axis]) {
+			display: none;
+			animation: none;
 		}
 
 		.scroll-hint-icon {
@@ -586,7 +614,7 @@ audio {
 		animation-timing-function: ease-out;
 	}
 	15%, 25%, 35%, 45% {
-		translate: 0 -10px;
+		translate: var(--bounce, 0 -10px);
 		animation-timing-function: ease-in;
 	}
 	100% {
