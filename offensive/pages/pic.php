@@ -196,6 +196,7 @@
 	JS::add("/offensive/js/subscriptions.js");
 	JS::add("/offensive/js/favorites.js");
 	JS::add("/offensive/js/imagezoom.js");
+	JS::add("/offensive/js/imagemap.js");
 	JS::add("/offensive/js/picui.js");
 	JS::add("/offensive/js/swipenav.js");
 	JS::add("/offensive/js/drafts.js");

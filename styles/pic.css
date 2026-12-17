@@ -581,6 +581,38 @@ audio {
 	}
 }
 
+/* phones: imagemap.js draws a map of a tall or wide image (blue) and the
+	screen (outline) above the bar, sized and placed by the script. it
+	stands in for the arrows above */
+#imageMap {
+	position: absolute;
+	bottom: 100%;
+	right: var(--spacing-sm);
+	margin-bottom: var(--spacing-sm);
+	overflow: hidden;
+	pointer-events: none;
+	mask-composite: intersect;
+	filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
+
+	> div {
+		position: absolute;
+		box-sizing: border-box;
+	}
+
+	> :first-child {
+		background: var(--color-brand-light);
+	}
+
+	> :last-child {
+		border: 2px solid var(--link-accent);
+		border-radius: 2px;
+	}
+}
+
+#heading:has(> #imageMap) .scroll-hint {
+	display: none !important;
+}
+
 /* shown while the image is entering (not past it): see above */
 @keyframes scroll-hint-tall {
 	from, 99.9% {
