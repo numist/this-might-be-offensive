@@ -429,13 +429,14 @@
         }
 
         /* the favorite count (favoriteCount()), in the thumbnail's top left
-           corner on the same backing as the counts */
+           corner, in the page's colors */
         [data-favorites] {
             position: absolute;
             top: var(--spacing-sm);
             left: var(--spacing-sm);
             padding: var(--spacing-xs) var(--spacing-sm);
-            background: rgb(255 255 255 / 70%);
+            background: var(--color-brand-light);
+            color: var(--color-brand-medium);
             border-radius: 3px;
         }
     }
