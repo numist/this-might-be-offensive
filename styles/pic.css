@@ -64,6 +64,34 @@ body {
 	@media (width < 800px) {
 		--min-image-width: 100vw;
 	}
+
+	/* far taller or wider than the screen (data-shape from pic.php): fit
+	   the short side and let the long side scroll. max-* only, so nothing
+	   is ever enlarged */
+	&[data-shape="tall"] {
+		max-height: none;
+	}
+
+	&[data-shape="wide"] {
+		max-width: none;
+	}
+
+	/* picui.js: clicking a scaled image shows it at its actual size, and
+	   clicking again scales it back. data-scaled says it's shrunk now */
+	&[data-scaled] {
+		cursor: zoom-in;
+	}
+
+	&[data-size="actual"] {
+		max-width: none;
+		max-height: none;
+		cursor: zoom-out;
+	}
+}
+
+/* the box around an image wider than the page scrolls sideways, not the page */
+div:has(> #imageLink > #image:is([data-shape="wide"], [data-size="actual"])) {
+	overflow-x: auto;
 }
 
 /* browsing a list instead of the main feed: the colors swap so it stands
