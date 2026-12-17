@@ -136,7 +136,8 @@
 	
 					foreach( $result as $upload ) {
 						// by latest comment, the pic page steps through this list
-						$ctxQuery = $sort == "commented_desc" ? commentedContextQuery($upload->last_comment()) : "";
+						$ctxQuery = $sort == "commented_desc" ? commentedContextQuery($upload->last_comment())
+						           : ($sort == "favorites_desc" ? favoritedContextQuery() : "");
 						require("offensive/templates/thumbitem_file.inc");
 					} ?>
 				</ul>

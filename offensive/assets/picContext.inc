@@ -31,6 +31,9 @@ abstract class PicContext {
 		if($ctx === "commented") {
 			return CommentedContext::fromRequest($upload);
 		}
+		if($ctx === "favorited") {
+			return FavoritedContext::fromRequest($upload);
+		}
 		if($ctx === "favorites") {
 			return FavoritesContext::fromRequest($upload);
 		}
@@ -602,6 +605,66 @@ class FavoritesContext extends PicContext {
 		}
 		return $this->keyset("AND up.type <> 'topic'", $cols, $values, $before);
 	}
+}
+
+// ?c=main (or ?c=thumbs) with &sort=favorites_desc: images by how many
+// users favorited them, as core_getuploads() lists them. images no one
+// favorited aren't in it. the counts are read when the page is, so a
+// favorite since the list was shown can move an image a place.
+class FavoritedContext extends PicContext {
+
+	static function fromRequest($upload) {
+		if($upload->type() != "image" || self::count($upload) == 0) {
+			return null;
+		}
+		return new FavoritedContext($upload);
+	}
+
+	private static function count($upload) {
+		$result = tmbo_query("SELECT COUNT(*) AS n FROM offensive_favorites WHERE fileid = ".(int)$upload->id());
+		$row = mysqli_fetch_assoc($result);
+		return (int)$row["n"];
+	}
+
+	function query() {
+		return favoritedContextQuery();
+	}
+
+	// the list in the view the viewer last used, like the main feed's index.
+	function listLink() {
+		return Link::content(me()->getPref("index") == "thumbs" ? "thumbs" : "main")."&sort=favorites_desc";
+	}
+
+	function describe() {
+		return '<a href="'.$this->listLink().'">images</a>, most favorited';
+	}
+
+	function labels() {
+		return array("prev", "next");
+	}
+
+	// the main feed is these same images, in date order.
+	function backLabel() {
+		return "back to chronological";
+	}
+
+	// core_getuploads()'s favorites_desc: the counts, from the fileid key.
+	protected function baseSql() {
+		return str_replace("FROM offensive_uploads up,",
+		                   "FROM (SELECT fileid, COUNT(*) AS favorites FROM offensive_favorites GROUP BY fileid) fc
+		                    JOIN offensive_uploads up ON up.id = fc.fileid,", uploadsql());
+	}
+
+	protected function neighbor($before) {
+		$id = (int)$this->upload->id();
+		return $this->keyset("AND up.type = 'image'", array("fc.favorites", "up.id"),
+		                     array(self::count($this->upload), $id), $before);
+	}
+}
+
+// what a pic page link carries to browse images by most favorited.
+function favoritedContextQuery() {
+	return "&ctx=favorited";
 }
 
 ?>
