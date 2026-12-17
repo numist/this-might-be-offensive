@@ -581,11 +581,12 @@ audio {
 	}
 }
 
-/* imagemap.js draws a map of a tall or wide image (translucent white)
-	and the screen (whiter, outlined) in the bottom right corner, above
-	the bar on phones (it sets bottom there), sized and placed by the
-	script. it shows while data-visible is set, and stands in for the
-	arrows above */
+/* imagemap.js draws a map of a tall or wide image and the screen in the
+	bottom right corner, above the bar on phones (it sets bottom there),
+	sized and placed by the script. both are drawn from whatever is behind
+	them, so they show on any image: the image darkened and gray, the
+	screen lighter again. it shows while data-visible is set, and stands
+	in for the arrows above */
 #imageMap {
 	position: fixed;
 	bottom: var(--spacing-md);
@@ -593,30 +594,33 @@ audio {
 	z-index: 10;
 	overflow: hidden;
 	pointer-events: none;
-	opacity: 0;
-	transition: opacity 0.4s;
-
-	&[data-visible] {
-		opacity: 1;
-		transition-duration: 0.15s;
-	}
 
 	@media (width < 800px) {
 		right: var(--spacing-sm);
 	}
 
+	/* the fade goes on the rectangles, not the map: opacity below 1 on
+		the map would cut their backdrop off from the page */
 	> div {
 		position: absolute;
 		box-sizing: border-box;
+		opacity: 0;
+		transition: opacity 0.4s;
+	}
+
+	&[data-visible] > div {
+		opacity: 1;
+		transition-duration: 0.15s;
 	}
 
 	> :first-child {
-		background: rgb(255 255 255 / 0.75);
+		backdrop-filter: grayscale(1) brightness(0.55);
+		border: 1px solid rgb(255 255 255 / 0.6);
 	}
 
 	> :last-child {
+		backdrop-filter: grayscale(1) brightness(1.8) contrast(0.6);
 		border: 1px solid white;
-		background: rgb(255 255 255 / 0.5);
 	}
 }
 
