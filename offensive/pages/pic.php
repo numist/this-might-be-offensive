@@ -140,7 +140,7 @@
       	function key_subscribe() { handle_subscribe($('.subscribe_toggle:visible'),e,$("#good").attr("name")); };
       	function key_favorite() { document.querySelector("#picMenu form.favorite")?.requestSubmit(); };
         function key_random() { document.location.href = "<?= Link::upload($upload) ?>&random"; };
-        function key_image_toggle() { theimage().irsz("toggle"); };
+        function key_image_toggle() { toggleImageSize(); };
       	
 				if(e == null)  return true;
         var keycode = composite_keycode(e);
@@ -195,7 +195,8 @@
 	JS::add("/offensive/js/jquery.ba-outside-events.min.js");
 	JS::add("/offensive/js/subscriptions.js");
 	JS::add("/offensive/js/favorites.js");
-	JS::add("/offensive/js/irsz.js");
+	JS::add("/offensive/js/imagezoom.js");
+	JS::add("/offensive/js/imagemap.js");
 	JS::add("/offensive/js/picui.js");
 	JS::add("/offensive/js/swipenav.js");
 	JS::add("/offensive/js/drafts.js");
@@ -303,6 +304,7 @@
 		<div id="content">
 			<div id="heading" style="white-space:nowrap;">
 				<div class="scroll-hint"><div class="scroll-hint-icon">↓</div></div>
+				<div class="scroll-hint" data-axis="inline"><div class="scroll-hint-icon">→</div></div>
 				<span id="navigation_controls">
 				<?php
 				/*
@@ -573,10 +575,20 @@
 							$dimensions = $upload->dimensions();
 							// the image's own size, for pic.css to keep a tall image from shrinking to a sliver
 							$size = "";
-							if(is_int($dimensions[0]) && is_int($dimensions[1]) && $dimensions[0] > 0) {
+							// an image more than 2.5 times taller than wide (a long comic, a
+							// page capture) or wider than tall (a panorama) can't usefully
+							// fit the screen, so pic.css fits its short side and lets the
+							// long side scroll
+							$shape = "";
+							if(is_int($dimensions[0]) && is_int($dimensions[1]) && $dimensions[0] > 0 && $dimensions[1] > 0) {
 								$size = " --image-width: ".$dimensions[0]."px; --image-ratio: ".round($dimensions[1] / $dimensions[0], 4).";";
+								if(2 * $dimensions[1] > 5 * $dimensions[0]) {
+									$shape = ' data-shape="tall"';
+								} else if(2 * $dimensions[0] > 5 * $dimensions[1]) {
+									$shape = ' data-shape="wide"';
+								}
 							} ?>
-							<a id="imageLink" href="<?= $upload->URL() ?>"><img src="<?= $upload->URL() ?>" style="border:none;<?= $size ?>" id="image"
+							<a id="imageLink" href="<?= $upload->URL() ?>"><img src="<?= $upload->URL() ?>" style="border:none;<?= $size ?>" id="image"<?= $shape ?>
 								 max-width="<?= $dimensions[0] ?>px" max-height="<?= $dimensions[1] ?>px"/></a>
 						<?php } else { ?>
 							<div style="padding:128px;">[ got nothin' for ya ]</div>

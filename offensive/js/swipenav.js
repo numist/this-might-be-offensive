@@ -25,15 +25,22 @@
 	let preloaded = false;
 	let leaving = false;
 
-	function scrollsHorizontally(el) {
+	// the element under the touch that scrolls sideways (a wide image's box),
+	// the page if it does, or null
+	function horizontalScroller(el) {
 		for(; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
 			if(el.scrollWidth > el.clientWidth) {
 				const overflow = getComputedStyle(el).overflowX;
-				if(overflow === "auto" || overflow === "scroll") return true;
+				if(overflow === "auto" || overflow === "scroll") return el;
 			}
 		}
 		const page = document.scrollingElement || document.documentElement;
-		return page.scrollWidth > page.clientWidth;
+		return page.scrollWidth > page.clientWidth ? page : null;
+	}
+
+	// whether a finger moving by dx would still scroll el rather than hit its edge
+	function canScroll(el, dx) {
+		return dx < 0 ? el.scrollLeft + el.clientWidth < el.scrollWidth - 1 : el.scrollLeft > 0;
 	}
 
 	function zoomed() {
@@ -122,8 +129,12 @@
 		const t = e.touches[0];
 		if(t.clientX < EDGE_ZONE || t.clientX > window.innerWidth - EDGE_ZONE) return;
 		if(e.target.closest && e.target.closest(IGNORE)) return;
-		if(zoomed() || scrollsHorizontally(e.target)) return;
-		start = { x: t.clientX, y: t.clientY, locked: false, recent: [{ x: t.clientX, time: e.timeStamp }] };
+		if(zoomed()) return;
+		// a box that scrolls sideways gets the swipe until it reaches its edge;
+		// a page that does never swipes
+		const scroller = horizontalScroller(e.target);
+		if(scroller === (document.scrollingElement || document.documentElement)) return;
+		start = { x: t.clientX, y: t.clientY, locked: false, scroller: scroller, recent: [{ x: t.clientX, time: e.timeStamp }] };
 	}, { passive: true });
 
 	// not passive: once a swipe is locked horizontal it must stop the page scrolling
@@ -139,7 +150,7 @@
 		const dy = t.clientY - start.y;
 		if(!start.locked) {
 			if(Math.max(Math.abs(dx), Math.abs(dy)) < LOCK_DISTANCE) return;
-			if(Math.abs(dy) >= Math.abs(dx)) { // a scroll; let it be
+			if(Math.abs(dy) >= Math.abs(dx) || (start.scroller && canScroll(start.scroller, dx))) { // a scroll; let it be
 				start = null;
 				return;
 			}

@@ -71,6 +71,34 @@ body {
 	@media (width < 800px) {
 		--min-image-width: 100vw;
 	}
+
+	/* far taller or wider than the screen (data-shape from pic.php): fit
+	   the short side and let the long side scroll. max-* only, so nothing
+	   is ever enlarged */
+	&[data-shape="tall"] {
+		max-height: none;
+	}
+
+	&[data-shape="wide"] {
+		max-width: none;
+	}
+
+	/* picui.js: clicking a scaled image shows it at its actual size, and
+	   clicking again scales it back. data-scaled says it's shrunk now */
+	&[data-scaled] {
+		cursor: zoom-in;
+	}
+
+	&[data-size="actual"] {
+		max-width: none;
+		max-height: none;
+		cursor: zoom-out;
+	}
+}
+
+/* the box around an image wider than the page scrolls sideways, not the page */
+div:has(> #imageLink > #image:is([data-shape="wide"], [data-size="actual"])) {
+	overflow-x: auto;
 }
 
 /* browsing a list instead of the main feed: the colors swap so it stands
@@ -489,7 +517,12 @@ audio {
 
 @supports (animation-timeline: view()) {
 	body {
-		timeline-scope: --pic-image;
+		timeline-scope: --pic-image, --pic-wide;
+	}
+
+	/* a wide image's box, which scrolls sideways */
+	div:has(> #imageLink > #image[data-shape="wide"]) {
+		scroll-timeline: --pic-wide inline;
 	}
 
 	/* #content rather than #image: an image that hasn't loaded yet has no
@@ -513,6 +546,29 @@ audio {
 			animation-range: entry, 0 2em;
 		}
 
+		/* a wide image gets → instead, fading as its box scrolls sideways */
+		#heading .scroll-hint[data-axis="inline"] {
+			display: none;
+		}
+
+		body:has(#image[data-shape="wide"]) #heading .scroll-hint[data-axis="inline"] {
+			display: block;
+			animation: scroll-hint-scrolled linear both;
+			animation-timeline: --pic-wide;
+			animation-range: 0 2em;
+			/* room for the bounce toward the edge */
+			right: calc(var(--spacing-sm) + 10px);
+
+			.scroll-hint-icon {
+				--bounce: 10px 0;
+			}
+		}
+
+		body:has(#image[data-shape="wide"]) #heading .scroll-hint:not([data-axis]) {
+			display: none;
+			animation: none;
+		}
+
 		.scroll-hint-icon {
 			background: var(--color-brand-light);
 			color: var(--color-brand-dark);
@@ -530,6 +586,51 @@ audio {
 			}
 		}
 	}
+}
+
+/* imagemap.js draws a map of a tall or wide image and the screen in the
+	bottom right corner, above the bar on phones (it sets bottom there),
+	sized and placed by the script. both are drawn from whatever is behind
+	them, so they show on any image: the image darkened and gray, the
+	screen lighter again. it shows while data-visible is set, and stands
+	in for the arrows above */
+#imageMap {
+	position: fixed;
+	bottom: var(--spacing-md);
+	right: var(--spacing-md);
+	z-index: 10;
+	overflow: hidden;
+	pointer-events: none;
+
+	@media (width < 800px) {
+		right: var(--spacing-sm);
+	}
+
+	/* the fade goes on the rectangles, not the map: opacity below 1 on
+		the map would cut their backdrop off from the page */
+	> div {
+		position: absolute;
+		box-sizing: border-box;
+		opacity: 0;
+		transition: opacity 0.4s;
+	}
+
+	&[data-visible] > div {
+		opacity: 1;
+		transition-duration: 0.15s;
+	}
+
+	> :first-child {
+		backdrop-filter: grayscale(1) brightness(0.55);
+	}
+
+	> :last-child {
+		backdrop-filter: grayscale(1) brightness(1.8) contrast(0.6);
+	}
+}
+
+body:has(> #imageMap) #heading .scroll-hint {
+	display: none !important;
 }
 
 /* shown while the image is entering (not past it): see above */
@@ -565,7 +666,7 @@ audio {
 		animation-timing-function: ease-out;
 	}
 	15%, 25%, 35%, 45% {
-		translate: 0 -10px;
+		translate: var(--bounce, 0 -10px);
 		animation-timing-function: ease-in;
 	}
 	100% {
