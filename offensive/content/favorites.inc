@@ -40,7 +40,8 @@
 
 	// the sorts, as ?sort= value => label. latest comment counts text
 	// comments only, like the images list's, and favorites without any go
-	// last. votes leaves out discussions, which can't be voted on.
+	// last. votes puts discussions, which can't be voted on, after the
+	// uploads, newest first.
 	function favoritesSorts() {
 		return array("" => "recently favorited", "commented" => "latest comment", "newest" => "newest", "votes" => "votes");
 	}
@@ -62,20 +63,19 @@
 		$usrid = (int)$usrid;
 		$limit = (int)$limit;
 		$offset = (int)$offset;
-		$where = $sort == "votes" ? "AND up.type <> 'topic'" : "";
 		if($sort == "commented") {
 			$order = "ca.last_comment IS NULL, ca.last_comment DESC, up.id DESC";
 		} else if($sort == "newest") {
 			$order = "up.timestamp DESC, up.id DESC";
 		} else if($sort == "votes") {
-			$order = "ca.good DESC, up.id DESC";
+			$order = "up.type = 'topic', ca.good DESC, up.id DESC";
 		} else {
 			$order = "f.created DESC, f.fileid DESC";
 		}
 		$sql = str_replace("FROM offensive_uploads up,",
 		                   "FROM offensive_favorites f JOIN offensive_uploads up ON up.id = f.fileid,",
 		                   uploadsql())
-		       ." AND f.userid = $usrid $where
+		       ." AND f.userid = $usrid
 		       ORDER BY $order
 		       LIMIT $limit OFFSET $offset";
 		$result = tmbo_query($sql);
