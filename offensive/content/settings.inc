@@ -236,7 +236,7 @@
 		<form id="favorites" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<input type="hidden" name="favorites_privacy" value="1"/>
-			<label><input type="checkbox" switch name="favorites_public" value="1"<?= me()->getPref("favorites_public") == "1" ? " checked" : "" ?>/> public favorites <small>let other maxxers see <a href="<?= Link::content("favorites") ?>">your favorites</a>. otherwise only you can.</small></label>
+			<label><input type="checkbox" switch name="favorites_public" value="1"<?= me()->getPref("favorites_public") == "1" ? " checked" : "" ?>/> public favorites <small>let other maxxers see <a href="<?= Link::content("favorites") ?>">your favorites</a>.</small></label>
 			<input type="submit" value="save"/>
 		</form>
 		<?php

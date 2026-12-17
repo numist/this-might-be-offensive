@@ -18,7 +18,7 @@
 	<div class="<?= cssFor('yearbook') ?>"><a href="<?= Link::content("yearbook") ?>">yearbook</a></div>	
 	<div class="<?= cssFor('search') ?>"><a href="<?= Link::content("search") ?>">search</a></div>
 	<?php /* desktop only: phones reach favorites from the other stuff menu */ ?>
-	<div id="favoritesTab" class="<?= cssFor('favorites') ?>"><a href="<?= Link::content("favorites") ?>" title="your favorites"><span>favorites</span></a></div>
+	<div id="favoritesTab" class="<?= cssFor('favorites') ?>"><a href="<?= Link::content("favorites") ?>">favorites</a></div>
 	
 	<button class="menuButton moreButton <?= cssFor($activeTab) ?>" popovertarget="moreMenu" popovertargetaction="toggle"><?= $activeTab ?></button>
 	<button class="menuButton youButton" popovertarget="youMenu" popovertargetaction="toggle">other stuff</button>

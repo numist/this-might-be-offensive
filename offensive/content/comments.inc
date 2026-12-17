@@ -563,7 +563,7 @@
 		<a href="<?= $href ?>"><?= $upload->htmlFilename() ?></a><br/><span class="blame">uploaded by <?= $uploader->htmlUsername() ?></span><br/>
 <?php
 	}	
-?></div><?= favoriteToggle($upload) ?></div>
+?></div><?= favoriteToggle($upload, true) ?></div>
 	
 <?php
 		global $activeTab;

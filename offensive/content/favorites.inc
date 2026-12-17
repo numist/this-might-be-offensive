@@ -28,22 +28,52 @@
 		}
 	}
 
+	function head() {
+		// paging, and the viewer's thumbnail filters
+		JS::add("/offensive/js/contributions_more.js");
+	}
+
 	function title() {
 		global $them;
 		return "[favorites] : ".$them->username();
 	}
 
-	// a page of $usrid's favorites. the favorites come from the
-	// userid_created key, newest first.
-	function favoritesQuery($usrid, $limit, $offset) {
+	// the sorts, as ?sort= value => label. votes leaves out discussions,
+	// which can't be voted on, and so do thumbnails, which they don't have.
+	function favoritesSorts() {
+		return array("" => "recently favorited", "newest" => "newest", "votes" => "votes");
+	}
+
+	function favoritesSort() {
+		return isset($_REQUEST['sort']) && is_string($_REQUEST['sort'])
+		       && array_key_exists($_REQUEST['sort'], favoritesSorts()) ? $_REQUEST['sort'] : "";
+	}
+
+	function favoritesLink($them, $sort, $thumbs = false) {
+		return Link::content("favorites").($them->id() == me()->id() ? "" : "&userid=".$them->id())
+		       .($sort === "" ? "" : "&sort=$sort").($thumbs ? "&view=thumbs" : "");
+	}
+
+	// a page of $usrid's favorites in the given sort. a user's favorites
+	// come from the userid_created key, and even a long list is few enough
+	// to sort.
+	function favoritesQuery($usrid, $sort, $limit, $offset, $thumbs) {
 		$usrid = (int)$usrid;
 		$limit = (int)$limit;
 		$offset = (int)$offset;
+		$where = $sort == "votes" || $thumbs ? "AND up.type <> 'topic'" : "";
+		if($sort == "newest") {
+			$order = "up.timestamp DESC, up.id DESC";
+		} else if($sort == "votes") {
+			$order = "ca.good DESC, up.id DESC";
+		} else {
+			$order = "f.created DESC, f.fileid DESC";
+		}
 		$sql = str_replace("FROM offensive_uploads up,",
 		                   "FROM offensive_favorites f JOIN offensive_uploads up ON up.id = f.fileid,",
 		                   uploadsql())
-		       ." AND f.userid = $usrid
-		       ORDER BY f.created DESC, f.fileid DESC
+		       ." AND f.userid = $usrid $where
+		       ORDER BY $order
 		       LIMIT $limit OFFSET $offset";
 		$result = tmbo_query($sql);
 		$uploads = array();
@@ -56,32 +86,44 @@
 	function body() {
 		global $them;
 		$mine = $them->id() == me()->id();
+		$visible = $them->favoritesVisibleTo(me());
+		$sort = favoritesSort();
+		$thumbs = $visible && listViewThumbs();
 		$numPerPage = 100;
 		$page = isset($_REQUEST['p']) && is_intger($_REQUEST['p']) ? max(0, (int)$_REQUEST['p']) : 0;
-		$link = Link::content("favorites").($mine ? "" : "&userid=".$them->id());
 ?>
 <div class="contentbox">
 	<div class="heading"><?= $mine ? "your" : $them->htmlUsername()."'".(substr($them->username(), -1) == "s" ? "" : "s") ?> favorites.</div>
 	<?php tabs(); ?>
-	<div class="bluebox">
+	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 <?php
-		if(!$them->favoritesVisibleTo(me())) {
+		if(!$visible) {
 			?><p><?= $them->htmlUsername() ?> keeps their favorites to themselves.</p><?php
 		} else {
-			if($mine) {
-				?><p><?= me()->getPref("favorites_public") == "1" ? "everyone can see this list." : "only you can see this list." ?> <a href="<?= Link::content("settings") ?>#favorites">change</a></p>
-<?php
+			$sorts = array();
+			foreach(favoritesSorts() as $key => $label) {
+				$sorts[$key] = array($label, favoritesLink($them, $key, $thumbs));
 			}
+?>
+		<div id="commands">
+			<?php if($mine) { ?><div><?= me()->getPref("favorites_public") == "1" ? "everyone can see this list." : "only you can see this list." ?> <a href="<?= Link::content("settings") ?>#favorites">change</a></div><?php } ?>
+			<?= listOptions(favoritesLink($them, $sort)."&view=list", favoritesLink($them, $sort, true), $thumbs ? thumbnailSize() : "list", $sorts, $sort) ?>
+		</div>
+<?php
 			// one more than a page, to know whether there is a next one.
-			$uploads = favoritesQuery($them->id(), $numPerPage + 1, $page * $numPerPage);
+			$uploads = favoritesQuery($them->id(), $sort, $numPerPage + 1, $page * $numPerPage, $thumbs);
 			$more = count($uploads) > $numPerPage;
 			if(count($uploads) == 0) {
-				?><p><?= $page > 0 ? "that's all of them." : ($mine ? "nothing here yet. the heart on an upload or discussion adds it." : "nothing here yet.") ?></p><?php
+				?><p><?= $page > 0 ? "that's all of them." : ($mine ? "nothing here yet. “favorite” on an upload or discussion adds it." : "nothing here yet.") ?></p><?php
 			} else {
 ?>
-		<ul class="imagelist">
+		<ul<?= $thumbs ? "" : ' class="imagelist"' ?>>
 <?php
 				foreach(array_slice($uploads, 0, $numPerPage) as $upload) {
+					if($thumbs) {
+						require("offensive/templates/thumbitem_file.inc");
+						continue;
+					}
 					if($upload->type() != 'topic') {
 						require("offensive/templates/listitem_file.inc");
 						continue;
@@ -102,7 +144,7 @@
 			}
 			if($more) {
 ?>
-		<p id="morelink"><a href="<?= $link ?>&p=<?= $page + 1 ?>">more…</a></p>
+		<p id="morelink"><a href="<?= favoritesLink($them, $sort, $thumbs) ?>&p=<?= $page + 1 ?>">more…</a></p>
 <?php
 			}
 		}

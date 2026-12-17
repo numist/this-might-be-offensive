@@ -1,4 +1,5 @@
-// infinite scroll for ?c=contributions. the page lists a user's uploads as
+// infinite scroll for ?c=contributions, and ?c=favorites, which is one list
+// without headings. the contributions page lists a user's uploads as
 // year headings (h3), each followed by its own ul (a ul.imagelist, or a
 // list of thumbnails in the thumbnail view), so the shared
 // lazyload_bottom.js, which appends every row to every list on the page,

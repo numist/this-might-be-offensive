@@ -378,17 +378,9 @@ audio {
 				}
 			}
 
-			/* the heart has its word beside it here, like the other items */
+			/* reads like the menu's links */
 			form.favorite button {
-				color: var(--color-link);
-
-				> span {
-					position: static;
-					width: auto;
-					height: auto;
-					overflow: visible;
-					clip-path: none;
-				}
+				text-decoration: none;
 			}
 
 			/* filters read as checkboxes here instead of "(on)"/"(off)";
@@ -462,10 +454,14 @@ audio {
 		margin-left: 48px;
 	}
 
-	/* beside subscribe, in the bar's link color */
+	/* beside subscribe, in the browser's link color like it (pic.php
+		doesn't load oldskool.css, so its links keep the default) */
 	#picMenu form.favorite {
 		margin-left: 1em;
-		color: var(--color-link);
+
+		button {
+			color: LinkText;
+		}
 	}
 
 	#voting_controls {

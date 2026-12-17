@@ -1,7 +1,7 @@
-// the hearts that favoriteToggle() (offensive/assets/functions.inc) puts on
-// the pic and comments pages. without JavaScript each is a form that posts
-// to favorite.php and comes back to the page. this posts it in place
-// instead, and updates every heart for the same upload (the comments page
+// the favorite toggles that favoriteToggle() (offensive/assets/functions.inc)
+// puts on the pic and comments pages. without JavaScript each is a form that
+// posts to favorite.php and comes back to the page. this posts it in place
+// instead, and updates every toggle for the same upload (the comments page
 // has two).
 document.addEventListener("submit", async (e) => {
 	const form = e.target;
@@ -26,7 +26,8 @@ document.addEventListener("submit", async (e) => {
 			if(other.elements.fileid.value != data.fileid) continue;
 			other.elements.on.value = data.favorited ? "0" : "1";
 			const b = other.querySelector("button");
-			b.setAttribute("aria-pressed", data.favorited ? "true" : "false");
+			b.toggleAttribute("data-favorited", data.favorited);
+			b.querySelector("span").textContent = data.favorited ? "unfavorite" : "favorite";
 			b.title = data.favorited ? "take this off your favorites" : "add this to your favorites";
 		}
 	} catch(err) {
