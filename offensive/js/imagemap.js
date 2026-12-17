@@ -48,7 +48,9 @@ document.addEventListener("DOMContentLoaded", function() {
 		// the part of the screen not under the phone bar
 		const bottom = phone.matches ? heading.getBoundingClientRect().top : document.documentElement.clientHeight;
 		const right = document.documentElement.clientWidth;
-		const runs = r.height > bottom + 1 || box.scrollWidth > box.clientWidth + 1;
+		const down = r.height > bottom + 1;
+		const across = box.scrollWidth > box.clientWidth + 1;
+		const runs = down || across;
 		const showing = r.bottom > 0 && r.top < bottom;
 		if(!runs || !showing || !image.naturalWidth) {
 			map.remove();
@@ -56,8 +58,19 @@ document.addEventListener("DOMContentLoaded", function() {
 		}
 
 		const s = SCREEN_WIDTH / right;
-		const ix = r.left * s, iy = r.top * s, iw = r.width * s, ih = r.height * s;
 		const sw = SCREEN_WIDTH, sh = Math.max(3, bottom * s);
+		let ix = r.left * s, iy = r.top * s, iw = r.width * s, ih = r.height * s;
+		// along a side that doesn't scroll, the page margin and the heading
+		// would leave the two a pixel or two apart, which reads as a
+		// misalignment rather than information: line them up
+		if(!across) {
+			ix = 0;
+			iw = sw;
+		}
+		if(!down) {
+			iy = 0;
+			ih = sh;
+		}
 		const [x0, x1] = windowAround(Math.min(ix, 0), Math.max(ix + iw, sw), 0, sw);
 		const [y0, y1] = windowAround(Math.min(iy, 0), Math.max(iy + ih, sh), 0, sh);
 
