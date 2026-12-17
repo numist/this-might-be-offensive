@@ -110,7 +110,7 @@
 					</div>
 <?php
 			$sorts = array();
-			foreach(array("date_desc" => "newest", "comments_desc" => "comment count", "activity_desc" => "latest comment") as $key => $label) {
+			foreach(array("date_desc" => "newest", "comments_desc" => "comment count", "activity_desc" => "latest comment", "favorites_desc" => "most favorited") as $key => $label) {
 				$sorts[$key] = array($label, Link::content("discussions").query_string("c p sort", "&")."&sort=$key");
 			}
 ?>

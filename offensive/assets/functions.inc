@@ -450,7 +450,7 @@ function listOptions($listHref, $thumbsHref, $view, $sorts = array(), $sort = nu
 }
 
 // the images tab's view options. $page is "main" (the list) or "thumbs",
-// and $sort is "date_desc" or "commented_desc". each link keeps the rest of
+// and $sort is "date_desc", "commented_desc" or "favorites_desc". each link keeps the rest of
 // the query.
 function imagesListOptions($page, $sort)
 {
@@ -462,6 +462,7 @@ function imagesListOptions($page, $sort)
 		array(
 			"date_desc" => array("newest", Link::content($page).query_string("c p sort", "&")."&sort=date_desc"),
 			"commented_desc" => array("latest comment", Link::content($page).query_string("c p sort", "&")."&sort=commented_desc"),
+			"favorites_desc" => array("most favorited", Link::content($page).query_string("c p sort", "&")."&sort=favorites_desc"),
 		),
 		$sort);
 }
@@ -472,7 +473,7 @@ function imagesListOptions($page, $sort)
 // a &sort= core_getuploads() doesn't take is returned as is, for it to reject.
 function imagesListSort()
 {
-	$sorts = array("date_desc", "commented_desc");
+	$sorts = array("date_desc", "commented_desc", "favorites_desc");
 	$sort = isset($_GET["sort"]) && is_string($_GET["sort"]) ? $_GET["sort"] : null;
 	if($sort !== null) {
 		if(in_array($sort, $sorts, true) && me()->getPref("sortorder_images") != $sort) {

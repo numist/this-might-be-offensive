@@ -267,7 +267,8 @@ CREATE TABLE `offensive_favorites` (
   `fileid` int(11) NOT NULL,
   `created` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`userid`,`fileid`),
-  KEY `userid_created` (`userid`,`created`)
+  KEY `userid_created` (`userid`,`created`),
+  KEY `fileid` (`fileid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

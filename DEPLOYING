@@ -640,6 +640,14 @@ can be run twice:
 
     mysql -u <user> -p <database> < admin/database/2026-12-16.sql
 
+The images and discussions lists' "most favorited" sort counts favorites per
+upload, which needs an index the first migration didn't add. Run this one
+after it, also BEFORE the code (not safe to run twice):
+
+    mysql -u <user> -p <database> < admin/database/2026-12-16b.sql
+
+The sort counts every favorite, private lists included. It names no one.
+
 Backing it out completely. Roll the code back, then drop the table, which
 loses everyone's favorites:
 
