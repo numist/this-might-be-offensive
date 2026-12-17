@@ -39,7 +39,7 @@
 	}
 
 	// the sorts, as ?sort= value => label. votes leaves out discussions,
-	// which can't be voted on, and so do thumbnails, which they don't have.
+	// which can't be voted on.
 	function favoritesSorts() {
 		return array("" => "recently favorited", "newest" => "newest", "votes" => "votes");
 	}
@@ -57,11 +57,11 @@
 	// a page of $usrid's favorites in the given sort. a user's favorites
 	// come from the userid_created key, and even a long list is few enough
 	// to sort.
-	function favoritesQuery($usrid, $sort, $limit, $offset, $thumbs) {
+	function favoritesQuery($usrid, $sort, $limit, $offset) {
 		$usrid = (int)$usrid;
 		$limit = (int)$limit;
 		$offset = (int)$offset;
-		$where = $sort == "votes" || $thumbs ? "AND up.type <> 'topic'" : "";
+		$where = $sort == "votes" ? "AND up.type <> 'topic'" : "";
 		if($sort == "newest") {
 			$order = "up.timestamp DESC, up.id DESC";
 		} else if($sort == "votes") {
@@ -111,7 +111,7 @@
 		</div>
 <?php
 			// one more than a page, to know whether there is a next one.
-			$uploads = favoritesQuery($them->id(), $sort, $numPerPage + 1, $page * $numPerPage, $thumbs);
+			$uploads = favoritesQuery($them->id(), $sort, $numPerPage + 1, $page * $numPerPage);
 			$more = count($uploads) > $numPerPage;
 			if(count($uploads) == 0) {
 				?><p><?= $page > 0 ? "that's all of them." : ($mine ? "nothing here yet. “favorite” on an upload or discussion adds it." : "nothing here yet.") ?></p><?php
@@ -120,8 +120,10 @@
 		<ul<?= $thumbs ? "" : ' class="imagelist"' ?>>
 <?php
 				foreach(array_slice($uploads, 0, $numPerPage) as $upload) {
+					// discussions get a comment count tile, as in file search
+					// results
 					if($thumbs) {
-						require("offensive/templates/thumbitem_file.inc");
+						require($upload->type() == 'topic' ? "offensive/templates/thumbitem_topic.inc" : "offensive/templates/thumbitem_file.inc");
 						continue;
 					}
 					if($upload->type() != 'topic') {
