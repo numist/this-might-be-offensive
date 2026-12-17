@@ -615,12 +615,10 @@ audio {
 
 	> :first-child {
 		backdrop-filter: grayscale(1) brightness(0.55);
-		border: 1px solid rgb(255 255 255 / 0.6);
 	}
 
 	> :last-child {
 		backdrop-filter: grayscale(1) brightness(1.8) contrast(0.6);
-		border: 1px solid white;
 	}
 }
 
