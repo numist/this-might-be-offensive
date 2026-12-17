@@ -144,8 +144,10 @@
                 }
             }
 
-            /* the title, after the comment count */
-            > a:not(:first-child) {
+            /* the title, after the comment count, or with the favorite
+               count before it (favoriteCount()) */
+            > a:not(:first-child),
+            > span:has(> [data-favorites]) > a {
                 font-weight: bold;
             }
         }
@@ -397,12 +399,6 @@
                     padding: var(--spacing-sm) 0;
                 }
             }
-
-            /* the favorite count, under the title, on a list sorted by it */
-            > small {
-                display: block;
-                text-align: center;
-            }
         }
 
         /* the counts sit on the thumbnail's bottom edge, on the same white
@@ -422,6 +418,17 @@
             .comments {
                 --bubble-fill: white;
             }
+        }
+
+        /* the favorite count (favoriteCount()), in the thumbnail's top left
+           corner on the same backing as the counts */
+        [data-favorites] {
+            position: absolute;
+            top: var(--spacing-sm);
+            left: var(--spacing-sm);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: rgb(255 255 255 / 70%);
+            border-radius: 3px;
         }
     }
 }

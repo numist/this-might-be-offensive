@@ -20,12 +20,19 @@ if(isset($css) && substr($css, 0, 1) != " ") {
 ?>
 <li data-fileid="<?= $upload->id() ?>">
   <a href="<?= Link::thread($upload) ?>"><?=$upload->commentLabel(false);?></a>
+  <?php
+  // on a list sorted by favorites, the count goes before the title, in
+  // the title's cell
+  $favorites = favoriteCount($upload);
+  if($favorites) echo "<span>$favorites ";
+  ?>
   <a
     href="<?= Link::upload($upload) ?>"
     title="started by <?= htmlEscape($upload->uploader()->username()) ?>"
   >
     <?= $upload->htmlFilename() ?>
   </a>
+  <?php if($favorites) echo "</span>"; ?>
 
 <?php
   $last_commenter = $upload->last_commenter();
@@ -39,5 +46,5 @@ if(isset($css) && substr($css, 0, 1) != " ") {
     $activity = htmlEscape($upload->uploader()->username())." started it ".time_ago($when)." ago";
   }
 ?>
-  <time datetime="<?= $when ?>"><?= $activity ?><?php if($favorites = favoriteCountText($upload)) echo " · $favorites"; ?></time>
+  <time datetime="<?= $when ?>"><?= $activity ?></time>
 </li>

@@ -1114,3 +1114,30 @@ form.favorite[data-heart] button {
 		white-space: nowrap;
 	}
 }
+
+/* a heart and how many favorited the upload (favoriteCount() in
+	functions.inc), on lists sorted by it. the word is for screen readers. */
+[data-favorites] {
+	white-space: nowrap;
+
+	/* on the text's baseline, like a glyph */
+	&::before {
+		content: '';
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		margin-inline-end: 0.2em;
+		vertical-align: -0.125em;
+		background: currentColor;
+		mask: var(--heart) center / contain no-repeat;
+	}
+
+	> span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
