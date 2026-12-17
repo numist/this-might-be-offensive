@@ -55,9 +55,16 @@ body {
 	   still reads at roughly its own text size. the size comes from pic.php;
 	   without it, the image just fits */
 	--min-image-width: 360px;
+	/* more than --tall-ratio times as tall as it is wide (a long comic, a
+	   page capture) has no useful fit at all, so it drops the height limit
+	   and runs at its own width, up to the full width of the page. --tall
+	   is 1 past the ratio and 0 below it */
+	--tall-ratio: 3;
+	--tall: clamp(0, (var(--image-ratio, 0) - var(--tall-ratio)) * 10000, 1);
 	max-height: max(
 		calc(100vh - 105px),
-		min(var(--min-image-width), var(--image-width, 0px)) * var(--image-ratio, 0)
+		min(var(--min-image-width), var(--image-width, 0px)) * var(--image-ratio, 0),
+		var(--tall) * var(--image-width, 0px) * var(--image-ratio, 0)
 	);
 
 	/* a phone is narrow enough that anything less than its full width is a sliver */
