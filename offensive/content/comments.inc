@@ -679,6 +679,7 @@
 					?>
 					</div>
 				<div>
+					<?= favoriteToggle($upload) ?>
 					<?php if( $upload->subscribed() ) { ?>
 						<b><a id="subscribeLink" href="subscribe.php?un=1&fileid=<?= $upload->id() ?>" title="take this thread off my 'unread comments' watch list." class="orange">unsubscribe</a></b>
 					<?php }
@@ -686,7 +687,6 @@
 						<b><a id="subscribeLink" href="subscribe.php?fileid=<?= $upload->id() ?>" title="watch this thread for new comments." class="orange">subscribe</a></b>
 					<?php 	}
 					?>
-					<?= favoriteToggle($upload) ?>
 				</div>
 			</div>
 	</div>
