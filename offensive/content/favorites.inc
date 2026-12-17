@@ -38,10 +38,11 @@
 		return "[favorites] : ".$them->username();
 	}
 
-	// the sorts, as ?sort= value => label. votes leaves out discussions,
-	// which can't be voted on.
+	// the sorts, as ?sort= value => label. latest comment counts text
+	// comments only, like the images list's, and favorites without any go
+	// last. votes leaves out discussions, which can't be voted on.
 	function favoritesSorts() {
-		return array("" => "recently favorited", "newest" => "newest", "votes" => "votes");
+		return array("" => "recently favorited", "commented" => "latest comment", "newest" => "newest", "votes" => "votes");
 	}
 
 	function favoritesSort() {
@@ -62,7 +63,9 @@
 		$limit = (int)$limit;
 		$offset = (int)$offset;
 		$where = $sort == "votes" ? "AND up.type <> 'topic'" : "";
-		if($sort == "newest") {
+		if($sort == "commented") {
+			$order = "ca.last_comment IS NULL, ca.last_comment DESC, up.id DESC";
+		} else if($sort == "newest") {
 			$order = "up.timestamp DESC, up.id DESC";
 		} else if($sort == "votes") {
 			$order = "ca.good DESC, up.id DESC";
@@ -126,6 +129,9 @@
 						require($upload->type() == 'topic' ? "offensive/templates/thumbitem_topic.inc" : "offensive/templates/thumbitem_file.inc");
 						continue;
 					}
+					// by latest comment, each row shows that comment, as on
+					// the images list
+					$latestComment = $sort == "commented" ? latestTextComment($upload->id()) : null;
 					if($upload->type() != 'topic') {
 						require("offensive/templates/listitem_file.inc");
 						continue;
@@ -136,7 +142,11 @@
 			<li data-fileid="<?= $upload->id() ?>">
 				<div><a href="<?= Link::thread($upload) ?>"><?= $upload->commentLabel(false) ?></a> <a href="<?= Link::thread($upload) ?>"><?= $upload->htmlFilename() ?></a></div>
 				<div></div>
+				<?php if($latestComment) {
+					latestCommentLines($upload->id(), $latestComment);
+				} else { ?>
 				<time datetime="<?= $upload->timestamp() ?>">started by <?= htmlEscape($upload->uploader()->username()) ?> <?= time_ago($upload->timestamp()) ?> ago</time>
+				<?php } ?>
 			</li>
 <?php
 				}
