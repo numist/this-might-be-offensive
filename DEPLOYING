@@ -628,8 +628,8 @@ in an older checkout add the three lines there by hand.
 FAVORITES
 ###############################################################################
 
-People can heart an upload or discussion, on the pic page and the comments
-page, and see them listed on ?c=favorites (the heart tab). A list is private
+People can favorite an upload or discussion, on the pic page and the comments
+page, and see them listed on ?c=favorites (the favorites tab). A list is private
 unless its owner makes it public in settings (the favorites_public pref, kept
 in Redis with the other prefs, so losing Redis makes every list private
 again).
