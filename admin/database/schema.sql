@@ -282,7 +282,11 @@ DROP TABLE IF EXISTS `offensive_mention_notify`;
 CREATE TABLE `offensive_mention_notify` (
   `userid` int(11) NOT NULL,
   `email` tinyint(1) NOT NULL DEFAULT 0,
+  `unread` tinyint(1) NOT NULL DEFAULT 0,
+  `topics` tinyint(1) NOT NULL DEFAULT 0,
   `last_commentid` int(11) NOT NULL DEFAULT 0,
+  `last_unread_commentid` int(11) NOT NULL DEFAULT 0,
+  `last_topicid` int(11) NOT NULL DEFAULT 0,
   `last_sent` datetime DEFAULT NULL,
   PRIMARY KEY (`userid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;

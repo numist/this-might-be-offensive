@@ -1,5 +1,6 @@
 <?php
-	/* turns off mention emails from the link at the bottom of one, without
+	/* turns off notification emails (mentions, unread comments, new
+	 * discussions) from the link at the bottom of one, without
 	 * logging in. the link carries the user id and mentionUnsubscribeCode().
 	 *
 	 * GET only shows a button, so link scanners and prefetchers that open the
@@ -19,7 +20,7 @@
 
 	$done = false;
 	if($valid && $_SERVER['REQUEST_METHOD'] == "POST") {
-		mentionNotifySetEmail($userid, false);
+		mentionNotifyStop($userid);
 		$done = true;
 	}
 
@@ -29,23 +30,23 @@
 ?><!DOCTYPE html>
 <html>
 <head>
-	<title>[this might be offensive] : mention emails</title>
+	<title>[this might be offensive] : notification emails</title>
 	<?php include 'includes/meta.inc'; ?>
 	<link rel="stylesheet" type="text/css" href="/styles/theme.css"/>
 	<link rel="stylesheet" type="text/css" href="/styles/oldskool.css"/>
 </head>
 <body>
 	<div class="contentbox">
-		<div class="heading">mention emails</div>
+		<div class="heading">notification emails</div>
 		<div class="bluebox">
 			<?php if(!$valid) { ?>
-				<p>that unsubscribe link isn't right. turn mention emails off in your <a href="<?= Link::content("settings") ?>">settings</a> instead.</p>
+				<p>that unsubscribe link isn't right. turn notification emails off in your <a href="<?= Link::content("settings") ?>">settings</a> instead.</p>
 			<?php } else if($done) { ?>
-				<p>done. no more mention emails. you can turn them back on in your <a href="<?= Link::content("settings") ?>">settings</a>.</p>
+				<p>done. no more notification emails. you can turn them back on in your <a href="<?= Link::content("settings") ?>">settings</a>.</p>
 			<?php } else { ?>
 				<form method="post">
-					<p>stop emailing me when someone mentions me?</p>
-					<input type="submit" value="stop mention emails"/>
+					<p>stop emailing me about mentions, unread comments and new discussions?</p>
+					<input type="submit" value="stop these emails"/>
 				</form>
 			<?php } ?>
 		</div>

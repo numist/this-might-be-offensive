@@ -510,16 +510,24 @@ old code can't read it on PHP 8 anyway.
 MENTION NOTIFICATIONS
 ###############################################################################
 
-Users can ask, on the settings page, to hear about new @mentions while they're
-away. admin/mentionNotify.php sends them from cron, never while a comment is
-being posted. A user gets at most one notification a day: the first mention
-after a quiet day goes out on the next run, and later ones wait until the day is
-up and go out together. Mentions read on the site first are never sent. The
-rules and the email text are in offensive/assets/mentionNotify.inc.
+Users can ask, on the settings page, to hear by email about new @mentions,
+unread comments in threads they're subscribed to, and new discussions while
+they're away. admin/mentionNotify.php sends them from cron, never while a
+comment is being posted. Whatever a user picked comes in one email, at most one
+a day: the first new thing after a quiet day goes out on the next run, and later
+ones wait until the day is up and go out together. Mentions and comments read on
+the site first are never sent. Each email starts with a count of uploads and
+comments posted since the user's last visit. The rules and the email text are in
+offensive/assets/mentionNotify.inc.
 
-Setting it up, once. Run the migration, which adds an empty table:
+Setting it up, once. Run the migrations, which add a table and then the columns
+for unread comments and discussions:
 
     mysql -u <user> -p <database> < admin/database/2026-12-01.sql
+    mysql -u <user> -p <database> < admin/database/2026-12-17.sql
+
+Where 2026-12-01.sql already ran, run only 2026-12-17.sql, BEFORE deploying the
+code that reads the new columns.
 
 then deploy the code, and add the job to ONE host's crontab, as the user that owns
 the checkout. Sandbox and prod share the database, so one host covers both. A
@@ -543,6 +551,11 @@ regularly, and a link that turns them off without logging in
 
 Turning it off. Take the line out of the crontab. Nothing else sends, and the
 settings page keeps saving choices for when it comes back.
+
+Backing out only the unread and discussion emails: roll the code back, then
+
+    ALTER TABLE offensive_mention_notify DROP COLUMN unread, DROP COLUMN topics,
+      DROP COLUMN last_unread_commentid, DROP COLUMN last_topicid;
 
 Backing it out completely. Take the line out of the crontab, roll the code back,
 then drop the table, which only holds these settings:
