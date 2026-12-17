@@ -628,8 +628,8 @@ in an older checkout add the three lines there by hand.
 FAVORITES
 ###############################################################################
 
-People can heart an upload or discussion, on the pic page and the comments
-page, and see them listed on ?c=favorites (the heart tab). A list is private
+People can favorite an upload or discussion, on the pic page and the comments
+page, and see them listed on ?c=favorites (the favorites tab). A list is private
 unless its owner makes it public in settings (the favorites_public pref, kept
 in Redis with the other prefs, so losing Redis makes every list private
 again).
@@ -640,13 +640,8 @@ can be run twice:
 
     mysql -u <user> -p <database> < admin/database/2026-12-16.sql
 
-The images and discussions lists' "most favorited" sort counts favorites per
-upload, which needs an index the first migration didn't add. Run this one
-after it, also BEFORE the code (not safe to run twice):
-
-    mysql -u <user> -p <database> < admin/database/2026-12-16b.sql
-
-The sort counts every favorite, private lists included. It names no one.
+The images and discussions lists' "most favorited" sort counts every
+favorite, private lists included. It names no one.
 
 Backing it out completely. Roll the code back, then drop the table, which
 loses everyone's favorites:
