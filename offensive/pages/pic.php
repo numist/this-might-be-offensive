@@ -138,6 +138,7 @@
       	function key_bad()  { do_vote($("#bad")); };
       	function key_quick() { $("#qc_dialog").dialog("open"); };
       	function key_subscribe() { handle_subscribe($('.subscribe_toggle:visible'),e,$("#good").attr("name")); };
+      	function key_favorite() { document.querySelector("#picMenu form.favorite")?.requestSubmit(); };
         function key_random() { document.location.href = "<?= Link::upload($upload) ?>&random"; };
         function key_image_toggle() { theimage().irsz("toggle"); };
       	

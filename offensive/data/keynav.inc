@@ -16,6 +16,7 @@ $key_options = array(
 	"key_good" => "vote [this is good]",
 	"key_bad" => "vote [this is bad]",
 	"key_subscribe" => "(un)subscribe to thread",
+	"key_favorite" => "(un)favorite",
 	// XXX: pending comment joining
 	// key_tmbo
 	// key_tiar
@@ -45,6 +46,8 @@ $key_defaults = array(
 	                   189 | KEY_META_AWARE), // -
 	
 	"key_subscribe" => array(83 | KEY_META_AWARE), // s
+	
+	"key_favorite" => array(70 | KEY_META_AWARE), // f
 	
 	"key_quick" => array(81 | KEY_META_AWARE), // q
 	
