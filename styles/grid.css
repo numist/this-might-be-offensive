@@ -125,8 +125,18 @@
 
         gap: 0 0.5em;
 
+        /* sorted by favorites, each title has its count to the right
+           (favoriteCount()) */
+        &:has([data-favorites]) {
+            --columns: min-content 1fr max-content;
+        }
+
         ul li {
             align-items: baseline;
+
+            > [data-favorites] {
+                color: var(--color-brand-medium);
+            }
 
             time {
                 grid-column: 2;

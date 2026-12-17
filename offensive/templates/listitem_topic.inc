@@ -26,6 +26,7 @@ if(isset($css) && substr($css, 0, 1) != " ") {
   >
     <?= $upload->htmlFilename() ?>
   </a>
+  <?= favoriteCount($upload) /* on a list sorted by favorites, right of the title */ ?>
 
 <?php
   $last_commenter = $upload->last_commenter();
@@ -39,5 +40,5 @@ if(isset($css) && substr($css, 0, 1) != " ") {
     $activity = htmlEscape($upload->uploader()->username())." started it ".time_ago($when)." ago";
   }
 ?>
-  <time datetime="<?= $when ?>"><?= favoriteCount($upload) ?> <?= $activity ?></time>
+  <time datetime="<?= $when ?>"><?= $activity ?></time>
 </li>
