@@ -144,10 +144,8 @@
                 }
             }
 
-            /* the title, after the comment count, or with the favorite
-               count before it (favoriteCount()) */
-            > a:not(:first-child),
-            > span:has(> [data-favorites]) > a {
+            /* the title, after the comment count */
+            > a:not(:first-child) {
                 font-weight: bold;
             }
         }

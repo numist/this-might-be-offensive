@@ -23,7 +23,6 @@ $avatar = $upload->type() == "avatar";
 ?>
 <li data-fileid="<?= $upload->id() ?>"<?= PickupLink::rowAttr($upload) ?>>
   <div class="col<?= $row_class ?>">
-    <?= favoriteCount($upload) ?>
     <a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"><?= $avatar ? htmlEscape($upload->uploader()->username()) : $upload->htmlFilename() ?></a>
     <?php if(!file_exists($upload->file())) { echo "(expired)"; } ?>
   </div>
@@ -34,7 +33,7 @@ $avatar = $upload->type() == "avatar";
       >
     </span>
   </div>
-  <time datetime="<?= $upload->timestamp() ?>">uploaded <?= $avatar ? "" : "by ".htmlEscape($upload->uploader()->username())." " ?><?= time_ago($upload->timestamp()) ?> ago</time>
+  <time datetime="<?= $upload->timestamp() ?>"><?= favoriteCount($upload) ?> uploaded <?= $avatar ? "" : "by ".htmlEscape($upload->uploader()->username())." " ?><?= time_ago($upload->timestamp()) ?> ago</time>
   <?php
   // the thread's latest comment, where the list is about comments
   // (latestTextComment()). the page sets this for every row, or never.
