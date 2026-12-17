@@ -672,12 +672,9 @@
 				lastcomment = <?php echo $lastcomment ?>;
 			</script>
 			<div class="heading">
-					<div>
-					<?php if ($upload->type() != "topic") { ?>
-						<a class="heading" href="<?= $href ?>"><?= $upload->htmlFilename(); ?></a>
-					<?php }
-					?>
-					</div>
+				<?php if ($upload->type() != "topic") { ?>
+					<div><a class="heading" href="<?= $href ?>"><?= $upload->htmlFilename(); ?></a></div>
+				<?php } ?>
 				<div>
 					<?= favoriteToggle($upload) ?>
 					<?php if( $upload->subscribed() ) { ?>
