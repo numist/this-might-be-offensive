@@ -3,10 +3,12 @@
 // corner (above the bar on phones) shows the image as a rectangle and the
 // screen as an outline over it, moving as either scrolls. it shows for a
 // couple of seconds when the page opens, then again while scrolling, and
-// fades out shortly after scrolling stops. the screen outline is a fixed width, and the
-// image is drawn at the same scale; a map longer than MAX shows a window
-// around the screen. pic.css styles it and hides
-// the CSS scroll arrows while it's there, so without JS the arrows remain.
+// fades out shortly after scrolling stops. the screen box is a fixed
+// width, and the image is drawn at the same scale; a map longer than MAX
+// shows a window onto it that slides as the screen does, so the screen box
+// travels the whole map from one end of the image to the other. pic.css
+// styles it and hides the CSS scroll arrows while it's there, so without
+// JS the arrows remain.
 
 document.addEventListener("DOMContentLoaded", function() {
 	const SCREEN_WIDTH = 24; // px, the screen outline's width
@@ -35,11 +37,14 @@ document.addEventListener("DOMContentLoaded", function() {
 		el.style.height = h + "px";
 	}
 
-	// the longest a run of [start, end) gets is MAX: keep the part around
-	// the screen's [s0, s1)
+	// the longest a run of [start, end) gets is MAX: pick the part to show
+	// by how far the screen's [s0, s1) has come along it, so the screen box
+	// moves steadily through the window rather than sitting in its middle
 	function windowAround(start, end, s0, s1) {
 		if(end - start <= MAX) return [start, end];
-		const from = Math.max(start, Math.min((s0 + s1) / 2 - MAX / 2, end - MAX));
+		const travel = (end - start) - (s1 - s0);
+		const progress = travel > 0 ? Math.min(1, Math.max(0, (s0 - start) / travel)) : 0;
+		const from = start + progress * (end - start - MAX);
 		return [from, from + MAX];
 	}
 
