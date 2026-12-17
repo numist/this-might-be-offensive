@@ -592,7 +592,6 @@ audio {
 	z-index: 10;
 	overflow: hidden;
 	pointer-events: none;
-	filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
 	opacity: 0;
 	transition: opacity 0.4s;
 
@@ -615,7 +614,7 @@ audio {
 	}
 
 	> :last-child {
-		border: 2px solid var(--color-brand);
+		border: 1px solid var(--color-brand);
 		border-radius: 2px;
 	}
 }
