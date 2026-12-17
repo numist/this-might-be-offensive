@@ -4,14 +4,15 @@
    options:
      list       the ul of rows
      view       "list" or "thumb", which of an upload's html to add
-     sort       the list's sort, "date_desc" or "commented_desc"
+     sort       the list's sort, "date_desc", "commented_desc" or "favorites_desc"
      firstPage  whether the list is its first page
      comments   the comments page link, without &fileid=
 
    a vote or comment bumps its row's counts. sorted newest first, a new image
    goes at the top of the first page. sorted by latest comment, a new image has
    no comments yet, so it's left out, and a comment with text moves its row to
-   the top of the first page, with its "commented … ago" line and preview. */
+   the top of the first page, with its "commented … ago" line and preview.
+   sorted by favorites, a new image has none yet, so it's left out too. */
 function imageListRealtime(socket, options) {
 	const list = document.querySelector(options.list);
 	if(!list) return;
@@ -86,7 +87,7 @@ function imageListRealtime(socket, options) {
 	});
 
 	socket.on('image', function(image) {
-		if(!options.firstPage || commented || squelched(image.userid)) return;
+		if(!options.firstPage || options.sort !== 'date_desc' || squelched(image.userid)) return;
 		list.insertAdjacentHTML('afterbegin', image.html[options.view]);
 		if(options.view === 'thumb') hideFilteredThumbnails();
 	});

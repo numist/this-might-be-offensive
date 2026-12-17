@@ -90,7 +90,7 @@
 		$before = check_arg("before", "date",    $args, false);
 		$max =    check_arg("max",    "integer", $args, false);
 		$since =  check_arg("since",  "integer", $args, false);
-		$sort =   check_arg("sort",   "string",  $args, false, array("date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc", "commented_desc"));
+		$sort =   check_arg("sort",   "string",  $args, false, array("date_desc", "date_asc", "votes_asc", "votes_desc", "comments_asc", "comments_desc", "activity_asc", "activity_desc", "commented_desc", "favorites_desc"));
 		$limit =  check_arg("limit",  "limit",   $args, false);
 		$p =      check_arg("p",      "integer", $args, false);
 		$nsfw =   check_arg("nsfw",   "integer", $args, false, array(0,1));
@@ -189,6 +189,18 @@
 			case "commented_desc":
 				$sql .= " AND ca.last_comment IS NOT NULL ORDER BY ca.last_comment DESC, ca.id DESC";
 				$sql = str_replace("offensive_count_cache ca", "offensive_count_cache ca USE KEY (ca_last_comment)", $sql);
+				break;
+			// by how many users favorited it (private lists count too; no one
+			// is named). uploads no one favorited are left out. favorites are
+			// few next to uploads, so counting them all, from the fileid key,
+			// is cheap, and the uploads are found from the counts.
+			case "favorites_desc":
+				$sql = str_replace("FROM offensive_uploads up,",
+				                   "FROM (SELECT fileid, COUNT(*) AS favorites FROM offensive_favorites GROUP BY fileid) fc
+				                    JOIN offensive_uploads up ON up.id = fc.fileid,", $sql);
+				// the count, for the lists to show (Upload::favoriteCount())
+				$sql = preg_replace('/^\s*SELECT up\.\*,/', "SELECT up.*, fc.favorites,", $sql, 1);
+				$sql .= " ORDER BY fc.favorites DESC, up.id DESC";
 				break;
 			default:
 				throw new Exception("unsupported/impossible sort order: $sort", 400);

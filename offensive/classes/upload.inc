@@ -259,6 +259,12 @@ class Upload {
 		return $user->clearSubscription($this);
 	}
 	
+	// how many users favorited this, where the query that found it counted
+	// them (core_getuploads()'s favorites_desc), or null.
+	public function favoriteCount() {
+		return isset($this->data["favorites"]) ? (int)$this->data["favorites"] : null;
+	}
+
 	public function favorited($user=null) {
 		if($user == null) $user = me();
 		if(is_numeric($user)) $user = new User($user);

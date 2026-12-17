@@ -387,6 +387,15 @@ function prefSwitch($pref, $label, $on = "1", $off = "", $attrs = "")
 // can't be triggered from another site; offensive/js/favorites.js posts it
 // in place. on says what a press does: 1 favorites, 0 unfavorites, and the
 // button carries data-favorited while it is one. theme.css draws both.
+// a heart and how many users favorited the upload, for a list sorted by
+// them, or "" where the upload's query didn't count them. the word is for
+// screen readers (theme.css).
+function favoriteCount($upload)
+{
+	$n = $upload->favoriteCount();
+	return $n === null ? "" : "<span data-favorites>$n<span> favorite".($n == 1 ? "" : "s")."</span></span>";
+}
+
 function favoriteToggle($upload, $heart = false)
 {
 	$on = $upload->favorited();
@@ -450,7 +459,7 @@ function listOptions($listHref, $thumbsHref, $view, $sorts = array(), $sort = nu
 }
 
 // the images tab's view options. $page is "main" (the list) or "thumbs",
-// and $sort is "date_desc" or "commented_desc". each link keeps the rest of
+// and $sort is "date_desc", "commented_desc" or "favorites_desc". each link keeps the rest of
 // the query.
 function imagesListOptions($page, $sort)
 {
@@ -462,6 +471,7 @@ function imagesListOptions($page, $sort)
 		array(
 			"date_desc" => array("newest", Link::content($page).query_string("c p sort", "&")."&sort=date_desc"),
 			"commented_desc" => array("latest comment", Link::content($page).query_string("c p sort", "&")."&sort=commented_desc"),
+			"favorites_desc" => array("most favorited", Link::content($page).query_string("c p sort", "&")."&sort=favorites_desc"),
 		),
 		$sort);
 }
@@ -472,7 +482,7 @@ function imagesListOptions($page, $sort)
 // a &sort= core_getuploads() doesn't take is returned as is, for it to reject.
 function imagesListSort()
 {
-	$sorts = array("date_desc", "commented_desc");
+	$sorts = array("date_desc", "commented_desc", "favorites_desc");
 	$sort = isset($_GET["sort"]) && is_string($_GET["sort"]) ? $_GET["sort"] : null;
 	if($sort !== null) {
 		if(in_array($sort, $sorts, true) && me()->getPref("sortorder_images") != $sort) {

@@ -29,6 +29,7 @@ if(!defined("TMBO") || !isset($upload)) {
 				<span title="<?= htmlEscape($upload->filename()) ?>"><?= $upload->htmlFilename() ?></span>
 				<?php } ?>
 			</a>
+			<?= favoriteCount($upload) ?>
 		</div>
 		<div>
 			<span class="score">

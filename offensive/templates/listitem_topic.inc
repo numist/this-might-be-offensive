@@ -26,6 +26,7 @@ if(isset($css) && substr($css, 0, 1) != " ") {
   >
     <?= $upload->htmlFilename() ?>
   </a>
+  <?= favoriteCount($upload) /* on a list sorted by favorites, right of the title */ ?>
 
 <?php
   $last_commenter = $upload->last_commenter();

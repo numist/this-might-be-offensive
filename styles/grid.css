@@ -125,8 +125,18 @@
 
         gap: 0 0.5em;
 
+        /* sorted by favorites, each title has its count to the right
+           (favoriteCount()) */
+        &:has([data-favorites]) {
+            --columns: min-content 1fr max-content;
+        }
+
         ul li {
             align-items: baseline;
+
+            > [data-favorites] {
+                color: var(--color-brand-medium);
+            }
 
             time {
                 grid-column: 2;
@@ -412,6 +422,18 @@
             .comments {
                 --bubble-fill: white;
             }
+        }
+
+        /* the favorite count (favoriteCount()), in the thumbnail's top left
+           corner, in the page's colors */
+        [data-favorites] {
+            position: absolute;
+            top: var(--spacing-sm);
+            left: var(--spacing-sm);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--color-brand-light);
+            color: var(--color-brand-medium);
+            border-radius: 3px;
         }
     }
 }

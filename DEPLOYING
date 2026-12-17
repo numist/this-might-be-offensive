@@ -640,6 +640,9 @@ can be run twice:
 
     mysql -u <user> -p <database> < admin/database/2026-12-16.sql
 
+The images and discussions lists' "most favorited" sort counts every
+favorite, private lists included. It names no one.
+
 Backing it out completely. Roll the code back, then drop the table, which
 loses everyone's favorites:
 
