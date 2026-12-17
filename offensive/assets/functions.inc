@@ -387,6 +387,14 @@ function prefSwitch($pref, $label, $on = "1", $off = "", $attrs = "")
 // can't be triggered from another site; offensive/js/favorites.js posts it
 // in place. on says what a press does: 1 favorites, 0 unfavorites, and the
 // button carries data-favorited while it is one. theme.css draws both.
+// "4 favorites", for a list sorted by them, or "" where the upload's
+// query didn't count them.
+function favoriteCountText($upload)
+{
+	$n = $upload->favoriteCount();
+	return $n === null ? "" : $n." favorite".($n == 1 ? "" : "s");
+}
+
 function favoriteToggle($upload, $heart = false)
 {
 	$on = $upload->favorited();

@@ -39,5 +39,5 @@ if(isset($css) && substr($css, 0, 1) != " ") {
     $activity = htmlEscape($upload->uploader()->username())." started it ".time_ago($when)." ago";
   }
 ?>
-  <time datetime="<?= $when ?>"><?= $activity ?></time>
+  <time datetime="<?= $when ?>"><?= $activity ?><?php if($favorites = favoriteCountText($upload)) echo " · $favorites"; ?></time>
 </li>

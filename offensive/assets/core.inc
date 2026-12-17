@@ -198,6 +198,8 @@
 				$sql = str_replace("FROM offensive_uploads up,",
 				                   "FROM (SELECT fileid, COUNT(*) AS favorites FROM offensive_favorites GROUP BY fileid) fc
 				                    JOIN offensive_uploads up ON up.id = fc.fileid,", $sql);
+				// the count, for the lists to show (Upload::favoriteCount())
+				$sql = preg_replace('/^\s*SELECT up\.\*,/', "SELECT up.*, fc.favorites,", $sql, 1);
 				$sql .= " ORDER BY fc.favorites DESC, up.id DESC";
 				break;
 			default:

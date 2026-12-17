@@ -33,7 +33,7 @@ $avatar = $upload->type() == "avatar";
       >
     </span>
   </div>
-  <time datetime="<?= $upload->timestamp() ?>">uploaded <?= $avatar ? "" : "by ".htmlEscape($upload->uploader()->username())." " ?><?= time_ago($upload->timestamp()) ?> ago</time>
+  <time datetime="<?= $upload->timestamp() ?>">uploaded <?= $avatar ? "" : "by ".htmlEscape($upload->uploader()->username())." " ?><?= time_ago($upload->timestamp()) ?> ago<?php if($favorites = favoriteCountText($upload)) echo " · $favorites"; ?></time>
   <?php
   // the thread's latest comment, where the list is about comments
   // (latestTextComment()). the page sets this for every row, or never.

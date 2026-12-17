@@ -397,6 +397,12 @@
                     padding: var(--spacing-sm) 0;
                 }
             }
+
+            /* the favorite count, under the title, on a list sorted by it */
+            > small {
+                display: block;
+                text-align: center;
+            }
         }
 
         /* the counts sit on the thumbnail's bottom edge, on the same white
