@@ -5,13 +5,12 @@
 // couple of seconds when the page opens, then again while scrolling, and
 // fades out shortly after scrolling stops. the screen outline is a fixed width, and the
 // image is drawn at the same scale; a map longer than MAX shows a window
-// around the screen, faded at the cut edges. pic.css styles it and hides
+// around the screen. pic.css styles it and hides
 // the CSS scroll arrows while it's there, so without JS the arrows remain.
 
 document.addEventListener("DOMContentLoaded", function() {
 	const SCREEN_WIDTH = 24; // px, the screen outline's width
 	const MAX = 150;         // px, the longest the map gets
-	const FADE = 12;         // px, the fade at a cut edge
 	const FIRST_LOOK = 2000; // ms shown when the page opens
 	const LINGER = 600;      // ms shown after scrolling stops
 
@@ -37,11 +36,11 @@ document.addEventListener("DOMContentLoaded", function() {
 	}
 
 	// the longest a run of [start, end) gets is MAX: keep the part around
-	// the screen's [s0, s1), and say whether it was cut
+	// the screen's [s0, s1)
 	function windowAround(start, end, s0, s1) {
-		if(end - start <= MAX) return [start, end, false];
+		if(end - start <= MAX) return [start, end];
 		const from = Math.max(start, Math.min((s0 + s1) / 2 - MAX / 2, end - MAX));
-		return [from, from + MAX, true];
+		return [from, from + MAX];
 	}
 
 	function update() {
@@ -59,15 +58,11 @@ document.addEventListener("DOMContentLoaded", function() {
 		const s = SCREEN_WIDTH / right;
 		const ix = r.left * s, iy = r.top * s, iw = r.width * s, ih = r.height * s;
 		const sw = SCREEN_WIDTH, sh = Math.max(3, bottom * s);
-		const [x0, x1, cutX] = windowAround(Math.min(ix, 0), Math.max(ix + iw, sw), 0, sw);
-		const [y0, y1, cutY] = windowAround(Math.min(iy, 0), Math.max(iy + ih, sh), 0, sh);
+		const [x0, x1] = windowAround(Math.min(ix, 0), Math.max(ix + iw, sw), 0, sw);
+		const [y0, y1] = windowAround(Math.min(iy, 0), Math.max(iy + ih, sh), 0, sh);
 
 		map.style.width = (x1 - x0) + "px";
 		map.style.height = (y1 - y0) + "px";
-		const masks = [];
-		if(cutY) masks.push(`linear-gradient(to bottom, transparent, #000 ${FADE}px, #000 calc(100% - ${FADE}px), transparent)`);
-		if(cutX) masks.push(`linear-gradient(to right, transparent, #000 ${FADE}px, #000 calc(100% - ${FADE}px), transparent)`);
-		map.style.maskImage = masks.length ? masks.join(", ") : "";
 		place(picture, ix - x0, iy - y0, iw, ih);
 		place(screen, -x0, -y0, sw, sh);
 		map.style.bottom = phone.matches ? `calc(${window.innerHeight - bottom}px + var(--spacing-sm))` : "";

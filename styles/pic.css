@@ -581,10 +581,10 @@ audio {
 	}
 }
 
-/* imagemap.js draws a map of a tall or wide image (blue) and the screen
-	(outline) in the bottom right corner, above the bar on phones (it sets
-	bottom there), sized and placed by the script. it shows while
-	data-visible is set, and stands in for the arrows above */
+/* imagemap.js draws a map of a tall or wide image (translucent white)
+	and the screen (outline) in the bottom right corner, above the bar on
+	phones (it sets bottom there), sized and placed by the script. it
+	shows while data-visible is set, and stands in for the arrows above */
 #imageMap {
 	position: fixed;
 	bottom: var(--spacing-md);
@@ -592,7 +592,6 @@ audio {
 	z-index: 10;
 	overflow: hidden;
 	pointer-events: none;
-	mask-composite: intersect;
 	filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
 	opacity: 0;
 	transition: opacity 0.4s;
@@ -612,11 +611,11 @@ audio {
 	}
 
 	> :first-child {
-		background: var(--color-brand-light);
+		background: rgb(255 255 255 / 0.75);
 	}
 
 	> :last-child {
-		border: 2px solid var(--link-accent);
+		border: 2px solid var(--color-brand);
 		border-radius: 2px;
 	}
 }
