@@ -45,7 +45,8 @@
 				trigger_error("rejected a mention notification change with a missing or wrong csrf token", E_USER_ERROR);
 				exit;
 			}
-			mentionNotifySetEmail(me()->id(), !empty($_POST['mention_email']));
+			mentionNotifySetChoices(me()->id(), !empty($_POST['mention_email']),
+			                        !empty($_POST['unread_email']), !empty($_POST['topic_email']));
 			header("Location: ".Link::content("settings")."#mentions");
 			exit;
 		}
@@ -240,14 +241,17 @@
 			<input type="submit" value="save"/>
 		</form>
 		<?php
-			// mention emails need somewhere to go
+			// notification emails need somewhere to go
 			if(isValidEmailFormat(me()->email())) {
 				$mentionNotify = mentionNotifySettings(me()->id());
 		?>
 		<form id="mentions" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<input type="hidden" name="mention_notify" value="1"/>
-			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>hear about @mentions while you're away. at most once a day, and only for mentions you haven't read here yet.</small></label>
+			<label><input type="checkbox" switch name="mention_email" value="1"<?= $mentionNotify['email'] ? " checked" : "" ?>/> email me when i’m mentioned <small>only for mentions you haven't read here yet.</small></label>
+			<label><input type="checkbox" switch name="unread_email" value="1"<?= $mentionNotify['unread'] ? " checked" : "" ?>/> email me about unread comments <small>new comments in threads you're subscribed to that you haven't read here yet.</small></label>
+			<label><input type="checkbox" switch name="topic_email" value="1"<?= $mentionNotify['topics'] ? " checked" : "" ?>/> email me about new discussions <small>topics other maxxers start.</small></label>
+			<p><small>whichever you pick come together, in at most one email a day, with a count of new uploads and comments since your last visit.</small></p>
 			<input type="submit" value="save"/>
 		</form>
 		<?php } ?>

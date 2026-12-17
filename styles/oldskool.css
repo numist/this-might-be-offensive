@@ -271,6 +271,14 @@ form.fieldform > [type="submit"] {
 		}
 	}
 
+	/* a note for a form's switches together, under them with the labels and
+	   the size of their descriptions */
+	form > p {
+		grid-column: 2;
+		margin: 0;
+		font-size: 11px;
+	}
+
 	/* the save buttons without javascript, under their row */
 	form > :is(button, [type="submit"]) {
 		grid-column: 1 / -1;

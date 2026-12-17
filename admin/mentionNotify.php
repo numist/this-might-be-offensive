@@ -1,7 +1,8 @@
 <?php
-/* sends mention notifications: one email to each user who turned them on, has
- * mentions they haven't been told about or read yet, and hasn't had one in the
- * last day. see offensive/assets/mentionNotify.inc.
+/* sends notification emails: one email to each user who turned any on, has
+ * something new they haven't been told about (a mention, an unread comment in
+ * a subscribed thread, a new discussion), and hasn't had one in the last day.
+ * see offensive/assets/mentionNotify.inc.
  *
  * usage: php admin/mentionNotify.php /path/to/webroot
  *
@@ -51,63 +52,163 @@ if(commentEditWindow() > 0) {
 		$settled .= " AND c.timestamp <= NOW() - INTERVAL ".(commentEditMaxAge() + commentEditSession())." SECOND";
 	}
 }
-$due = query("SELECT n.userid, n.last_commentid, n.last_sent, u.username, u.email,
-                     MAX(m.commentid) AS newest
+$due = query("SELECT n.*, u.username, u.email AS address, u.timestamp AS last_visit
               FROM offensive_mention_notify n
               JOIN users u ON u.userid = n.userid AND u.account_status IN ('normal', 'admin')
-              JOIN offensive_mentions m ON m.userid = n.userid AND m.commentid > n.last_commentid
-              JOIN offensive_comments c ON c.id = m.commentid
-              WHERE n.email = 1 $settled
-                AND (n.last_sent IS NULL OR n.last_sent <= NOW() - INTERVAL $interval)
-              GROUP BY n.userid");
+              WHERE (n.email = 1 OR n.unread = 1 OR n.topics = 1)
+                AND (n.last_sent IS NULL OR n.last_sent <= NOW() - INTERVAL $interval)");
+
+function rows($result)
+{
+	$rows = array();
+	while($row = mysqli_fetch_assoc($result)) $rows[] = $row;
+	return $rows;
+}
+
+function one($sql)
+{
+	$row = mysqli_fetch_row(query($sql));
+	return $row ? $row[0] : null;
+}
+
+/* the first comment id posted after $time. comment ids follow posting times,
+ * and there's no index on offensive_comments.timestamp, so this is a binary
+ * search on the primary key: a few dozen lookups instead of a table scan. */
+function firstCommentAfter($time)
+{
+	$time = sqlEscape($time);
+	$lo = (int)one("SELECT MIN(id) FROM offensive_comments");
+	$hi = (int)one("SELECT MAX(id) FROM offensive_comments") + 1;
+	while($lo < $hi) {
+		$mid = intdiv($lo + $hi, 2);
+		$row = mysqli_fetch_row(query("SELECT id, timestamp > '$time' FROM offensive_comments
+		                               WHERE id >= $mid ORDER BY id LIMIT 1"));
+		if(!$row) { $hi = $mid; continue; }
+		if($row[1]) $hi = $mid;
+		else $lo = (int)$row[0] + 1;
+	}
+	return $lo;
+}
 
 $sent = 0;
 while($user = mysqli_fetch_assoc($due)) {
 	$userid = (int)$user["userid"];
-	$last = (int)$user["last_commentid"];
-	$newest = (int)$user["newest"];
+	$lastMention = (int)$user["last_commentid"];
+	$lastUnread = (int)$user["last_unread_commentid"];
+	$lastTopic = (int)$user["last_topicid"];
+	$lastVisit = sqlEscape($user["last_visit"]);
+	$notSquelched = "NOT EXISTS (SELECT 1 FROM offensive_squelch s WHERE s.userid = $userid AND s.squelched = %s)";
 
-	// the mentions to tell them about: unread, new since the last one, in a
-	// live upload, and not from someone they've squelched since.
-	$result = query("SELECT m.commentid, m.fileid, c.comment, cu.username AS commenter, up.filename
-	                 FROM offensive_mentions m
-	                 JOIN offensive_comments c ON c.id = m.commentid
-	                 JOIN users cu ON cu.userid = c.userid
-	                 JOIN offensive_uploads up ON up.id = m.fileid AND up.status = 'normal'
-	                 WHERE m.userid = $userid AND m.commentid > $last AND m.commentid <= $newest $settled
-	                   AND NOT EXISTS (SELECT 1 FROM offensive_squelch s
-	                                   WHERE s.userid = $userid AND s.squelched = c.userid)
-	                 ORDER BY m.commentid");
+	// mentions: unread, new since the last one, in a live upload, and not from
+	// someone they've squelched since.
 	$mentions = array();
-	while($row = mysqli_fetch_assoc($result)) $mentions[] = $row;
+	$newestMention = $lastMention;
+	if($user["email"]) {
+		$newestMention = (int)one("SELECT COALESCE(MAX(m.commentid), $lastMention)
+		                           FROM offensive_mentions m
+		                           JOIN offensive_comments c ON c.id = m.commentid
+		                           WHERE m.userid = $userid AND m.commentid > $lastMention $settled");
+		if($newestMention > $lastMention) {
+			$mentions = rows(query("SELECT m.commentid, m.fileid, c.comment, cu.username AS commenter, up.filename
+			                        FROM offensive_mentions m
+			                        JOIN offensive_comments c ON c.id = m.commentid
+			                        JOIN users cu ON cu.userid = c.userid
+			                        JOIN offensive_uploads up ON up.id = m.fileid AND up.status = 'normal'
+			                        WHERE m.userid = $userid AND m.commentid > $lastMention
+			                          AND m.commentid <= $newestMention $settled
+			                          AND ".sprintf($notSquelched, "c.userid")."
+			                        ORDER BY m.commentid"));
+		}
+	}
 
-	$address = $user["email"];
-	if(count($mentions) == 0 || !isValidEmailFormat($address)) {
-		// nothing to send, or nowhere to send it. move past these mentions
-		// without counting it as the day's notification.
-		query("UPDATE offensive_mention_notify SET last_commentid = $newest
-		       WHERE userid = $userid AND last_commentid = $last");
+	// unread comments: every subscribed thread with unread text comments from
+	// people they haven't squelched, latest first. only a comment newer than
+	// the last email's makes a reason to send, but the email lists them all.
+	$unread = array();
+	$newestUnread = $lastUnread;
+	if($user["unread"]) {
+		$unread = rows(query("SELECT s.fileid, up.filename, s.commentid AS first_unread,
+		                             COUNT(*) AS new_comments, MAX(c.id) AS newest
+		                      FROM offensive_subscriptions s
+		                      JOIN offensive_uploads up ON up.id = s.fileid AND up.status = 'normal'
+		                      JOIN offensive_comments c ON c.fileid = s.fileid AND c.id >= s.commentid
+		                        AND c.comment <> '' AND c.userid <> $userid
+		                      WHERE s.userid = $userid AND s.commentid IS NOT NULL
+		                        AND ".sprintf($notSquelched, "up.userid")."
+		                        AND ".sprintf($notSquelched, "c.userid")."
+		                      GROUP BY s.fileid
+		                      ORDER BY newest DESC"));
+		foreach($unread as $t) $newestUnread = max($newestUnread, (int)$t["newest"]);
+	}
+
+	// discussions: new since the last email (or since they turned these on),
+	// and not their own or from someone they've squelched. not filtered by
+	// their last visit: users.timestamp moves on RSS and API token requests
+	// too, so a feed reader would hide every one.
+	$topics = array();
+	$newestTopic = $lastTopic;
+	if($user["topics"]) {
+		$newestTopic = (int)one("SELECT COALESCE(MAX(id), $lastTopic) FROM offensive_uploads
+		                         WHERE type = 'topic' AND id > $lastTopic");
+		if($newestTopic > $lastTopic) {
+			$topics = rows(query("SELECT up.id, up.filename, u.username AS uploader
+			                      FROM offensive_uploads up
+			                      JOIN users u ON u.userid = up.userid
+			                      WHERE up.type = 'topic' AND up.status = 'normal'
+			                        AND up.id > $lastTopic AND up.id <= $newestTopic
+			                        AND up.userid <> $userid
+			                        AND ".sprintf($notSquelched, "up.userid")."
+			                      ORDER BY up.id"));
+		}
+	}
+
+	$address = $user["address"];
+	$reason = count($mentions) > 0 || $newestUnread > $lastUnread || count($topics) > 0;
+	if(!$reason || !isValidEmailFormat($address)) {
+		// nothing to send, or nowhere to send it. move past what was looked
+		// at without counting it as the day's notification. an unread thread
+		// stays a reason until it's read or an email goes out.
+		if($newestMention > $lastMention || $newestTopic > $lastTopic) {
+			query("UPDATE offensive_mention_notify SET last_commentid = $newestMention, last_topicid = $newestTopic
+			       WHERE userid = $userid AND last_commentid = $lastMention AND last_topicid = $lastTopic");
+		}
 		continue;
 	}
 
 	// claim the send, so another copy of this script that read the same row
 	// can't send it too.
-	query("UPDATE offensive_mention_notify SET last_commentid = $newest, last_sent = NOW()
-	       WHERE userid = $userid AND last_commentid = $last
+	query("UPDATE offensive_mention_notify
+	       SET last_commentid = $newestMention, last_unread_commentid = $newestUnread,
+	           last_topicid = $newestTopic, last_sent = NOW()
+	       WHERE userid = $userid AND last_commentid = $lastMention
+	         AND last_unread_commentid = $lastUnread AND last_topicid = $lastTopic
 	         AND (last_sent IS NULL OR last_sent <= NOW() - INTERVAL $interval)");
 	if(mysqli_affected_rows($link) != 1) continue;
 
-	if(!mentionSendEmail($address, $user["username"], array_slice($mentions, 0, MENTION_NOTIFY_LIST),
-	                     count($mentions), $userid)) {
-		fwrite(STDERR, "mail() refused the mention email for user $userid\n");
+	// what's been posted since their last visit
+	$uploads = (int)one("SELECT COUNT(*) FROM offensive_uploads
+	                     WHERE timestamp > '$lastVisit' AND status = 'normal'
+	                       AND type IN ('image', 'audio', 'video')");
+	$comments = (int)one("SELECT COUNT(*) FROM offensive_comments
+	                      WHERE id >= ".firstCommentAfter($user["last_visit"])." AND comment <> ''");
+
+	$part = function($rows) {
+		return count($rows) ? array(array_slice($rows, 0, MENTION_NOTIFY_LIST), count($rows)) : null;
+	};
+	if(!mentionSendEmail($address, $user["username"], $part($mentions), $part($unread), $part($topics),
+	                     array($user["last_visit"], $uploads, $comments), $userid)) {
+		fwrite(STDERR, "mail() refused the notification email for user $userid\n");
 		// put it back so the next run tries again
 		$lastSent = $user["last_sent"] === null ? "NULL" : "'".sqlEscape($user["last_sent"])."'";
-		query("UPDATE offensive_mention_notify SET last_commentid = $last, last_sent = $lastSent
-		       WHERE userid = $userid AND last_commentid = $newest");
+		query("UPDATE offensive_mention_notify
+		       SET last_commentid = $lastMention, last_unread_commentid = $lastUnread,
+		           last_topicid = $lastTopic, last_sent = $lastSent
+		       WHERE userid = $userid AND last_commentid = $newestMention
+		         AND last_unread_commentid = $newestUnread AND last_topicid = $newestTopic");
 		continue;
 	}
 	$sent++;
 }
 
-if($sent > 0) echo "sent $sent mention notification".($sent == 1 ? "" : "s")."\n";
+if($sent > 0) echo "sent $sent notification email".($sent == 1 ? "" : "s")."\n";
 ?>
