@@ -968,6 +968,7 @@ label[for="change_email_open"]:not(:has(+ [type="submit"])) {
 	isn't drawn. */
 .comments /*, .goods, .bads, .tmbos */ {
 	--bubble-fill: var(--bg-content);
+	--bubble-border: 1px;
 	--tail: 0.45em;
 
 	position: relative;
@@ -978,27 +979,34 @@ label[for="change_email_open"]:not(:has(+ [type="submit"])) {
 	padding: 0 4px;
 	text-align: center;
 	margin-block-end: calc(var(--tail) * 0.75);
-	border: 1px solid;
+	border: var(--bubble-border) solid;
 	border-radius: 0.3em;
 	background: var(--bubble-fill);
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 
-	/* the tail is a square turned 45 degrees, centered on the bottom border.
-		its right and bottom borders draw the two sides, and its fill hides
-		the bubble's border between them. it sits under the number (z-index
-		-1 within the isolated bubble) so it never covers a digit. */
+	/* the tail is a square turned 45 degrees. its right and bottom borders
+		draw the two sides, and its fill hides the bubble's border between
+		them. it sits under the number (z-index -1 within the isolated
+		bubble) so it never covers a digit.
+		the square's side corners, where the tail's sides end, sit at its
+		center, and each side's square-cut end reaches border/√2 above them.
+		so the center goes border/√2 below the top of the bubble's border:
+		the ends stay inside the border instead of poking into the bubble,
+		and the sides' outer edges meet the border's outer edge. bottom is
+		measured from inside the border, hence the extra border width.
+		border-box keeps the square tail-sized at any border width. */
 	&::after {
 		content: "";
 		position: absolute;
 		left: 50%;
-		bottom: round(down, calc(var(--tail) / -2), 1px);
-		/* bottom: -4px; */
+		bottom: calc(var(--tail) / -2 - var(--bubble-border) * 0.7071);
 		z-index: -1;
+		box-sizing: border-box;
 		width: var(--tail);
 		height: var(--tail);
 		border-style: solid;
-		border-width: 0 1px 1px 0;
+		border-width: 0 var(--bubble-border) var(--bubble-border) 0;
 		background: var(--bubble-fill);
 		transform: translateX(-50%) rotate(45deg);
 	}

@@ -331,12 +331,8 @@
 
             .comments {
                 font-size: 16cqi;
-                border-width: 3px;
+                --bubble-border: 3px;
                 border-radius: 0.2em;
-
-                &::after {
-                    border-width: 0 3px 3px 0;
-                }
             }
         }
 
