@@ -41,12 +41,6 @@
         border-bottom: 2px solid orange;
     }
 
-    /* the favorites list, flush right */
-    #favoritesTab {
-        margin-left: auto;
-        border-left: 2px solid black;
-    }
-
     .moreButton {
         anchor-name: --moreMenuButton;
     }
