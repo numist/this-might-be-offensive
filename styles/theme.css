@@ -1171,3 +1171,27 @@ form.favorite[data-heart] button {
 	background: var(--thumb) center / contain no-repeat;
 	object-position: -200vw 0;
 }
+
+/* hovering or focusing a thumbnail the viewer filters out doesn't show it at
+	once: the placeholder holds for a moment, so a pointer passing over it
+	shows nothing and fetches nothing, then the thumbnail comes in blurred and
+	sharpens. leaving shows the placeholder again at once. */
+:is(a:hover, a:focus-visible) img:is(
+	[data-filter~="squelched"],
+	:root[data-hide~="nsfw"] [data-filter~="nsfw"],
+	:root[data-hide~="tmbo"] [data-filter~="tmbo"],
+	:root[data-hide~="bad"] [data-filter~="bad"]
+) {
+	animation: thumb-hold 0.6s, thumb-unblur 1s 0.6s ease-out;
+}
+@keyframes thumb-hold {
+	from, to {
+		background: none;
+		object-position: 50% 50%;
+	}
+}
+@keyframes thumb-unblur {
+	from {
+		filter: blur(1em);
+	}
+}
