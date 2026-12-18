@@ -1,30 +1,3 @@
-// swap the thumbnails of uploads the viewer filters out (nsfw, tmbo, bad)
-// for a placeholder, showing the real one while the pointer is over it.
-function hideFilteredThumbnails() {
-	const filtered = '/offensive/graphics/th-filtered.gif';
-	const selectors = ['nsfw', 'tmbo', 'bad'].filter(function(filter) {
-		return me['hide_' + filter];
-	}).map(function(filter) {
-		return '.thumbcontainer img.' + filter;
-	});
-	if(!selectors.length) {
-		return;
-	}
-	document.querySelectorAll(selectors.join(',')).forEach(function(img) {
-		if(img.dataset.originalSrc !== undefined) {
-			return;
-		}
-		img.dataset.originalSrc = img.getAttribute('src');
-		img.setAttribute('src', filtered);
-		img.addEventListener('mouseenter', function() {
-			img.setAttribute('src', img.dataset.originalSrc);
-		});
-		img.addEventListener('mouseleave', function() {
-			img.setAttribute('src', filtered);
-		});
-	});
-}
-
 (function($) {
 	$.fn.hasAttr = function(name) {
 		// fucking browsers.
@@ -101,13 +74,6 @@ function getSocket(token, callback) {
 		_TMBOsocket = io.connect(host + '?token=' + token);
 		callback(_TMBOsocket);
 	});
-}
-
-/* image rollover stuff */
-function changesrc(a,im)
-{
-	const x = eval("document."+a);
-	x.src=im;
 }
 
 /* "show link previews": shows every link preview inline (theme.css). kept per

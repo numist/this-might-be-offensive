@@ -20,21 +20,6 @@
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
 
-	function head_post_js() {
-		?>
-		<script type="text/javascript">
-			// the viewer's thumbnail filters (tmbolib.js), on this page and on
-			// the ones lazyload_bottom.js adds to it
-			document.addEventListener("DOMContentLoaded", function() {
-				hideFilteredThumbnails();
-				document.querySelectorAll("#hof .grid_thumbs > ul").forEach(function(list) {
-					new MutationObserver(hideFilteredThumbnails).observe(list, { childList: true });
-				});
-			});
-		</script>
-		<?php
-	}
-
 	// a year to show on its own, from ?y=, or false for the other views.
 	function hofYear() {
 		if(!isset($_REQUEST['y']) || !is_intger($_REQUEST['y'])) {

@@ -85,7 +85,7 @@
 ?>
 <!DOCTYPE HTML>
 
-<html<?= me() && me()->getPref("hover_link_previews") == 0 ? ' data-hover-previews="off"' : "" ?>>
+<html<?= rootAttrs() ?>>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
 		<?php include 'includes/meta.inc'; ?>
@@ -489,17 +489,8 @@
 					if(array_key_exists('id3v2', $info) && array_key_exists('comments', $info['id3v2'])) {
 						if(file_exists($upload->thumb())) {
 							?>
-							<a href="/offensive/ui/albumArt.php?id=<?= $upload->id() ?>"
-								<?php if($upload->filtered()) { ?>
-									onMouseOver='changesrc("th<?= $upload->id()?>","<?= $upload->thumbURL() ?>")'
-							 		onMouseOut='changesrc("th<?= $upload->id() ?>","/offensive/graphics/th-filtered.gif")'
-								<?php } ?> target="_blank"
-							><img name="th<?= $upload->id()?>"
-								src="<?= $upload->filtered()
-									? "/offensive/graphics/th-filtered.gif" 
-									: $upload->thumbURL() ?>"
-								alt="album art" border="0"
-							/></a>
+							<a href="/offensive/ui/albumArt.php?id=<?= $upload->id() ?>" target="_blank"
+							><?= thumbImg($upload, $upload->thumbURL(), ' alt="album art" border="0"') ?></a>
 							<?php
 						}
 

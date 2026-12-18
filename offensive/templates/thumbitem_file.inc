@@ -15,14 +15,7 @@ if(!defined("TMBO") || !isset($upload)) {
 		<div>
 			<a href="<?= Link::upload($upload).(isset($ctxQuery) ? $ctxQuery : "") ?>"
 				title="uploaded by <?= htmlEscape($upload->uploader()->username()) ?>">
-				<img name="th<?= $upload->id()?>"
-						 class="<?php
-						 if ($upload->is_nsfw()) echo "nsfw ";
-						 if ($upload->is_tmbo()) echo "tmbo ";
-						 if ($upload->is_bad()) echo "bad ";
-						 ?>"
-						 src="<?= $upload->largeThumbURL() ?>"
-						 alt="">
+				<?= thumbImg($upload, $upload->largeThumbURL(), ' alt=""') ?>
 				<?php if($upload->type() == "avatar") { /* a yearbook photo's title is whose it is */ ?>
 				<span><?= htmlEscape($upload->uploader()->username()) ?></span>
 				<?php } else { ?>

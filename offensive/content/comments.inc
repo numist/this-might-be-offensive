@@ -642,16 +642,7 @@
 						if(me()->getPref("thumbnails_in_comments") == 1) {
 							?>
 							
-							<a href="<?= $href ?>"
-								<?php if($upload->filtered()) { ?>
-									onMouseOver='changesrc("th<?= $upload->id()?>","<?= $upload->thumbURL() ?>")'
-							 		onMouseOut='changesrc("th<?= $upload->id() ?>","/offensive/graphics/th-filtered.gif")'
-								<?php } ?>
-							><img name="th<?= $upload->id()?>" style="margin:12px;"
-								src="<?= $upload->filtered()
-									? "/offensive/graphics/th-filtered.gif" 
-									: $upload->thumbURL() ?>" border="0"
-							/></a>
+							<a href="<?= $href ?>"><?= thumbImg($upload, $upload->thumbURL(), ' border="0"', "margin:12px;") ?></a>
 							
 							<?php
 						}

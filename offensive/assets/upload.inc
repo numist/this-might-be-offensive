@@ -1143,16 +1143,7 @@ function upload_checkisk(&$postdata) {
 			if(upload_type($postdata) == "image" || upload_type($postdata) == "avatar") { ?>
 				<td height="100px" width="100px">
 
-					<a href="<?= Link::upload($upload) ?>"
-						<?php if($upload->filtered()) { ?>
-							onMouseOver='changesrc("th<?= $upload->id()?>","<?= $upload->thumbURL() ?>")'
-							onMouseOut='changesrc("th<?= $upload->id() ?>","/offensive/graphics/th-filtered.gif")'
-						<?php } ?>
-						><img name="th<?= $upload->id()?>"
-							src="<?= $upload->filtered()
-							? "/offensive/graphics/th-filtered.gif" 
-							: $upload->thumbURL() ?>"
-					/></a>
+					<a href="<?= Link::upload($upload) ?>"><?= thumbImg($upload, $upload->thumbURL()) ?></a>
 
 				</td>
 			<?php } ?>
@@ -1213,16 +1204,7 @@ function upload_checkrepost(&$postdata) {
 			if(upload_type($postdata) == "image" || upload_type($postdata) == "avatar") { ?>
 				<td height="100px" width="100px">
 
-					<a href="<?= Link::upload($upload) ?>"
-						<?php if($upload->filtered()) { ?>
-							onMouseOver='changesrc("th<?= $upload->id()?>","<?= $upload->thumbURL() ?>")'
-							onMouseOut='changesrc("th<?= $upload->id() ?>","/offensive/graphics/th-filtered.gif")'
-						<?php } ?>
-						><img name="th<?= $upload->id()?>"
-							src="<?= $upload->filtered()
-							? "/offensive/graphics/th-filtered.gif" 
-							: $upload->thumbURL() ?>"
-					/></a>
+					<a href="<?= Link::upload($upload) ?>"><?= thumbImg($upload, $upload->thumbURL()) ?></a>
 
 				</td>
 			<?php } ?>

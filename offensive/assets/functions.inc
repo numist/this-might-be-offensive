@@ -588,4 +588,49 @@ function latestCommentLines($fileid, $comment) {
 	<blockquote><?= htmlEscape(remarkPreview($comment['comment'])) ?></blockquote>
 	<?php }
 }
+
+// attributes for the page's <html>, from the viewer's preferences: link
+// previews off on hover (theme.css), and which kinds of upload the viewer
+// filters out, for thumbImg()'s thumbnails.
+function rootAttrs() {
+	if(!me()) return "";
+	$attrs = "";
+	if(me()->getPref("hover_link_previews") == 0) {
+		$attrs .= ' data-hover-previews="off"';
+	}
+	$hide = array();
+	foreach(array("nsfw", "tmbo", "bad") as $filter) {
+		if(me()->getPref("hide_".$filter) == 1) $hide[] = $filter;
+	}
+	if($hide) {
+		$attrs .= ' data-hide="'.implode(" ", $hide).'"';
+	}
+	return $attrs;
+}
+
+// an upload's thumbnail, or a placeholder for it when the viewer may not
+// want to see it. an nsfw, tmbo or bad upload's img shows the placeholder
+// and keeps the real thumbnail in --thumb, and theme.css shows that unless
+// the viewer filters it out (rootAttrs()), or while the pointer is over its
+// link or the link has keyboard focus. the real thumbnail isn't fetched
+// until it shows. the kinds are the upload's own, so the markup is the same
+// for every viewer and realtime can send one copy to everyone. a squelched
+// uploader's thumbnail is always a placeholder until hovered. $attrs is
+// any other attributes, already escaped, with a leading space, and $style
+// any inline style (the img's style attribute also carries --thumb).
+function thumbImg($upload, $src, $attrs = "", $style = "") {
+	$filters = array();
+	if($upload->is_nsfw()) $filters[] = "nsfw";
+	if($upload->is_tmbo()) $filters[] = "tmbo";
+	if($upload->is_bad()) $filters[] = "bad";
+	if($upload->squelched()) $filters[] = "squelched";
+	if(!$filters) {
+		return '<img src="'.htmlEscape($src).'"'
+		      .($style ? ' style="'.htmlEscape($style).'"' : "").$attrs.'>';
+	}
+	$style = '--thumb: url("'.addcslashes($src, "\\\"\n").'");'.($style ? " $style" : "");
+	return '<img src="/offensive/graphics/th-filtered.gif"'
+	      .' data-filter="'.implode(" ", $filters).'"'
+	      .' style="'.htmlEscape($style).'"'.$attrs.'>';
+}
 ?>

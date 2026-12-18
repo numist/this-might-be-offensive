@@ -4,11 +4,7 @@
    viewport, this fetches its page and appends that page's rows
    (li[data-fileid]) to the list that holds this page's rows, skipping any
    already shown (a new upload shifts the pages by one), then points the link
-   at the page after. without javascript the link still pages normally.
-
-   the viewer's thumbnail filters (hideFilteredThumbnails() in tmbolib.js)
-   are each page's own business: a page that needs them on added rows
-   watches its list with a MutationObserver. */
+   at the page after. without javascript the link still pages normally. */
 (function() {
 	function init() {
 		const more = document.querySelector('#morelink');

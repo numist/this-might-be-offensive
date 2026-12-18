@@ -17,22 +17,6 @@
 		JS::add("/offensive/js/lazyload_bottom.js");
 	}
 
-	function head_post_js() {
-		?>
-		<script type="text/javascript">
-			// the viewer's thumbnail filters (tmbolib.js), on this page and on
-			// the ones lazyload_bottom.js adds to it
-			document.addEventListener("DOMContentLoaded", function() {
-				hideFilteredThumbnails();
-				var list = document.querySelector("#grid-container ul");
-				if(list) {
-					new MutationObserver(hideFilteredThumbnails).observe(list, { childList: true });
-				}
-			});
-		</script>
-		<?php
-	}
-
 	function body() {
 ?>
 <div class="contentbox">
