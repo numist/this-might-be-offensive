@@ -89,7 +89,6 @@ function imageListRealtime(socket, options) {
 	socket.on('image', function(image) {
 		if(!options.firstPage || options.sort !== 'date_desc' || squelched(image.userid)) return;
 		list.insertAdjacentHTML('afterbegin', image.html[options.view]);
-		if(options.view === 'thumb') hideFilteredThumbnails();
 	});
 
 	socket.emit('subscribe', '/uploads/*');

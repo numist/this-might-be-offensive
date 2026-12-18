@@ -18,15 +18,6 @@
 		JS::add("/offensive/js/finduser.js");
 	}
 
-	function head_post_js() {
-		?>
-		<script type="text/javascript">
-			// the viewer's thumbnail filters (tmbolib.js)
-			document.addEventListener("DOMContentLoaded", hideFilteredThumbnails);
-		</script>
-		<?php
-	}
-
 	function body() {
 // XXX: _REQUEST['since'] gives a lower timestamp bound -- I forget why I wanted this...
 

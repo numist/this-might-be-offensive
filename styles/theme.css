@@ -1149,3 +1149,25 @@ form.favorite[data-heart] button {
 		white-space: nowrap;
 	}
 }
+
+/* a thumbnail the viewer may not want to see (thumbImg() in functions.inc)
+	shows a placeholder, its src. it shows the real thumbnail, --thumb, as its
+	background, with the placeholder moved out of its box, unless the viewer
+	filters out one of its kinds (data-hide on <html>), or it's squelched, and
+	also while its link is hovered or has keyboard focus. the real thumbnail
+	isn't fetched until it shows. :is() skips a selector the browser can't
+	parse instead of dropping the rule, and a browser without :is() drops the
+	rule and keeps the placeholder, so nothing shows by mistake. */
+:is(
+	img[data-filter]:not(
+		[data-filter~="squelched"],
+		:root[data-hide~="nsfw"] [data-filter~="nsfw"],
+		:root[data-hide~="tmbo"] [data-filter~="tmbo"],
+		:root[data-hide~="bad"] [data-filter~="bad"]
+	),
+	a:hover img[data-filter],
+	a:focus-visible img[data-filter]
+) {
+	background: var(--thumb) center / contain no-repeat;
+	object-position: -200vw 0;
+}

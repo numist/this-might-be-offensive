@@ -6,8 +6,7 @@
 // can't be used. this fetches the "more…" link's page when it nears the
 // viewport and appends its headings and lists, folding a list into the
 // last one on the page when it continues the same year. without
-// javascript, the "more…" link still pages normally. it also applies the
-// viewer's thumbnail filters (tmbolib.js) to the page and to what it adds.
+// javascript, the "more…" link still pages normally.
 (function() {
 	function lastList(box) {
 		var lists = box.querySelectorAll(":scope > ul");
@@ -21,8 +20,6 @@
 	}
 
 	function init() {
-		hideFilteredThumbnails();
-
 		// the lists' box, which the "more…" link ends
 		var more = document.getElementById("morelink");
 		if(!more || !("IntersectionObserver" in window)) {
@@ -74,7 +71,6 @@
 						}
 						heading = null;
 					});
-					hideFilteredThumbnails();
 					var next = newBox.querySelector("#morelink a");
 					if(next) {
 						link.href = next.href;
