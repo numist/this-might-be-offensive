@@ -485,7 +485,8 @@
 	// ones just before the comments below it, reading back up. plain links,
 	// so it works without javascript; each lands where the comments it
 	// loads meet the ones you were reading, and "load full thread" where
-	// the row was.
+	// the row was. a bare thread link would show the head and tail again,
+	// so it asks for everything from the first comment (&from=0).
 	function collapsedComments($upload, $part)
 	{
 		global $context;
@@ -498,7 +499,7 @@
 				list($query, $anchor, $text) = $part["down"];
 				?><a href="<?= $base.$query ?>#<?= $anchor ?>"><?= $text ?></a><?php
 			}
-			?><span><span><?= number_format($hidden) ?> <?= $part["why"] ?> <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span> <a href="<?= $base ?>#<?= $part["full"] ?>">load full thread</a></span><?php
+			?><span><span><?= number_format($hidden) ?> <?= $part["why"] ?> <?= $hidden == 1 ? "comment" : "comments" ?> collapsed</span> <a href="<?= $base ?>&from=0#<?= $part["full"] ?>">load full thread</a></span><?php
 			if($part["up"]) {
 				list($query, $anchor, $text) = $part["up"];
 				?><a href="<?= $base.$query ?>#<?= $anchor ?>"><?= $text ?></a><?php
