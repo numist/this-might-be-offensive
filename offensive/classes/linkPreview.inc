@@ -20,6 +20,11 @@
  * from the url, "url" turns that id back into the canonical url (%s is the
  * id), and "oembed" is the provider's oEmbed endpoint.
  *
+ * a youtube preview also gets the video's length when admin/.config has a
+ * youtube_api_key (a YouTube Data API v3 key): oEmbed doesn't say how long a
+ * video is.  one videos.list call covers a whole batch, at one quota unit.
+ * without a key, previews have no length and nothing else changes.
+ *
  * links to tmbo itself (a pic, a thread, or a comment in one) aren't fetched
  * or cached: internal() builds their previews from the database as the page
  * renders, leaving out what the viewer has chosen not to see.  nothing here
@@ -34,6 +39,8 @@ class LinkPreview {
 	const MAX_SERIAL_FETCHES = 10; // per request, one at a time without curl
 	const MAX_INTERNAL = 20;     // tmbo links per request, a few queries each
 	const QUOTE_LENGTH = 280;    // characters of a linked comment to show
+	const VIDEOS_API = "https://www.googleapis.com/youtube/v3/videos?part=contentDetails&fields=items(id,contentDetails/duration)&maxResults=50";
+	const MAX_VIDEOS = 50;       // ids per videos.list call
 
 	private static $queue = array();
 	private static $internal = 0;
@@ -89,7 +96,8 @@ class LinkPreview {
 		$preview = json_decode($cached, true);
 		if(!is_array($preview) || !isset($preview["title"])) return null;
 		// previews cached before they had a fetch time count as stale
-		if(!isset($preview["fetched"]) || $preview["fetched"] < time() - self::REFRESH_AGE) {
+		if(!isset($preview["fetched"]) || $preview["fetched"] < time() - self::REFRESH_AGE ||
+		   self::wantsDuration($match[0], $preview)) {
 			self::enqueue($key, $match, $preview);
 		}
 		return $preview;
@@ -113,9 +121,10 @@ class LinkPreview {
 			$size = isset($preview["width"]) ? ' width="'.$preview["width"].'" height="'.$preview["height"].'"' : "";
 			$img = '<img src="'.htmlEscape($preview["thumbnail"]).'"'.$size.' alt="" loading="lazy" referrerpolicy="no-referrer" />';
 		}
+		$duration = empty($preview["duration"]) ? "" : " · ".self::formatDuration($preview["duration"]);
 		$quote = isset($preview["quote"]) ? "<blockquote>".htmlEscape($preview["quote"])."</blockquote>" : "";
 		return '<span><button type="button" popovertarget="'.$id.'" aria-label="preview"></button>'.$link.
-		       '<span id="'.$id.'" popover>'.$img.$quote."<span>".htmlEscape($preview["title"])."</span><small>".htmlEscape($preview["provider"]).
+		       '<span id="'.$id.'" popover>'.$img.$quote."<span>".htmlEscape($preview["title"])."</span><small>".htmlEscape($preview["provider"]).$duration.
 		       ' <label for="link_previews">hide</label></small></span></span>';
 	}
 
@@ -262,11 +271,17 @@ class LinkPreview {
 			}
 
 			$responses = function_exists("curl_multi_init") ? self::requestAll($urls) : array_map(array("LinkPreview", "request"), $urls);
+			$previews = array();
 			foreach($responses as $key => $response) {
-				list($status, $body) = $response;
+				$previews[$key] = $response[0] == 200 ? self::parse($batch[$key]["match"][0], $response[1]) : null;
+			}
+			$previews = self::addDurations($previews, $batch);
+
+			foreach($responses as $key => $response) {
+				$status = $response[0];
 				$statuses[$key] = $status;
 				$old = $batch[$key]["preview"];
-				$preview = $status == 200 ? self::parse($batch[$key]["match"][0], $body) : null;
+				$preview = $previews[$key];
 				// a bad id, a private video, or a deleted one won't change soon.
 				// anything else (no answer, 429, 5xx) might.
 				$gone = $status == 200 || in_array($status, array(400, 401, 404));
@@ -346,6 +361,85 @@ class LinkPreview {
 			return array(0, "");
 		}
 		return array((int)$m[1], $body);
+	}
+
+	// the youtube api key from admin/.config, or null if there isn't one
+	private static function youtubeKey() {
+		global $config;
+		if(!is_array($config) || empty($config["youtube_api_key"]) || !is_string($config["youtube_api_key"])) {
+			return null;
+		}
+		return $config["youtube_api_key"];
+	}
+
+	/*
+	 * whether a cached youtube $preview should be fetched again to get its
+	 * length: there's a key now but there wasn't when it was fetched, or the
+	 * length lookup failed.  waits RETRY_TTL so a failing lookup isn't retried
+	 * on every view.
+	 */
+	private static function wantsDuration($name, $preview) {
+		return $name == "youtube" && !array_key_exists("duration", $preview) && self::youtubeKey() !== null &&
+		       isset($preview["fetched"]) && $preview["fetched"] < time() - self::RETRY_TTL;
+	}
+
+	/*
+	 * $previews (parsed oEmbed previews by cache key, null where there was
+	 * none) with "duration" (seconds) added to youtube ones, using one
+	 * videos.list call.  a video the api answers for without a length (a live
+	 * stream says P0D) gets 0, so it isn't asked about again; if the call
+	 * fails, previews are left without "duration" and asked about again later.
+	 */
+	private static function addDurations($previews, $batch) {
+		$key = self::youtubeKey();
+		if($key === null) return $previews;
+
+		$ids = array();
+		foreach($previews as $cacheKey => $preview) {
+			list($name, $id) = $batch[$cacheKey]["match"];
+			if($preview && $name == "youtube") $ids[$cacheKey] = $id;
+		}
+		if(empty($ids)) return $previews;
+
+		foreach(array_chunk($ids, self::MAX_VIDEOS, true) as $chunk) {
+			$url = self::VIDEOS_API."&id=".implode(",", $chunk)."&key=".rawurlencode($key);
+			list($status, $body) = function_exists("curl_multi_init") ? self::requestAll(array($url))[0] : self::request($url);
+			$data = $status == 200 ? json_decode($body, true) : null;
+			if(!is_array($data) || !isset($data["items"]) || !is_array($data["items"])) {
+				// 403 is usually the day's quota running out
+				trigger_error("link preview: youtube videos.list answered $status", E_USER_NOTICE);
+				continue;
+			}
+
+			$durations = array();
+			foreach($data["items"] as $item) {
+				if(isset($item["id"], $item["contentDetails"]["duration"]) && is_string($item["contentDetails"]["duration"])) {
+					$durations[$item["id"]] = self::parseDuration($item["contentDetails"]["duration"]);
+				}
+			}
+			foreach($chunk as $cacheKey => $id) {
+				$previews[$cacheKey]["duration"] = isset($durations[$id]) ? $durations[$id] : 0;
+			}
+		}
+		return $previews;
+	}
+
+	// seconds in an ISO 8601 duration like PT1H2M3S or P1DT2H, 0 if it isn't one
+	private static function parseDuration($iso) {
+		if(!preg_match('/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/', $iso, $m)) {
+			return 0;
+		}
+		$m = array_pad($m, 5, "");
+		return (int)$m[1] * 86400 + (int)$m[2] * 3600 + (int)$m[3] * 60 + (int)$m[4];
+	}
+
+	// 3:33, or 1:02:03 for an hour or more
+	private static function formatDuration($seconds) {
+		$seconds = (int)$seconds;
+		$h = intdiv($seconds, 3600);
+		$m = intdiv($seconds % 3600, 60);
+		$s = $seconds % 60;
+		return $h ? sprintf("%d:%02d:%02d", $h, $m, $s) : sprintf("%d:%02d", $m, $s);
 	}
 
 	// the preview in an oEmbed response, or null if it doesn't have one.
