@@ -9,6 +9,26 @@
 
 #content {
 	margin:8px;
+	/* for #imageMap: 100cqw is the room #image has */
+	container-type: inline-size;
+	/* how tall #image may be drawn: see #image */
+	--min-image-width: 360px;
+	/* more than --tall-ratio times as tall as it is wide (a long comic, a
+	   page capture) has no useful fit at all, so it drops the height limit
+	   and runs at its own width, up to the full width of the page. --tall
+	   is 1 past the ratio and 0 below it */
+	--tall-ratio: 3;
+	--tall: clamp(0, (var(--image-ratio, 0) - var(--tall-ratio)) * 10000, 1);
+	--image-max-height: max(
+		calc(100vh - 105px),
+		min(var(--min-image-width), var(--image-width, 0px)) * var(--image-ratio, 0),
+		var(--tall) * var(--image-width, 0px) * var(--image-ratio, 0)
+	);
+
+	/* a phone is narrow enough that anything less than its full width is a sliver */
+	@media (width < 800px) {
+		--min-image-width: 100vw;
+	}
 }
 
 body {
@@ -53,24 +73,9 @@ body {
 	   an image that reads fine when it fits isn't held wider on a wide
 	   monitor. 360px is about a phone's width, so a long phone screenshot
 	   still reads at roughly its own text size. the size comes from pic.php;
-	   without it, the image just fits */
-	--min-image-width: 360px;
-	/* more than --tall-ratio times as tall as it is wide (a long comic, a
-	   page capture) has no useful fit at all, so it drops the height limit
-	   and runs at its own width, up to the full width of the page. --tall
-	   is 1 past the ratio and 0 below it */
-	--tall-ratio: 3;
-	--tall: clamp(0, (var(--image-ratio, 0) - var(--tall-ratio)) * 10000, 1);
-	max-height: max(
-		calc(100vh - 105px),
-		min(var(--min-image-width), var(--image-width, 0px)) * var(--image-ratio, 0),
-		var(--tall) * var(--image-width, 0px) * var(--image-ratio, 0)
-	);
-
-	/* a phone is narrow enough that anything less than its full width is a sliver */
-	@media (width < 800px) {
-		--min-image-width: 100vw;
-	}
+	   without it, the image just fits. the size rules are on #content so
+	   #imageMap can draw the image at the same size */
+	max-height: var(--image-max-height);
 
 	/* far taller or wider than the screen (data-shape from pic.php): fit
 	   the short side and let the long side scroll. max-* only, so nothing
@@ -504,106 +509,59 @@ audio {
 	}
 }
 
-/* phones: a tall image runs on down the page under the bar, so an arrow
-	above the bar bounces a few times to say there is more below. it is all
-	scroll-driven: --pic-image is the view timeline of the image's
-	container, and the arrow exists only while that is still entering the
-	screen (taller than it, top not yet scrolled past), so an image that fits never shows one.
-	it fades out as soon as the page scrolls, and on its own after a few
-	seconds. browsers without scroll-driven animations never show it */
-#heading .scroll-hint {
-	display: none;
-}
-
-@supports (animation-timeline: view()) {
-	body {
-		timeline-scope: --pic-image, --pic-wide;
-	}
-
-	/* a wide image's box, which scrolls sideways */
-	div:has(> #imageLink > #image[data-shape="wide"]) {
-		scroll-timeline: --pic-wide inline;
-	}
-
-	/* #content rather than #image: an image that hasn't loaded yet has no
-		size, which leaves its timeline inactive and the arrow showing */
-	#content {
-		view-timeline: --pic-image block;
-	}
-
-	@media (width < 800px) {
-		#heading .scroll-hint {
-			display: block;
-			position: absolute;
-			bottom: 100%;
-			right: var(--spacing-sm);
-			margin-bottom: var(--spacing-sm);
-			pointer-events: none;
-			font-weight: bold;
-			font-size: 12px;
-			animation: scroll-hint-tall linear both, scroll-hint-scrolled linear both;
-			animation-timeline: --pic-image, scroll(root);
-			animation-range: entry, 0 2em;
-		}
-
-		/* a wide image gets → instead, fading as its box scrolls sideways */
-		#heading .scroll-hint[data-axis="inline"] {
-			display: none;
-		}
-
-		body:has(#image[data-shape="wide"]) #heading .scroll-hint[data-axis="inline"] {
-			display: block;
-			animation: scroll-hint-scrolled linear both;
-			animation-timeline: --pic-wide;
-			animation-range: 0 2em;
-			/* room for the bounce toward the edge */
-			right: calc(var(--spacing-sm) + 10px);
-
-			.scroll-hint-icon {
-				--bounce: 10px 0;
-			}
-		}
-
-		body:has(#image[data-shape="wide"]) #heading .scroll-hint:not([data-axis]) {
-			display: none;
-			animation: none;
-		}
-
-		.scroll-hint-icon {
-			background: var(--color-brand-light);
-			color: var(--color-brand-dark);
-			/* sized like the counts beside it */
-			padding: var(--spacing-xs) var(--spacing-sm);
-			border-radius: 3px;
-			opacity: 0;
-			/* becoming displayed (once the image has loaded and turned out
-				tall) is what starts this. one animation, not several, so every
-				browser runs the steps in the same order */
-			animation: 5s linear 0.5s both scroll-hint-bounce;
-
-			@media (prefers-reduced-motion: reduce) {
-				animation-name: scroll-hint-appear;
-			}
-		}
-	}
-}
-
-/* imagemap.js draws a map of a tall or wide image and the screen in the
-	bottom right corner, above the bar on phones (it sets bottom there),
-	sized and placed by the script. solid brand colors, since anything
-	drawn from the image behind it (backdrop-filter) got lost on black and
-	white comics. it shows while data-visible is set, and stands in for
-	the arrows above */
+/* a map of an image that runs past the screen (a tall one down the page,
+	a wide one sideways in its box): the image as a solid bar and the screen
+	as a lighter box over it, in the bottom right corner (above the bar on
+	phones). it's all CSS. pic.php puts the image's size on #content, and
+	the sizes below work out how big #image is drawn, at the scale where
+	the screen is --map-screen wide. scroll-driven animations move the
+	screen box along the image, and a map longer than --map-max shows a
+	window onto it that slides the same way, so the screen box travels the
+	whole map from one end of the image to the other. browsers without
+	scroll-driven animations get a map that doesn't move, which imagemap.js
+	only shows when the page opens. imagemap.js shows it for a couple of
+	seconds then and again while scrolling (data-visible). solid brand
+	colors, since anything drawn from the image behind it (backdrop-filter)
+	got lost on black and white comics */
 #imageMap {
+	--map-screen: 24px;
+	--map-max: 150px;
+	/* map px per page px: one length over another, which calc() can't do,
+		so it goes through an angle */
+	--map-scale: tan(atan2(var(--map-screen), 100vw));
+	/* #image is drawn no wider than #content (100cqw) or itself, and no
+		taller than --image-max-height, except along a side that scrolls
+		(see below) */
+	--fit-width: 100cqw;
+	--fit-height: var(--image-max-height);
+	--drawn-width: min(var(--image-width), var(--fit-width), var(--fit-height) / var(--image-ratio));
+	/* the image and the screen on the map. a side of the image shorter
+		than the screen is drawn as long as the screen: a pixel or two of
+		page margin would read as a misalignment, not information */
+	--screen-y: calc(100dvh * var(--map-scale));
+	--image-x: max(var(--drawn-width) * var(--map-scale), var(--map-screen));
+	--image-y: max(var(--drawn-width) * var(--image-ratio) * var(--map-scale), var(--screen-y));
+	--window-x: min(var(--image-x), var(--map-max));
+	--window-y: min(var(--image-y), var(--map-max));
+	/* 1 when the image runs past the screen either way, 0 when it fits */
+	--runs: tan(atan2(clamp(0px, (var(--image-x) - var(--map-screen) + var(--image-y) - var(--screen-y)) * 1000, 1px), 1px));
+
 	position: fixed;
 	bottom: var(--spacing-md);
 	right: var(--spacing-md);
 	z-index: 10;
+	width: var(--window-x);
+	height: var(--window-y);
 	overflow: hidden;
 	pointer-events: none;
+	scale: var(--runs);
 
+	/* in the fixed bar: just above it */
 	@media (width < 800px) {
+		position: absolute;
+		bottom: 100%;
 		right: var(--spacing-sm);
+		margin-bottom: var(--spacing-sm);
 	}
 
 	opacity: 0;
@@ -616,69 +574,92 @@ audio {
 
 	> div {
 		position: absolute;
-		box-sizing: border-box;
+		top: 0;
+		left: 0;
 	}
 
+	/* how far each slides as the screen goes from one end of the image to the other */
 	> :first-child {
+		width: var(--image-x);
+		height: var(--image-y);
+		--slide-x: calc(var(--window-x) - var(--image-x));
+		--slide-y: calc(var(--window-y) - var(--image-y));
 		background: var(--color-brand);
 	}
 
 	> :last-child {
+		width: var(--map-screen);
+		height: var(--screen-y);
+		--slide-x: calc(var(--window-x) - var(--map-screen));
+		--slide-y: calc(var(--window-y) - var(--screen-y));
 		background: var(--color-brand-light);
 	}
 }
 
-body:has(> #imageMap) #heading .scroll-hint {
-	display: none !important;
+/* the sides that scroll aren't held to the screen */
+#content:has(#image[data-shape="tall"]) #imageMap {
+	--fit-height: 100000px;
 }
 
-/* shown while the image is entering (not past it): see above */
-@keyframes scroll-hint-tall {
-	from, 99.9% {
-		display: block;
+#content:has(#image[data-shape="wide"]) #imageMap {
+	--fit-width: 100000px;
+}
+
+#content:has(#image[data-size="actual"]) #imageMap {
+	--fit-width: 100000px;
+	--fit-height: 100000px;
+}
+
+@supports (animation-timeline: view()) {
+	body {
+		timeline-scope: --pic-down, --pic-across;
 	}
+
+	/* the image's box: how far down the page it is, and how far it has
+		scrolled sideways (only a wide or actual size image's box scrolls,
+		and the timeline is inactive otherwise) */
+	div:has(> #imageLink > #image) {
+		view-timeline: --pic-down block;
+		scroll-timeline: --pic-across inline;
+	}
+
+	#imageMap {
+		/* only while some of the image is on the screen */
+		visibility: hidden;
+		animation: image-map-on-screen linear;
+		animation-timeline: --pic-down;
+		animation-range: cover;
+
+		/* contain: from the image's top at the top of the screen to its
+			bottom at the bottom */
+		> div {
+			animation: image-map-across linear both, image-map-down linear both;
+			animation-timeline: --pic-across, --pic-down;
+			animation-range: normal, contain;
+		}
+
+		/* nothing shows or hides it without JS, so it stays, faintly */
+		@media (scripting: none) {
+			opacity: 0.4;
+		}
+	}
+}
+
+@keyframes image-map-on-screen {
+	from, to {
+		visibility: visible;
+	}
+}
+
+@keyframes image-map-across {
 	to {
-		display: none;
+		left: var(--slide-x);
 	}
 }
 
-@keyframes scroll-hint-scrolled {
-	from {
-		opacity: 1;
-	}
+@keyframes image-map-down {
 	to {
-		opacity: 0;
-	}
-}
-
-/* fade in, bounce four times well after that, hold, fade out. each
-	bounce is 0.5s, eased up and back down */
-@keyframes scroll-hint-bounce {
-	0% {
-		opacity: 0;
-	}
-	6%, 90% {
-		opacity: 1;
-	}
-	10%, 20%, 30%, 40%, 50% {
-		translate: 0 0;
-		animation-timing-function: ease-out;
-	}
-	15%, 25%, 35%, 45% {
-		translate: var(--bounce, 0 -10px);
-		animation-timing-function: ease-in;
-	}
-	100% {
-		opacity: 0;
-	}
-}
-
-@keyframes scroll-hint-appear {
-	0%, 100% {
-		opacity: 0;
-	}
-	6%, 90% {
-		opacity: 1;
+		top: var(--slide-y);
 	}
 }
 
