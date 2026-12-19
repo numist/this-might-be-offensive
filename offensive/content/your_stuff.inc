@@ -13,6 +13,10 @@
 
 		<p><a href="<?= Link::content("settings") ?>">settings</a></p>
 
+		<?php if(!empty($showDonate)) { ?>
+		<p><a href="https://buymeacoffee.com/rayhatfield">buy ray a coffee</a></p>
+		<?php } ?>
+
 		<?php /* POST, so a link preview or prefetch can't log anyone out */ ?>
 		<form method="post" action="/offensive/logout.php">
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
