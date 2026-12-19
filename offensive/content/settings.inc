@@ -220,6 +220,7 @@
 		<div><?= prefSwitch("hide_tmbo", "tmbo filter <small>hide images tagged as maybe offensive.</small>") ?></div>
 		<div><?= prefSwitch("hide_bad", "bad filter <small>hide images your fellow maxxers hate: more than 10 [this is bad] votes, and over 9 for every [this is good].</small>") ?></div>
 		<div><?= prefSwitch("hover_link_previews", "hover previews <small>show link previews on hover.</small>", "1", "0") ?></div>
+		<div><?= prefSwitch("occasions", "seasonal flourishes <small>decorate the site for christmas and other occasions.</small>", "1", "0") ?></div>
 		<form id="votes" action="<?= Link::content("settings") ?>" method="POST" data-autosave>
 			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
 			<label><input type="checkbox" switch name="collapse_votes_on" value="1"<?= me()->getPref("collapse_votes") == 1 ? " checked" : "" ?>/> <span>collapse <input type="number" name="collapse_votes_min" min="1" value="<?= collapseVotesMin() ?>" style="width:4em" aria-label="minimum run length"/> or more consecutive vote-only comments</span></label>

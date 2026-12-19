@@ -589,12 +589,35 @@ function latestCommentLines($fileid, $comment) {
 	<?php }
 }
 
-// attributes for the page's <html>, from the viewer's preferences: link
-// previews off on hover (theme.css), and which kinds of upload the viewer
+// the occasions (offensive/data/occasions.inc) running on $day ("mm-dd",
+// default today), as class names.
+function occasions($day = null) {
+	require("offensive/data/occasions.inc");
+	if($day === null) $day = date("m-d");
+	$on = array();
+	foreach($occasions as $name => $range) {
+		list($first, $end) = $range;
+		$running = $first <= $end
+			? $day >= $first && $day < $end
+			: $day >= $first || $day < $end;
+		if($running) $on[] = $name;
+	}
+	return $on;
+}
+
+// attributes for the page's <html>: today's occasions as classes, unless
+// the viewer turned them off, and from the viewer's preferences, link
+// previews off on hover (theme.css) and which kinds of upload the viewer
 // filters out, for thumbImg()'s thumbnails.
 function rootAttrs() {
-	if(!me()) return "";
 	$attrs = "";
+	if(!me() || me()->getPref("occasions") != "0") {
+		$classes = occasions();
+		if($classes) {
+			$attrs .= ' class="'.implode(" ", $classes).'"';
+		}
+	}
+	if(!me()) return $attrs;
 	if(me()->getPref("hover_link_previews") == 0) {
 		$attrs .= ' data-hover-previews="off"';
 	}

@@ -622,6 +622,7 @@
 	 * •&nbsp;<b>index</b> - type of frontpage, "thumbs" or blank
 	 * •&nbsp;<b>thumbnails_in_comments</b> - indicates if the user wants to view thumbnails in comments
  * •&nbsp;<b>hover_link_previews</b> - indicates if the user wants link previews in comments to show on hover
+ * •&nbsp;<b>occasions</b> - "0" if the user doesn't want seasonal flourishes like christmas lights (default 1)
 	 * •&nbsp;<b>remark_previews</b> - indicates if the user wants the start of each comment in a profile's recent remarks
 	 * •&nbsp;<b>collapse_votes</b> - indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
 	 * •&nbsp;<b>collapse_votes_min</b> - how many consecutive comments without text it takes for collapse_votes to collapse them (default 5)
@@ -670,6 +671,7 @@
 	 * •&nbsp;<b>index</b> - type of frontpage, "thumbs" or blank
 	 * •&nbsp;<b>thumbnails_in_comments</b> - indicates if the user wants to view thumbnails in comments
  * •&nbsp;<b>hover_link_previews</b> - indicates if the user wants link previews in comments to show on hover
+ * •&nbsp;<b>occasions</b> - "0" if the user doesn't want seasonal flourishes like christmas lights (default 1)
 	 * •&nbsp;<b>remark_previews</b> - indicates if the user wants the start of each comment in a profile's recent remarks
 	 * •&nbsp;<b>collapse_votes</b> - indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
 	 * •&nbsp;<b>collapse_votes_min</b> - how many consecutive comments without text it takes for collapse_votes to collapse them (default 5)
