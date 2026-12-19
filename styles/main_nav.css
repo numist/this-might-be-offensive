@@ -213,6 +213,13 @@
     a, .linkbutton {
         text-decoration: none;
     }
+
+    /* sets log out and the donation link apart from the rest */
+    hr {
+        margin: var(--spacing-xs) var(--spacing-lg);
+        border: none;
+        border-top: 1px solid var(--color-brand-medium);
+    }
 }
 
 [popover] {

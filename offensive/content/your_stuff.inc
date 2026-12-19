@@ -1,7 +1,24 @@
+<?php
+	/* POST, so a link preview or prefetch can't log anyone out */
+	$logOutForm = function() { ?>
+		<form method="post" action="/offensive/logout.php">
+			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
+			<p><button type="submit" class="linkbutton">log out</button></p>
+		</form>
+<?php }; ?>
 <div class="contentbox">
 	<div class="heading">your stuff:</div>
 	<div class="bluebox">
 		<p>hi <b><?= me()->htmlUsername() ?></b>!</p>
+
+		<?php if(!empty($asMenu)) {
+			/* the phone menu opens upward from its button, so log out goes at
+			   the top, out of easy reach, with the donation link after it.
+			   phones hide the sidebar's donation box. */
+			$logOutForm(); ?>
+		<p><a href="https://buymeacoffee.com/rayhatfield">buy ray a coffee</a></p>
+		<hr/>
+		<?php } ?>
 
 		<?php if(empty($omitUpload)) { ?>
 		<p><a href="<?= Link::content("upload") ?>">upload</a></p>
@@ -13,14 +30,6 @@
 
 		<p><a href="<?= Link::content("settings") ?>">settings</a></p>
 
-		<?php if(!empty($showDonate)) { ?>
-		<p><a href="https://buymeacoffee.com/rayhatfield">buy ray a coffee</a></p>
-		<?php } ?>
-
-		<?php /* POST, so a link preview or prefetch can't log anyone out */ ?>
-		<form method="post" action="/offensive/logout.php">
-			<input type="hidden" name="csrf" value="<?= htmlEscape(csrfToken()) ?>"/>
-			<p><button type="submit" class="linkbutton">log out</button></p>
-		</form>
+		<?php if(empty($asMenu)) $logOutForm(); ?>
 	</div>
 </div>
