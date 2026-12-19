@@ -205,9 +205,14 @@
         white-space: nowrap;
     }
 
-    /* "hi <username>!" isn't an item */
-    p:first-child {
-        font-weight: normal;
+    /* the greeting's top border sets log out and the donation link apart
+       from the rest: faint, and edge to edge. browsers without color-mix()
+       get the plain brand color. */
+    p:has(> b) {
+        margin-top: var(--spacing-xs);
+        padding-top: calc(2 * var(--spacing-xs));
+        border-top: 1px solid var(--color-brand-medium);
+        border-top-color: color-mix(in srgb, var(--color-brand-medium) 40%, transparent);
     }
 
     a, .linkbutton {

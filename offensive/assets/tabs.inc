@@ -41,8 +41,10 @@
 
 <div id="youMenu" class="menu youMenu" popover>
 	<?php
-		/* upload is in #moreMenu on phones; the desktop sidebar copy keeps it */
+		/* upload is in #moreMenu on phones; the desktop sidebar copy keeps it.
+		   $asMenu: log out and the donation link at the top (your_stuff.inc). */
 		$omitUpload = true;
+		$asMenu = true;
 		include __DIR__ . '/../content/your_stuff.inc';
 	?>
 </div>
