@@ -22,6 +22,8 @@ $prefnames = array(
 	"thumbnails_in_comments",
 	// indicates if the user wants link previews in comments to show on hover
 	"hover_link_previews",
+	// "0" if the user doesn't want seasonal flourishes (offensive/data/occasions.inc)
+	"occasions",
 	// indicates if the user wants the start of each comment in a profile's recent remarks
 	"remark_previews",
 	// indicates if the user wants each run of comments without text (votes only) collapsed to one row of totals
@@ -77,6 +79,7 @@ $prefdefaults = array(
 	"sortorder_discussions" => "date_desc",
 	"thumbnails_in_comments" => "1",
 	"hover_link_previews" => "1",
+	"occasions" => "1",
 	"remark_previews" => "1",
 	"collapse_votes" => "1",
 	"collapse_votes_min" => "5",
