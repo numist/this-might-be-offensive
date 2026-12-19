@@ -15,7 +15,6 @@
 			   phones hide the sidebar's donation box. */
 			$logOutForm(); ?>
 		<p><a href="https://buymeacoffee.com/rayhatfield">buy ray a coffee</a></p>
-		<hr/>
 		<?php } ?>
 
 		<p>hi <b><?= me()->htmlUsername() ?></b>!</p>
