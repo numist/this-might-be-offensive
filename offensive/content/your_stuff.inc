@@ -9,8 +9,6 @@
 <div class="contentbox">
 	<div class="heading">your stuff:</div>
 	<div class="bluebox">
-		<p>hi <b><?= me()->htmlUsername() ?></b>!</p>
-
 		<?php if(!empty($asMenu)) {
 			/* the phone menu opens upward from its button, so log out goes at
 			   the top, out of easy reach, with the donation link after it.
@@ -19,6 +17,8 @@
 		<p><a href="https://buymeacoffee.com/rayhatfield">buy ray a coffee</a></p>
 		<hr/>
 		<?php } ?>
+
+		<p>hi <b><?= me()->htmlUsername() ?></b>!</p>
 
 		<?php if(empty($omitUpload)) { ?>
 		<p><a href="<?= Link::content("upload") ?>">upload</a></p>
