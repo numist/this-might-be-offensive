@@ -43,6 +43,8 @@ DATA = os.environ.get("CLIP_SEARCH_DATA", "data")
 HOST = os.environ.get("CLIP_SEARCH_HOST", "127.0.0.1")
 PORT = int(os.environ.get("CLIP_SEARCH_PORT", "8737"))
 THREADS = int(os.environ.get("CLIP_SEARCH_THREADS", "1"))
+# "f32" or "fp16"; see Searcher.__init__
+INDEX = os.environ.get("CLIP_SEARCH_INDEX", "f32")
 
 MAX_K = 200
 MAX_QUERY = 300  # characters; CLIP only reads 77 tokens anyway
@@ -60,6 +62,9 @@ class Searcher:
         t0 = time.monotonic()
         self.tokenize = Tokenizer(os.path.join(data, "bpe_simple_vocab_16e6.txt.gz"))
 
+        # onnxruntime 1.32's Linux build sends usage telemetry to Microsoft
+        # unless told not to (the unit also sets ORT_DISABLE_TELEMETRY=1).
+        ort.disable_telemetry_events()
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = THREADS
         opts.inter_op_num_threads = 1
@@ -67,12 +72,20 @@ class Searcher:
             os.path.join(data, "clip_text.onnx"), opts, providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
 
-        # Exact inner-product search over float16-coded vectors: half the
-        # memory of float32 and ~99.7% the same top-200. Rows are read a
-        # chunk at a time, rather than mapped, so neither the file nor a
-        # float32 copy of it is ever resident whole next to the index.
+        # Exact inner-product search. "f32" holds the vectors as float32
+        # (~930 MB for 452k rows) and searches in ~200 ms on a CPU without
+        # AVX, like production's Xeon E5530. "fp16" holds them as float16,
+        # half the memory, but faiss has to convert each one in software on
+        # such a CPU, so a search takes ~1.5 s there (~15 ms on a CPU with
+        # AVX2 and F16C). Rows are read a chunk at a time, rather than
+        # mapped, so the file is never resident whole next to the index.
         faiss.omp_set_num_threads(THREADS)
-        self.index = faiss.IndexScalarQuantizer(DIM, faiss.ScalarQuantizer.QT_fp16, faiss.METRIC_INNER_PRODUCT)
+        if INDEX == "f32":
+            self.index = faiss.IndexFlatIP(DIM)
+        elif INDEX == "fp16":
+            self.index = faiss.IndexScalarQuantizer(DIM, faiss.ScalarQuantizer.QT_fp16, faiss.METRIC_INNER_PRODUCT)
+        else:
+            raise SystemExit(f"CLIP_SEARCH_INDEX must be f32 or fp16, not {INDEX!r}")
         self.ids = np.zeros(0, dtype="<u4")
         self.images = 0
         self.cache = OrderedDict()
