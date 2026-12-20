@@ -80,15 +80,21 @@
 		searchFormsBox("", "date_desc", $quips[$quip], true);
 	?>
 </div>
+<?php
+		// with the pictures box below and no name matches, leave out the
+		// empty names box, and the view options go in the pictures box.
+		$showPictures = $page == 0 && !$titlesOnly && trim($find) !== "";
+		$named = array();
+		if(!$showPictures || mysqli_num_rows($result) > 0) {
+?>
 <div class="contentbox">
 	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 		<div id="commands">
 			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
 		</div>
 <?php
-		$named = array();
 		if( mysqli_num_rows( $result ) == 0 ) {
-			?><p><?= $page == 0 && !$titlesOnly ? "No file or topic names match." : "No dice, but thanks for playing." ?></p><?php
+			?><p>No dice, but thanks for playing.</p><?php
 		} else {
 			?><ul<?= $thumbs ? "" : ' class="imagelist"' ?>><?php
 		}
@@ -140,15 +146,24 @@
 	</div>
 </div>
 <?php
+		}
+
 		$pictures = array_slice(array_values(array_filter($pictures, function($upload) use ($named) {
 			return !isset($named[$upload->id()]);
 		})), 0, IMAGE_SEARCH_SHOWN);
-		if($page == 0 && !$titlesOnly && trim($find) !== "") {
+		if($showPictures) {
 ?>
 <div class="contentbox">
 	<div class="heading">pictures that look like "<?= htmlEscape(trim($find)) ?>"</div>
 	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 <?php
+			if(count($named) == 0) {
+?>
+		<div id="commands">
+			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
+		</div>
+<?php
+			}
 			if($picturesError !== null) {
 				?><p><?= htmlEscape($picturesError) ?></p><?php
 			} else if(count($pictures) == 0) {
