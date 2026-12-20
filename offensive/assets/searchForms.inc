@@ -1,10 +1,14 @@
 <?php
-	/* The comment, user and file search forms, shown on the search page and on
-		the file search results page (content/findfile.inc). $find and $sort are
+	require_once("offensive/assets/imageSearch.inc");
+
+	/* The comment, image (when imageSearchEnabled()), user and file search
+		forms, shown on the search page and on the file and image search results
+		pages (content/findfile.inc, content/findimage.inc). $find and $sort are
 		the comment search's query and sort, and $example the search shown in
 		its hint, picked at random from offensive/data/searchQuips.inc if null.
-		The user and file boxes keep what was searched in them. offensive/js/finduser.js adds name suggestions to
-		the user box, so a page that calls this should add it in head(). */
+		The image, user and file boxes keep what was searched in them.
+		offensive/js/finduser.js adds name suggestions to the user box, so a
+		page that calls this should add it in head(). */
 	function searchForms($find, $sort, $example = null) {
 		if($example === null) {
 			require("offensive/data/searchQuips.inc");
@@ -24,6 +28,16 @@
 				</form>
 				<div id="find-hint"><small>Use quotes to find exact phrases, e.g. "<?= htmlEscape($example) ?>"</small></div>
 		</div>
+<?php if(imageSearchEnabled()) { ?>
+		<div class="entry">
+		<form class="searchform" action="./">
+			<input type="hidden" name="c" value="findimage"/>
+			<input type="text" name="findimage" value="<?= array_key_exists("findimage", $_REQUEST) ? htmlspecialchars($_REQUEST['findimage']) : "" ?>" aria-describedby="findimage-hint"/>
+			<input type="submit" value="find pictures"/>
+		</form>
+		<div id="findimage-hint"><small>Describe what's in the picture, e.g. "a dog on a beach". Slow: allow a second or two.</small></div>
+		</div>
+<?php } ?>
 		<div class="entry">
 		<form class="searchform" action="finduser.php">
 			<div>
