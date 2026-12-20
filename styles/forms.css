@@ -58,6 +58,8 @@ select {
 	> label:has(> [switch]) {
 		order: 1;
 		flex-basis: 100%;
+		/* close to the box, not a whole gap below it */
+		margin-block-start: calc(var(--spacing-xs, 0.2em) - var(--spacing, 1em));
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm, 0.5em);
