@@ -689,3 +689,97 @@ a length, until the quota resets at midnight Pacific.
 
 Turning it off. Remove the line. Lengths already cached keep showing until
 their preview is refreshed.
+
+
+###############################################################################
+CLIP IMAGE SEARCH
+###############################################################################
+
+services/clip-search/ is a small Python service that turns search text into a
+CLIP vector and returns the upload ids whose images match it best. It runs under
+systemd, outside PHP, and listens on 127.0.0.1:8737 only. Nothing else on the
+site depends on it: if it is down, image search fails and every other page is
+unaffected.
+
+It needs four data files, built from the embedding index in the tmbo-clip-search
+repository (its serve/ folder) and kept outside the checkout:
+
+    clip_text.onnx  bpe_simple_vocab_16e6.txt.gz  vectors.f16  ids.u32
+
+About 730 MB on disk. Copy them up from wherever they were built:
+
+    mkdir -p ~/clip-search/data
+    scp serve/{clip_text.onnx,bpe_simple_vocab_16e6.txt.gz,vectors.f16,ids.u32} \
+        thismightbe@<server>:clip-search/data/
+
+Install once. The venv uses the system python3; the pinned versions are the ones
+it was tested with:
+
+    python3 -m venv ~/clip-search/venv
+    ~/clip-search/venv/bin/pip install -r ~/sites/tmbo/services/clip-search/requirements.txt
+    sudo cp ~/sites/tmbo/services/clip-search/clip-search.service /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now clip-search
+
+It takes about five seconds to load. Then:
+
+    curl -s localhost:8737/health
+    curl -s 'localhost:8737/search?q=a+dog+on+a+beach&k=5'
+    journalctl -u clip-search -n 20
+
+Memory. Resident memory is about 910 MB once loaded, 1.1 GB at the peak while
+loading. The box has 3.9 GiB and MariaDB and PostgreSQL come first, so the unit
+caps the service at 1500M with no swap: if it ever grows past that, the kernel
+kills the service rather than pushing the site into swap. `systemctl status
+clip-search` shows current use.
+
+CPU. The box has 2 cores. The service encodes and searches on one thread, and
+the unit caps it at one core (CPUQuota=100%) at low priority, so a burst of image
+searches can slow image search down but can't take the other core from PHP and
+MariaDB. Searches run one at a time; each takes roughly 100 to 200 ms, and a
+repeated query skips the encoder.
+
+New images. vectors.f16 and ids.u32 only ever grow: whatever embeds new uploads
+appends rows to vectors.f16 first, then their ids to ids.u32, and then tells the
+service to load them, without a restart and without a gap in search:
+
+    sudo systemctl reload clip-search
+
+To replace the data files outright (a rebuild, or rows removed), restart it
+instead; search is unavailable for those few seconds:
+
+    sudo systemctl restart clip-search
+
+If it keeps dying (killed at its memory cap while loading, or bad data files),
+systemd gives up after 3 starts in 10 minutes and leaves it stopped rather than
+loading it again every few seconds. `systemctl status clip-search` and
+`journalctl -u clip-search` say why. After fixing the cause:
+
+    sudo systemctl reset-failed clip-search
+    sudo systemctl start clip-search
+
+Turning it off without a rollback. If image search misbehaves or the box is short
+of memory, stop the service. Image search then says it isn't working, and nothing
+else notices. Its memory is freed at once:
+
+    sudo systemctl disable --now clip-search
+
+Backing it out completely. The service changes nothing in MariaDB or PostgreSQL,
+and nothing in PHP calls it yet. In this order:
+
+1. Once the search page uses it, remove its setting from admin/.config first.
+
+2. Stop it and remove the unit:
+
+       sudo systemctl disable --now clip-search
+       sudo rm /etc/systemd/system/clip-search.service
+       sudo systemctl daemon-reload
+
+3. Roll the code back, as in ROLLING BACK, if wanted. Nothing else depends on it.
+
+4. Free the disk (about 1.5 GB with the venv):
+
+       rm -rf ~/clip-search
+
+The unit file is copied, not linked, so a change to it in the repository does
+nothing until it is copied again and daemon-reload is run.

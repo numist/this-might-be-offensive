@@ -1,0 +1,37 @@
+# Install: see "CLIP IMAGE SEARCH" in DEPLOYING.
+[Unit]
+Description=tmbo CLIP image search
+After=network.target
+# A service that keeps dying (OOM-killed at load, bad data) stops after 3 tries
+# in 10 minutes instead of re-spiking memory and CPU every 5 seconds.
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+User=thismightbe
+WorkingDirectory=/home/thismightbe/sites/tmbo/services/clip-search
+Environment=CLIP_SEARCH_DATA=/home/thismightbe/clip-search/data
+Environment=CLIP_SEARCH_HOST=127.0.0.1
+Environment=CLIP_SEARCH_PORT=8737
+Environment=CLIP_SEARCH_THREADS=1
+ExecStart=/home/thismightbe/clip-search/venv/bin/python server.py
+# Adds rows appended to the data files since the last load, without a restart.
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+# Measured: ~910 MB resident once loaded, ~1.1 GB peak while loading. If it
+# outgrows this, the kernel kills it and the site keeps running.
+MemoryMax=1500M
+MemorySwapMax=0
+# The box has 2 cores; leave one to PHP and MariaDB whatever searches do.
+CPUQuota=100%
+Nice=10
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target
