@@ -28,7 +28,9 @@
 		$start = $page * $numPerPage;
 		$find = $_REQUEST['findfile'];
 		$thumbs = listViewThumbs();
-		$here = Link::content("findfile")."&".http_build_query(array("findfile" => $find));
+		$titlesOnly = imageSearchTitlesOnly();
+		$query = array("findfile" => $find) + ($titlesOnly ? array() : array("titles" => "0"));
+		$here = Link::content("findfile")."&".http_build_query($query);
 	
 		$sql = "SELECT offensive_uploads.*,
 					users.username AS user_username,
@@ -50,7 +52,7 @@
 		// out what the name matches already show.
 		$pictures = array();
 		$picturesError = null;
-		if($page == 0 && imageSearchEnabled() && trim($find) !== "") {
+		if($page == 0 && !$titlesOnly && trim($find) !== "") {
 			try {
 				$pictures = imageSearchUploads(imageSearchIds($find));
 			} catch(Exception $e) {
@@ -86,7 +88,7 @@
 <?php
 		$named = array();
 		if( mysqli_num_rows( $result ) == 0 ) {
-			?><p><?= $page == 0 && imageSearchEnabled() ? "No file or topic names match." : "No dice, but thanks for playing." ?></p><?php
+			?><p><?= $page == 0 && !$titlesOnly ? "No file or topic names match." : "No dice, but thanks for playing." ?></p><?php
 		} else {
 			?><ul<?= $thumbs ? "" : ' class="imagelist"' ?>><?php
 		}
@@ -119,8 +121,8 @@
 			?></ul><?php
 		}
 
-		$pageLink = function($p) use ($find) {
-			return Link::content("findfile")."&".http_build_query(array("findfile" => $find, "p" => $p));
+		$pageLink = function($p) use ($query) {
+			return Link::content("findfile")."&".http_build_query($query + array("p" => $p));
 		};
 ?>
 		<div id="commands">
@@ -141,7 +143,7 @@
 		$pictures = array_slice(array_values(array_filter($pictures, function($upload) use ($named) {
 			return !isset($named[$upload->id()]);
 		})), 0, IMAGE_SEARCH_SHOWN);
-		if($page == 0 && imageSearchEnabled() && trim($find) !== "") {
+		if($page == 0 && !$titlesOnly && trim($find) !== "") {
 ?>
 <div class="contentbox">
 	<div class="heading">pictures that look like "<?= htmlEscape(trim($find)) ?>"</div>

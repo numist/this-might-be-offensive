@@ -41,10 +41,17 @@
 		<form class="searchform" action="./">
 			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"<?= imageSearchEnabled() ? ' aria-describedby="findfile-hint"' : "" ?>/>
 			<input type="hidden" name="c" value="findfile"/>
+<?php if(imageSearchEnabled()) {
+			// the hidden titles=0 is sent when the switch is off; the
+			// switch's own titles=1, after it, wins when it's on.
+?>
+			<input type="hidden" name="titles" value="0"/>
+			<label><input type="checkbox" switch name="titles" value="1"<?= imageSearchTitlesOnly() ? " checked" : "" ?>/> titles only (faster)</label>
+<?php } ?>
 			<input type="submit" value="find file or topic"/>
 		</form>
 <?php if(imageSearchEnabled()) { ?>
-		<div id="findfile-hint"><small>Also finds pictures that look like what you type, e.g. "a dog on a beach". Allow a second or two.</small></div>
+		<div id="findfile-hint"><small>Turn off titles only to also find pictures that look like what you type, e.g. "a dog on a beach".</small></div>
 <?php } ?>
 		</div>
 <?php

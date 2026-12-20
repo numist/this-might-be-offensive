@@ -34,6 +34,14 @@ function imageSearchEnabled()
 	return true;
 }
 
+/* True when the file search should match names only: always without image
+ * search, and otherwise unless the "titles only" switch was turned off
+ * (titles=0). Image search costs about a second, so it's opt-in. */
+function imageSearchTitlesOnly()
+{
+	return !imageSearchEnabled() || !isset($_REQUEST["titles"]) || $_REQUEST["titles"] !== "0";
+}
+
 /* Upload ids whose images best match $q, best first, at most
  * IMAGE_SEARCH_MAX_RESULTS. Throws 400 for an empty query, 429 when this user
  * already has a search running, 503 when the service is down or too slow. */
