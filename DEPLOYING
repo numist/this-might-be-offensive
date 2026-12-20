@@ -763,16 +763,31 @@ systemd waits longer between each restart, up to 10 minutes, rather than loading
 it again every few seconds. `systemctl status clip-search` and
 `journalctl -u clip-search` say why.
 
+The search page. Once admin/.config names the service, the file search
+(offensive/content/findfile.inc) gets a "titles only (faster)" switch, on by
+default. Turned off, the search also lists pictures that look like what was
+typed. To turn that on for admins only:
+
+    clip_search_url = "http://127.0.0.1:8737"
+    clip_search_admin_only = 1
+
+A search with titles only off waits for the service, about a second more. Set
+clip_search_admin_only to 0 (or remove it) to open it to everyone. A search
+gives up after 4 seconds and says picture search isn't working (the name
+matches still show), so a slow or stopped service can't hold PHP workers, and
+each user can run one search at a time.
+
 Turning it off without a rollback. If image search misbehaves or the box is short
 of memory, stop the service. Image search then says it isn't working, and nothing
 else notices. Its memory is freed at once:
 
     sudo systemctl disable --now clip-search
 
-Backing it out completely. The service changes nothing in MariaDB or PostgreSQL,
-and nothing in PHP calls it yet. In this order:
+Backing it out completely. The service changes nothing in MariaDB or PostgreSQL.
+In this order:
 
-1. Once the search page uses it, remove its setting from admin/.config first.
+1. Remove clip_search_url from admin/.config first, so the file search stops
+   asking it.
 
 2. Stop it and remove the unit:
 

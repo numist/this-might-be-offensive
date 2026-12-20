@@ -49,6 +49,14 @@ select {
 	input[type=text] {
 		flex: 1;
 	}
+
+	/* a switch beside the box, like the file search's "titles only" */
+	> label:has(> [switch]) {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm, 0.5em);
+		white-space: nowrap;
+	}
 }
 
 /* a text input with a suggestion list (offensive/js/finduser.js), drawn like

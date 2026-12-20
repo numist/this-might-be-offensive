@@ -1040,9 +1040,9 @@ label[for="change_email_open"]:not(:has(+ [type="submit"])) {
 	white-space: nowrap;
 }
 
-/* the hint under the comment search box, quiet like the second line of
-   the discussions list */
-#find-hint {
+/* the hints under the comment and file search boxes, quiet like the
+   second line of the discussions list */
+#find-hint, #findfile-hint {
 	color: var(--color-brand-medium);
 	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }
