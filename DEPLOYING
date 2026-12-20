@@ -706,9 +706,10 @@ repository (its serve/ folder) and kept outside the checkout:
 
     clip_text.onnx  bpe_simple_vocab_16e6.txt.gz  vectors.f16  ids.u32
 
-About 730 MB on disk. Copy them up from wherever they were built:
+About 730 MB on disk. Copy them up from wherever they were built (scp doesn't
+create the folder, so make it first):
 
-    mkdir -p ~/clip-search/data
+    ssh thismightbe@<server> mkdir -p clip-search/data
     scp serve/{clip_text.onnx,bpe_simple_vocab_16e6.txt.gz,vectors.f16,ids.u32} \
         thismightbe@<server>:clip-search/data/
 
@@ -751,12 +752,9 @@ instead; search is unavailable for those few seconds:
     sudo systemctl restart clip-search
 
 If it keeps dying (killed at its memory cap while loading, or bad data files),
-systemd gives up after 3 starts in 10 minutes and leaves it stopped rather than
-loading it again every few seconds. `systemctl status clip-search` and
-`journalctl -u clip-search` say why. After fixing the cause:
-
-    sudo systemctl reset-failed clip-search
-    sudo systemctl start clip-search
+systemd waits longer between each restart, up to 10 minutes, rather than loading
+it again every few seconds. `systemctl status clip-search` and
+`journalctl -u clip-search` say why.
 
 Turning it off without a rollback. If image search misbehaves or the box is short
 of memory, stop the service. Image search then says it isn't working, and nothing

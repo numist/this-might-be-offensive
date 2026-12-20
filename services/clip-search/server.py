@@ -60,6 +60,9 @@ class Searcher:
         t0 = time.monotonic()
         self.tokenize = Tokenizer(os.path.join(data, "bpe_simple_vocab_16e6.txt.gz"))
 
+        # onnxruntime 1.32's Linux build sends usage telemetry to Microsoft
+        # unless told not to (the unit also sets ORT_DISABLE_TELEMETRY=1).
+        ort.disable_telemetry_events()
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = THREADS
         opts.inter_op_num_threads = 1
