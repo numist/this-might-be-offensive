@@ -25,13 +25,15 @@ an older `vectors.f16.npy` into `vectors.f16`, drop its header:
 It runs on one thread and one search at a time, so it never uses more than one
 core.
 
-Measured with the full index (460,747 rows):
+Measured with the full index (452k to 461k rows). `CLIP_SEARCH_INDEX` picks how the vectors are held in memory: `f32` (default) or `fp16`.
 
 | | |
 |---|---|
-| Resident memory | ~910 MB (1.1 GB peak while loading) |
-| Load time | ~5 s |
-| Uncached query, 2 threads, 2.1 GHz Xeon | ~110 ms (encode ~45, search ~65); expect more on the 1 thread it now uses |
+| Resident memory, fp16 index | ~910 MB (1.1 GB peak while loading) |
+| Resident memory, f32 index (default) | ~1.4 GB (estimated) |
+| Load time | ~5 s; ~19 s on production's Xeon E5530 |
+| Uncached query, 2 threads, 2.1 GHz Xeon with AVX2, fp16 | ~110 ms (encode ~45, search ~65) |
+| Uncached query, 1 thread, Xeon E5530 (no AVX) | encode ~650 ms; search ~200 ms f32, ~1.5 s fp16 |
 | Repeated query | encode skipped (LRU of 1,000 query vectors) |
 | Agreement with the torch pipeline | same top-1 on all 29 eval queries, 140/142 of their top-5 |
 

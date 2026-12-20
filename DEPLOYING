@@ -722,23 +722,30 @@ it was tested with:
     sudo systemctl daemon-reload
     sudo systemctl enable --now clip-search
 
-It takes about five seconds to load. Then:
+It takes about 20 seconds to load on the production CPU. Then:
 
     curl -s localhost:8737/health
     curl -s 'localhost:8737/search?q=a+dog+on+a+beach&k=5'
     journalctl -u clip-search -n 20
 
-Memory. Resident memory is about 910 MB once loaded, 1.1 GB at the peak while
-loading. The box has 3.9 GiB and MariaDB and PostgreSQL come first, so the unit
-caps the service at 1500M with no swap: if it ever grows past that, the kernel
-kills the service rather than pushing the site into swap. `systemctl status
-clip-search` shows current use.
+Memory. Resident memory is about 1.4 GB once loaded. The box has 3.9 GiB and
+MariaDB and PostgreSQL come first, so the unit caps the service at 1800M with no
+swap: if it ever grows past that, the kernel kills the service rather than
+pushing the site into swap. `systemctl status clip-search` shows current use,
+and `free -m` should still show about 900 MB available with it running.
+
+If memory gets tight, CLIP_SEARCH_INDEX=fp16 in the unit halves the vectors
+(about 1.0 GB in all) at the cost of much slower searches on this CPU (below).
 
 CPU. The box has 2 cores. The service encodes and searches on one thread, and
 the unit caps it at one core (CPUQuota=100%) at low priority, so a burst of image
 searches can slow image search down but can't take the other core from PHP and
-MariaDB. Searches run one at a time; each takes roughly 100 to 200 ms, and a
-repeated query skips the encoder.
+MariaDB. Searches run one at a time, and a repeated query skips the encoder.
+
+The production CPU (Xeon E5530, 2009) has no AVX, which makes this slow. Measured
+there: the text encoder takes about 650 ms, and searching the float32 index about
+200 ms (fp16: about 1.5 s). So a new query takes about 0.85 s, and image search
+shouldn't be the search page's default until that's better.
 
 New images. vectors.f16 and ids.u32 only ever grow: whatever embeds new uploads
 appends rows to vectors.f16 first, then their ids to ids.u32, and then tells the
