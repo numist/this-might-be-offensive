@@ -50,8 +50,14 @@ select {
 		flex: 1;
 	}
 
-	/* a switch beside the box, like the file search's "titles only" */
+	/* a switch for the box, like the file search's "search image content",
+	   on its own line under the box and its button. the box takes its
+	   height from the tallest thing on its line (flex stretch), so beside
+	   the box the switch's shorter label made it shorter than the other
+	   boxes where the button wrapped, as on phones. */
 	> label:has(> [switch]) {
+		order: 1;
+		flex-basis: 100%;
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm, 0.5em);
