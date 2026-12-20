@@ -1044,8 +1044,7 @@ label[for="change_email_open"]:not(:has(+ [type="submit"])) {
    the discussions list */
 #find-hint {
 	color: var(--color-brand-medium);
-	margin-block-start: var(--spacing-xs);
-	line-height: 1.2;
+	margin-block: var(--spacing-sm) calc(-1 * var(--spacing-sm));
 }
 
 /* unread() (offensive/assets/unread.inc) ends both unread lists, sidebar and
