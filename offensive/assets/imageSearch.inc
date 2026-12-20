@@ -34,12 +34,12 @@ function imageSearchEnabled()
 	return true;
 }
 
-/* True when the file search should match names only: always without image
- * search, and otherwise unless the "titles only" switch was turned off
- * (titles=0). Image search costs about a second, so it's opt-in. */
-function imageSearchTitlesOnly()
+/* True when the file search should also find pictures by what's in them:
+ * image search is enabled and the "image content" switch is on (images=1).
+ * It costs about a second, so it's off unless asked for. */
+function imageSearchWanted()
 {
-	return !imageSearchEnabled() || !isset($_REQUEST["titles"]) || $_REQUEST["titles"] !== "0";
+	return imageSearchEnabled() && isset($_REQUEST["images"]) && $_REQUEST["images"] === "1";
 }
 
 /* Upload ids whose images best match $q, best first, at most

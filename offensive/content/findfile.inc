@@ -28,8 +28,8 @@
 		$start = $page * $numPerPage;
 		$find = $_REQUEST['findfile'];
 		$thumbs = listViewThumbs();
-		$titlesOnly = imageSearchTitlesOnly();
-		$query = array("findfile" => $find) + ($titlesOnly ? array() : array("titles" => "0"));
+		$images = imageSearchWanted();
+		$query = array("findfile" => $find) + ($images ? array("images" => "1") : array());
 		$here = Link::content("findfile")."&".http_build_query($query);
 	
 		$sql = "SELECT offensive_uploads.*,
@@ -52,7 +52,7 @@
 		// out what the name matches already show.
 		$pictures = array();
 		$picturesError = null;
-		if($page == 0 && !$titlesOnly && trim($find) !== "") {
+		if($page == 0 && $images && trim($find) !== "") {
 			try {
 				$pictures = imageSearchUploads(imageSearchIds($find));
 			} catch(Exception $e) {
@@ -83,7 +83,7 @@
 <?php
 		// with the pictures box below and no name matches, leave out the
 		// empty names box, and the view options go in the pictures box.
-		$showPictures = $page == 0 && !$titlesOnly && trim($find) !== "";
+		$showPictures = $page == 0 && $images && trim($find) !== "";
 		$named = array();
 		if(!$showPictures || mysqli_num_rows($result) > 0) {
 ?>
