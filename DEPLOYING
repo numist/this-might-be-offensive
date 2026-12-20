@@ -764,9 +764,9 @@ it again every few seconds. `systemctl status clip-search` and
 `journalctl -u clip-search` say why.
 
 The search page. Once admin/.config names the service, the file search
-(offensive/content/findfile.inc) gets an "image content (slower)" switch, off
-by default. Turned on, the search also lists pictures that look like what was
-typed. To offer it to admins only:
+(offensive/content/findfile.inc) gets a "search image content (slower)"
+switch, off by default. Turned on, the search also lists pictures that look
+like what was typed. To offer it to admins only:
 
     clip_search_url = "http://127.0.0.1:8737"
     clip_search_admin_only = 1

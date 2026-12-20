@@ -35,7 +35,7 @@ function imageSearchEnabled()
 }
 
 /* True when the file search should also find pictures by what's in them:
- * image search is enabled and the "image content" switch is on (images=1).
+ * image search is enabled and the "search image content" switch is on (images=1).
  * It costs about a second, so it's off unless asked for. */
 function imageSearchWanted()
 {

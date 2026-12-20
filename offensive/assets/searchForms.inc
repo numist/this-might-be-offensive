@@ -39,16 +39,13 @@
 		</div>
 		<div class="entry">
 		<form class="searchform" action="./">
-			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"<?= imageSearchEnabled() ? ' aria-describedby="findfile-hint"' : "" ?>/>
+			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"/>
 			<input type="hidden" name="c" value="findfile"/>
 <?php if(imageSearchEnabled()) { ?>
-			<label><input type="checkbox" switch name="images" value="1"<?= imageSearchWanted() ? " checked" : "" ?>/> image content (slower)</label>
+			<label><input type="checkbox" switch name="images" value="1"<?= imageSearchWanted() ? " checked" : "" ?>/> search image content (slower)</label>
 <?php } ?>
 			<input type="submit" value="find file or topic"/>
 		</form>
-<?php if(imageSearchEnabled()) { ?>
-		<div id="findfile-hint"><small>Turn on image content to also find pictures that look like what you type, e.g. "a dog on a beach".</small></div>
-<?php } ?>
 		</div>
 <?php
 	}
