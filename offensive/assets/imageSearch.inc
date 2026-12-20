@@ -1,6 +1,7 @@
 <?php
 /*
- * Image search: find pictures by describing them, through the CLIP service in
+ * Image search: the file search (content/findfile.inc) also finds pictures
+ * that look like what was typed, through the CLIP service in
  * services/clip-search (see "CLIP IMAGE SEARCH" in DEPLOYING). The service
  * only answers with upload ids, best match first; the page loads and filters
  * the uploads from MariaDB like any other list.
@@ -11,6 +12,9 @@
 
 // The service answers with at most this many uploads per search.
 const IMAGE_SEARCH_MAX_RESULTS = 200;
+
+// The file search shows this many of them, under the name matches.
+const IMAGE_SEARCH_SHOWN = 100;
 
 // A search on production's CPU takes about a second, more when others are
 // queued ahead of it (the service runs one at a time). Past this, give the
