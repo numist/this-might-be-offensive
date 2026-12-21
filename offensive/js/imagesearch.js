@@ -1,36 +1,29 @@
-// while a file search with "search image content" on waits for its results
-// (a second or more), say so on its button. the browser keeps showing this
-// page until the results arrive, so without this nothing on the page shows
-// that the search is running. without javascript the search works the
-// same, just without the message.
+// while the file search's "image content" tab waits for its results (a
+// second or more), say so on the tab. the browser keeps showing the old page
+// until the new one starts to arrive, so without this nothing shows that the
+// search is running. without javascript the tab works the same, just without
+// the message.
 (function() {
 	const BUSY_LABEL = "searching…";
 
-	document.addEventListener("submit", function(e) {
-		const form = e.target;
-		const images = form.querySelector("input[name=images][type=checkbox]");
-		if(!images || !images.checked) {
+	document.addEventListener("click", function(e) {
+		const tab = e.target.closest("a[data-image-search]");
+		// a click that opens the tab somewhere else leaves this page as it is
+		if(!tab || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
 			return;
 		}
-		const button = form.querySelector("input[type=submit]");
-		if(!button) {
-			return;
-		}
-		button.dataset.label = button.value;
-		button.value = BUSY_LABEL;
-		form.setAttribute("aria-busy", "true");
+		tab.dataset.label = tab.textContent;
+		tab.textContent = BUSY_LABEL;
+		tab.setAttribute("aria-busy", "true");
 	});
 
-	// a page restored from the back/forward cache shows the button as it
-	// was left; put its label back
+	// a page restored from the back/forward cache shows the tab as it was
+	// left; put its label back
 	window.addEventListener("pageshow", function() {
-		for(const form of document.querySelectorAll("form[aria-busy=true]")) {
-			const button = form.querySelector("input[type=submit][data-label]");
-			if(button) {
-				button.value = button.dataset.label;
-				delete button.dataset.label;
-			}
-			form.removeAttribute("aria-busy");
+		for(const tab of document.querySelectorAll("a[data-image-search][aria-busy=true]")) {
+			tab.textContent = tab.dataset.label;
+			delete tab.dataset.label;
+			tab.removeAttribute("aria-busy");
 		}
 	});
 })();

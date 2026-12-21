@@ -31,26 +31,16 @@
 		$start = $page * $numPerPage;
 		$find = $_REQUEST['findfile'];
 		$thumbs = listViewThumbs();
-		$images = imageSearchWanted();
+		$trimmed = trim($find);
+		// with image search on, sub-tabs switch between the name matches
+		// (the default) and the pictures that look like what was typed
+		// (images=1). only the shown tab's search runs.
+		$tabs = imageSearchEnabled() && $trimmed !== "";
+		$images = $tabs && imageSearchWanted();
 		$query = array("findfile" => $find) + ($images ? array("images" => "1") : array());
 		$here = Link::content("findfile")."&".http_build_query($query);
-	
-		$sql = "SELECT offensive_uploads.*,
-					users.username AS user_username,
-					offensive_count_cache.good AS goods, offensive_count_cache.bad AS bads,
-					offensive_count_cache.tmbo AS tmbos, offensive_count_cache.comments
-					FROM offensive_uploads, users, offensive_count_cache
-					WHERE offensive_uploads.filename LIKE '%".sqlEscape($find)."%'
-					AND offensive_uploads.userid = users.userid
-					AND offensive_count_cache.threadid = offensive_uploads.id
-					AND offensive_uploads.status != 'pending'
-					ORDER BY offensive_uploads.timestamp DESC
-					LIMIT $start, $numPerPage;
-				";
-
-		$result = tmbo_query($sql, 5);
-		
-		
+		$titlesLink = Link::content("findfile")."&".http_build_query(array("findfile" => $find));
+		$imagesLink = $titlesLink."&images=1";
 ?>
 <div class="contentbox">
 	<div class="heading"><?php
@@ -64,19 +54,21 @@
 		searchFormsBox("", "date_desc", $quips[$quip], true);
 	?>
 </div>
-<?php
-		// with "search image content" on, the pictures that look like what
-		// was typed come first, with the view options, and the name matches
-		// follow under their own heading, or not at all if there are none.
-		$showPictures = $page == 0 && $images && trim($find) !== "";
-		if($showPictures) {
-?>
 <div class="contentbox">
-	<div class="heading">best matches for "<?= htmlEscape(trim($find)) ?>"</div>
+<?php if($tabs) { ?>
+	<div class="heading"><?= $images ? "best matches for" : "file and topic names containing" ?> "<?= htmlEscape($trimmed) ?>"</div>
+	<div class="tabs subtabs">
+		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>">title matches</a></div>
+		<div class="<?= $images ? "tabon" : "taboff" ?>"><a href="<?= htmlEscape($imagesLink) ?>" data-image-search>image content</a></div>
+	</div>
+<?php } ?>
 	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 		<div id="commands">
 			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
 		</div>
+<?php
+		if($images) {
+?>
 		<p data-searching>searching image content…</p>
 <?php
 			// send the page so far, so the message above shows while the
@@ -118,21 +110,24 @@
 	</div>
 </div>
 <?php
+			return;
 		}
 
-		if(!$showPictures || mysqli_num_rows($result) > 0) {
-?>
-<div class="contentbox">
-<?php if($showPictures) { ?>
-	<div class="heading">file and topic names containing "<?= htmlEscape(trim($find)) ?>"</div>
-<?php } ?>
-	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
-<?php if(!$showPictures) { ?>
-		<div id="commands">
-			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
-		</div>
-<?php } ?>
-<?php
+		$sql = "SELECT offensive_uploads.*,
+					users.username AS user_username,
+					offensive_count_cache.good AS goods, offensive_count_cache.bad AS bads,
+					offensive_count_cache.tmbo AS tmbos, offensive_count_cache.comments
+					FROM offensive_uploads, users, offensive_count_cache
+					WHERE offensive_uploads.filename LIKE '%".sqlEscape($find)."%'
+					AND offensive_uploads.userid = users.userid
+					AND offensive_count_cache.threadid = offensive_uploads.id
+					AND offensive_uploads.status != 'pending'
+					ORDER BY offensive_uploads.timestamp DESC
+					LIMIT $start, $numPerPage;
+				";
+
+		$result = tmbo_query($sql, 5);
+
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
 		} else {
@@ -185,8 +180,6 @@
 	</div>
 </div>
 <?php
-		}
-
 	}
 
 ?>

@@ -114,6 +114,22 @@
     }
 }
 
+/* the file search's "image content" sub-tab while its search runs
+   (offensive/js/imagesearch.js) */
+.subtabs a[aria-busy=true] {
+    cursor: progress;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: searching 1s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes searching {
+    to {
+        opacity: 0.5;
+    }
+}
+
 .moreMenu {
     position-anchor: --moreMenuButton;
     position: fixed;

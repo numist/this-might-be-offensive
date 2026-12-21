@@ -34,9 +34,9 @@ function imageSearchEnabled()
 	return true;
 }
 
-/* True when the file search should also find pictures by what's in them:
- * image search is enabled and the "search image content" switch is on (images=1).
- * It costs about a second, so it's off unless asked for. */
+/* True when the file search should find pictures by what's in them instead
+ * of by name: image search is enabled and its "image content" tab was picked
+ * (images=1). It costs about a second, so it's only run when asked for. */
 function imageSearchWanted()
 {
 	return imageSearchEnabled() && isset($_REQUEST["images"]) && $_REQUEST["images"] === "1";
