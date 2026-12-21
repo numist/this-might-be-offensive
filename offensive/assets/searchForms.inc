@@ -1,14 +1,11 @@
 <?php
-	require_once("offensive/assets/imageSearch.inc");
-
 	/* The comment, user and file search forms, shown on the search page and on
 		the file search results page (content/findfile.inc). $find and $sort are
 		the comment search's query and sort, and $example the search shown in
 		its hint, picked at random from offensive/data/searchQuips.inc if null.
 		The user and file boxes keep what was searched in them.
-		offensive/js/finduser.js adds name suggestions to the user box, and
-		offensive/js/imagesearch.js says "searching…" while an image search
-		runs, so a page that calls this should add them in head(). */
+		offensive/js/finduser.js adds name suggestions to the user box, so a
+		page that calls this should add it in head(). */
 	function searchForms($find, $sort, $example = null) {
 		if($example === null) {
 			require("offensive/data/searchQuips.inc");
@@ -42,9 +39,6 @@
 		<form class="searchform" action="./">
 			<input type="text" name="findfile" value="<?= array_key_exists("findfile", $_REQUEST) ? htmlspecialchars($_REQUEST['findfile']) : "" ?>"/>
 			<input type="hidden" name="c" value="findfile"/>
-<?php if(imageSearchEnabled()) { ?>
-			<label><input type="checkbox" switch name="images" value="1"<?= imageSearchWanted() ? " checked" : "" ?>/> search image content (slower)</label>
-<?php } ?>
 			<input type="submit" value="find file or topic"/>
 		</form>
 		</div>
