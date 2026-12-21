@@ -72,7 +72,7 @@
 		if($showPictures) {
 ?>
 <div class="contentbox">
-	<div class="heading">pictures that look like "<?= htmlEscape(trim($find)) ?>"</div>
+	<div class="heading">best matches for "<?= htmlEscape(trim($find)) ?>"</div>
 	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 		<div id="commands">
 			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
