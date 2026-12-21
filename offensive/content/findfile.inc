@@ -17,6 +17,9 @@
 
 	function head() {
 		JS::add("/offensive/js/finduser.js");
+		if(imageSearchEnabled()) {
+			JS::add("/offensive/js/imagesearch.js");
+		}
 	}
 
 	function body() {
@@ -46,25 +49,6 @@
 				";
 
 		$result = tmbo_query($sql, 5);
-
-		// pictures that look like what was typed, below the name matches, on
-		// the first page only. the service answers best match first; leave
-		// out what the name matches already show.
-		$pictures = array();
-		$picturesError = null;
-		if($page == 0 && $images && trim($find) !== "") {
-			try {
-				$pictures = imageSearchUploads(imageSearchIds($find));
-			} catch(Exception $e) {
-				if($e->getCode() == 429) {
-					$picturesError = "You already have a search running. Try again in a moment.";
-				} else if($e->getCode() == 503) {
-					$picturesError = "Picture search isn't working right now. Try again later.";
-				} else {
-					throw $e;
-				}
-			}
-		}
 		
 		
 ?>
@@ -81,17 +65,73 @@
 	?>
 </div>
 <?php
-		// with the pictures box below and no name matches, leave out the
-		// empty names box, and the view options go in the pictures box.
+		// with "search image content" on, the pictures that look like what
+		// was typed come first, with the view options, and the name matches
+		// follow under their own heading, or not at all if there are none.
 		$showPictures = $page == 0 && $images && trim($find) !== "";
-		$named = array();
-		if(!$showPictures || mysqli_num_rows($result) > 0) {
+		if($showPictures) {
 ?>
 <div class="contentbox">
+	<div class="heading">best matches for "<?= htmlEscape(trim($find)) ?>"</div>
 	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
 		<div id="commands">
 			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
 		</div>
+		<p data-searching>searching image content…</p>
+<?php
+			// send the page so far, so the message above shows while the
+			// picture search runs. theme.css hides it once what follows it
+			// arrives.
+			if(ob_get_level() > 0) {
+				ob_flush();
+			}
+			flush();
+
+			// pictures that look like what was typed, best match first
+			$pictures = array();
+			$picturesError = null;
+			try {
+				$pictures = imageSearchUploads(imageSearchIds($find));
+			} catch(Exception $e) {
+				if($e->getCode() == 429) {
+					$picturesError = "You already have a search running. Try again in a moment.";
+				} else if($e->getCode() == 503) {
+					$picturesError = "Picture search isn't working right now. Try again later.";
+				} else {
+					throw $e;
+				}
+			}
+			$pictures = array_slice($pictures, 0, IMAGE_SEARCH_SHOWN);
+
+			if($picturesError !== null) {
+				?><p><?= htmlEscape($picturesError) ?></p><?php
+			} else if(count($pictures) == 0) {
+				?><p>No dice, but thanks for playing.</p><?php
+			} else {
+				?><ul<?= $thumbs ? "" : ' class="imagelist"' ?>><?php
+				foreach($pictures as $upload) {
+					require($thumbs ? "offensive/templates/thumbitem_file.inc" : "offensive/templates/listitem_file.inc");
+				}
+				?></ul><?php
+			}
+?>
+	</div>
+</div>
+<?php
+		}
+
+		if(!$showPictures || mysqli_num_rows($result) > 0) {
+?>
+<div class="contentbox">
+<?php if($showPictures) { ?>
+	<div class="heading">file and topic names containing "<?= htmlEscape(trim($find)) ?>"</div>
+<?php } ?>
+	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
+<?php if(!$showPictures) { ?>
+		<div id="commands">
+			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
+		</div>
+<?php } ?>
 <?php
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
@@ -105,7 +145,6 @@
 		// bubble stands in for its thumbnail.
 		while( $row = mysqli_fetch_assoc( $result ) ) {
 			$upload = new Upload($row);
-			$named[$upload->id()] = true;
 			if($upload->type() != 'topic') {
 				require($thumbs ? "offensive/templates/thumbitem_file.inc" : "offensive/templates/listitem_file.inc");
 				continue;
@@ -148,38 +187,6 @@
 <?php
 		}
 
-		$pictures = array_slice(array_values(array_filter($pictures, function($upload) use ($named) {
-			return !isset($named[$upload->id()]);
-		})), 0, IMAGE_SEARCH_SHOWN);
-		if($showPictures) {
-?>
-<div class="contentbox">
-	<div class="heading">pictures that look like "<?= htmlEscape(trim($find)) ?>"</div>
-	<div class="bluebox<?= $thumbs ? " grid_thumbs" : "" ?>"<?= $thumbs ? thumbnailSizeAttr() : "" ?>>
-<?php
-			if(count($named) == 0) {
-?>
-		<div id="commands">
-			<?= listOptions($here."&view=list", $here."&view=thumbs", $thumbs ? thumbnailSize() : "list") ?>
-		</div>
-<?php
-			}
-			if($picturesError !== null) {
-				?><p><?= htmlEscape($picturesError) ?></p><?php
-			} else if(count($pictures) == 0) {
-				?><p>No dice, but thanks for playing.</p><?php
-			} else {
-				?><ul<?= $thumbs ? "" : ' class="imagelist"' ?>><?php
-				foreach($pictures as $upload) {
-					require($thumbs ? "offensive/templates/thumbitem_file.inc" : "offensive/templates/listitem_file.inc");
-				}
-				?></ul><?php
-			}
-?>
-	</div>
-</div>
-<?php
-		}
 	}
 
 ?>

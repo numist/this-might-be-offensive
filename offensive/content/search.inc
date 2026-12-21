@@ -15,6 +15,9 @@
 
 	function head() {
 		JS::add("/offensive/js/finduser.js");
+		if(imageSearchEnabled()) {
+			JS::add("/offensive/js/imagesearch.js");
+		}
 	}
 	
 
