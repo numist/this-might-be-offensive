@@ -6,8 +6,9 @@
 		the comment search's query and sort, and $example the search shown in
 		its hint, picked at random from offensive/data/searchQuips.inc if null.
 		The user and file boxes keep what was searched in them.
-		offensive/js/finduser.js adds name suggestions to the user box, so a
-		page that calls this should add it in head(). */
+		offensive/js/finduser.js adds name suggestions to the user box, and
+		offensive/js/imagesearch.js says "searching…" while an image search
+		runs, so a page that calls this should add them in head(). */
 	function searchForms($find, $sort, $example = null) {
 		if($example === null) {
 			require("offensive/data/searchQuips.inc");

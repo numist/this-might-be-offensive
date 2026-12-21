@@ -1040,6 +1040,16 @@ label[for="change_email_open"]:not(:has(+ [type="submit"])) {
 	white-space: nowrap;
 }
 
+/* findfile.inc sends "searching image content…" ahead of the picture
+   search, then the results after it: hide it once they've arrived */
+[data-searching] {
+	color: var(--color-brand-medium);
+
+	&:has(~ *) {
+		display: none;
+	}
+}
+
 /* the hint under the comment search box, quiet like the second line of
    the discussions list */
 #find-hint {

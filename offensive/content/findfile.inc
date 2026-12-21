@@ -17,6 +17,9 @@
 
 	function head() {
 		JS::add("/offensive/js/finduser.js");
+		if(imageSearchEnabled()) {
+			JS::add("/offensive/js/imagesearch.js");
+		}
 	}
 
 	function body() {
@@ -46,25 +49,6 @@
 				";
 
 		$result = tmbo_query($sql, 5);
-
-		// pictures that look like what was typed, below the name matches, on
-		// the first page only. the service answers best match first; leave
-		// out what the name matches already show.
-		$pictures = array();
-		$picturesError = null;
-		if($page == 0 && $images && trim($find) !== "") {
-			try {
-				$pictures = imageSearchUploads(imageSearchIds($find));
-			} catch(Exception $e) {
-				if($e->getCode() == 429) {
-					$picturesError = "You already have a search running. Try again in a moment.";
-				} else if($e->getCode() == 503) {
-					$picturesError = "Picture search isn't working right now. Try again later.";
-				} else {
-					throw $e;
-				}
-			}
-		}
 		
 		
 ?>
@@ -148,9 +132,6 @@
 <?php
 		}
 
-		$pictures = array_slice(array_values(array_filter($pictures, function($upload) use ($named) {
-			return !isset($named[$upload->id()]);
-		})), 0, IMAGE_SEARCH_SHOWN);
 		if($showPictures) {
 ?>
 <div class="contentbox">
@@ -164,6 +145,36 @@
 		</div>
 <?php
 			}
+?>
+		<p data-searching>searching image content…</p>
+<?php
+			// send the page so far, so the name matches and the message
+			// above show while the picture search runs. theme.css hides the
+			// message once what follows it arrives.
+			if(ob_get_level() > 0) {
+				ob_flush();
+			}
+			flush();
+
+			// pictures that look like what was typed, best match first,
+			// leaving out what the name matches already show.
+			$pictures = array();
+			$picturesError = null;
+			try {
+				$pictures = imageSearchUploads(imageSearchIds($find));
+			} catch(Exception $e) {
+				if($e->getCode() == 429) {
+					$picturesError = "You already have a search running. Try again in a moment.";
+				} else if($e->getCode() == 503) {
+					$picturesError = "Picture search isn't working right now. Try again later.";
+				} else {
+					throw $e;
+				}
+			}
+			$pictures = array_slice(array_values(array_filter($pictures, function($upload) use ($named) {
+				return !isset($named[$upload->id()]);
+			})), 0, IMAGE_SEARCH_SHOWN);
+
 			if($picturesError !== null) {
 				?><p><?= htmlEscape($picturesError) ?></p><?php
 			} else if(count($pictures) == 0) {
