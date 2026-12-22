@@ -130,7 +130,7 @@ small {
 	that leaves the rest of the page (or the quick comment window's comment
 	list) in view, then scroll. browsers without field-sizing keep the rows
 	attribute's fixed size. */
-:is(#comment_form, #qc_form, .comment_editor) textarea {
+:is(#comment_form, #qc_form, .comment_editor, #newtopic_form) textarea {
 	field-sizing: content;
 	min-block-size: 5lh;
 	max-block-size: 50dvh;
@@ -138,6 +138,18 @@ small {
 
 #qc_form textarea {
 	max-block-size: 30dvh;
+}
+
+/* the new discussion form (content/newtopic.inc): subject, first comment and
+	go, stacked and spaced, with the subject field as wide as the comment box */
+#newtopic_form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing);
+
+	> [type="submit"] {
+		align-self: center;
+	}
 }
 
 /* the line under a comment with its author and time (templates/comment.inc).
