@@ -60,18 +60,11 @@
 ?>
 		<div class="bluebox">
 		
-			<form method="post" action="<?php echo $_SERVER['SCRIPT_NAME'] ?>">
-
-				<div style="text-align:center">
-					<div class="label">about:
-					<input type="text" name="topic" size="50" />
-					<input type="hidden" name="c" value="newtopic"/>					
-					</div>
-					<textarea name="comment" style="width:80%;height:150px;"></textarea>
-					<br/>
-					<input type="submit" name="submit" value="go"/>
-				</div>
-				
+			<form id="newtopic_form" method="post" action="<?php echo $_SERVER['SCRIPT_NAME'] ?>">
+				<input type="hidden" name="c" value="newtopic"/>
+				<label>about: <input type="text" name="topic"/></label>
+				<textarea name="comment" rows="8" aria-label="first comment"></textarea>
+				<input type="submit" name="submit" value="go"/>
 			</form>
 			
 		</div>
