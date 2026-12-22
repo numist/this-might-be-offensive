@@ -46,8 +46,12 @@ select {
 	gap: var(--spacing, 1em);
 	flex-wrap: wrap;
 
+	/* grow from a fixed start, not from the field's own width: that scales
+	   with its font, and the 16px phone fields (theme.css) were wide enough
+	   to push the buttons onto their own rows */
 	input[type=text] {
-		flex: 1;
+		flex: 1 1 10em;
+		min-inline-size: 0;
 	}
 }
 
