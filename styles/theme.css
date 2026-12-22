@@ -89,10 +89,13 @@ small {
 
 /* ios zooms the page into any text field under 16px when it gets focus, and
 	leaves it zoomed. comment boxes were 13.3px (the browser default) and 10px
-	in the quick comment window. doubled :root to beat the jquery ui stylesheet,
-	which loads after this one on the pic page. */
+	in the quick comment window, and text fields and selects are 13.3px by
+	default. so every field you type into or pick from is at least 16px on
+	phones; buttons, checkboxes, radios and sliders don't zoom and keep their
+	size. doubled :root to beat the jquery ui stylesheet, which loads after
+	this one on the pic page. */
 @media (width < 800px) {
-	:root:root textarea {
+	:root:root :is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="submit"], [type="reset"], [type="button"], [type="image"], [type="color"], [type="hidden"])) {
 		font-size: max(16px, 1em);
 	}
 }
