@@ -62,7 +62,7 @@
 		
 			<form id="newtopic_form" method="post" action="<?php echo $_SERVER['SCRIPT_NAME'] ?>">
 				<input type="hidden" name="c" value="newtopic"/>
-				<label>about: <input type="text" name="topic"/></label>
+				<input type="text" name="topic" placeholder="subject" aria-label="subject"/>
 				<textarea name="comment" rows="8" aria-label="first comment"></textarea>
 				<input type="submit" name="submit" value="go"/>
 			</form>

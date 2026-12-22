@@ -144,17 +144,6 @@ small {
 	flex-direction: column;
 	gap: var(--spacing);
 
-	> label {
-		display: flex;
-		align-items: baseline;
-		gap: var(--spacing-sm);
-
-		> input {
-			flex: 1;
-			min-inline-size: 0;
-		}
-	}
-
 	> [type="submit"] {
 		align-self: center;
 	}
