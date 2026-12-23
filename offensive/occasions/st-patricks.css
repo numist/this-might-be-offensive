@@ -1,10 +1,10 @@
 /* st. patrick's day: every blue turns green. each color keeps its oklch
 	lightness at a green hue (150), so text contrast is what it is the rest
 	of the year, at 60% of its chroma, since full-strength green swamped the
-	page. links keep full chroma. browsers that derive the light colors and links
-	from --color-brand (the @supports block at the top of theme.css) follow
-	it on their own; the rest get the same colors worked out below. orange
-	stays, which makes it the irish flag. */
+	page. links keep full chroma. browsers that derive the light colors and
+	links from --color-brand (the @supports block at the top of theme.css)
+	follow it on their own; the rest get the same colors worked out below.
+	orange stays, which makes it the irish flag. */
 :root.st-patricks {
 	--color-brand: #25422c;
 	--color-brand-medium: #59745e;
