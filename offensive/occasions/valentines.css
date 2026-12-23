@@ -38,9 +38,9 @@
 	color: #f9c8d9;
 }
 
-/* the "[ this might be offensive ]" title is a lavender gif */
-.valentines #offensive {
-	filter: hue-rotate(110deg) brightness(0.4) saturate(2);
+/* the "[ this might be offensive ]" title, deep red on the pink page */
+:root.valentines {
+	--title-color: #930027;
 }
 
 /* the pic page doesn't load oldskool.css, so its links keep the browser's
