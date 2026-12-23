@@ -1,0 +1,49 @@
+/* st. patrick's day: every blue turns green. each color keeps its oklch
+	lightness and chroma at a green hue (150), so text contrast is what it is
+	the rest of the year. browsers that derive the light colors and links
+	from --color-brand (the @supports block at the top of theme.css) follow
+	it on their own; the rest get the same colors worked out below. orange
+	stays, which makes it the irish flag. */
+:root.st-patricks {
+	--color-brand: #0c4620;
+	--color-brand-medium: #497953;
+	/* #000033 at the same lightness is #000f03, which reads as black; a
+		little lighter keeps the headings green */
+	--color-brand-dark: #001d07;
+	--purple-dark: #0c4620;
+	--purple-muted: #5b8a65;
+	--purple-soft: #7eac87;
+	--text-muted: #7eac87;
+}
+@supports not (color: oklch(from red l c h)) {
+	:root.st-patricks {
+		--color-brand-dark-tab: #5b8a65;
+		--color-brand-light-alt: #a0cea9;
+		--color-brand-light: #b1dfba;
+		--color-link: #003b16;
+		--color-brand-lighter: #e5f4e8;
+		--color-link-visited: #3f5343;
+	}
+}
+
+/* the "[ this might be offensive ]" title is a lavender gif */
+.st-patricks #offensive {
+	filter: hue-rotate(220deg);
+}
+
+/* the pic page doesn't load oldskool.css, so its links keep the browser's
+	blue. :where() keeps these as weak as the browser's own rule, so the
+	phone bar's colors still win. */
+:where(.st-patricks #pic) {
+	a:link {
+		color: var(--color-link);
+	}
+	a:visited {
+		color: var(--color-link-visited);
+	}
+}
+@media (width >= 800px) {
+	.st-patricks #picMenu form.favorite button {
+		color: var(--color-link);
+	}
+}

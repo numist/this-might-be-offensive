@@ -237,7 +237,7 @@
 }
 
 [popover] {
-    box-shadow: 0px 2px 4px #666699;
+    box-shadow: 0px 2px 4px var(--color-brand-medium, #666699);
     border: none;
     border-radius: 3px;
 }
