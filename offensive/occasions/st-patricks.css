@@ -28,7 +28,7 @@
 }
 
 /* the phone bars' underlines are the orange keyword, not --orange */
-.st-patricks :is(.menuButton, #picMenuButton) {
+.st-patricks :is(.menuButton, #pic #picMenuButton) {
 	border-bottom-color: var(--orange);
 }
 
