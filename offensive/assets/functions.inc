@@ -589,13 +589,17 @@ function latestCommentLines($fileid, $comment) {
 	<?php }
 }
 
-// the occasions (offensive/data/occasions.inc) running on $day ("mm-dd",
-// default today), as class names.
-function occasions($day = null) {
+// every occasion in offensive/data/occasions.inc, name => array(first, end).
+function occasionList() {
 	require("offensive/data/occasions.inc");
+	return $occasions;
+}
+
+// the occasions running on $day ("mm-dd", default today), as class names.
+function occasions($day = null) {
 	if($day === null) $day = date("m-d");
 	$on = array();
-	foreach($occasions as $name => $range) {
+	foreach(occasionList() as $name => $range) {
 		list($first, $end) = $range;
 		$running = $first <= $end
 			? $day >= $first && $day < $end
@@ -615,23 +619,38 @@ function pageOccasions() {
 	if($on !== null) return $on;
 	if(me() && me()->status() == "admin") {
 		if(isset($_GET['occasion'])) {
-			require("offensive/data/occasions.inc");
 			$preview = $_GET['occasion'];
 			if($preview === "") {
 				unset($_SESSION['occasion_preview']);
-			} else if($preview === "none" || array_key_exists($preview, $occasions)) {
+			} else if($preview === "none" || array_key_exists($preview, occasionList())) {
 				$_SESSION['occasion_preview'] = $preview;
 			} else {
 				trigger_error("no occasion named \"".htmlEscape($preview)."\"", E_USER_WARNING);
 			}
 		}
-		if(isset($_SESSION['occasion_preview'])) {
-			$preview = $_SESSION['occasion_preview'];
+		$preview = occasionPreview();
+		if($preview !== null) {
 			return $on = $preview === "none" ? array() : array($preview);
 		}
 	}
 	if(me() && me()->getPref("occasions") == "0") return $on = array();
 	return $on = occasions();
+}
+
+// the occasion an admin is previewing ("none" for none at all), or null
+// when the calendar decides. pageOccasions() sets it.
+function occasionPreview() {
+	return isset($_SESSION['occasion_preview']) ? $_SESSION['occasion_preview'] : null;
+}
+
+// an occasion's days for people, e.g. "dec 23 to dec 25" or "mar 17".
+function occasionDays($range) {
+	list($first, $end) = $range;
+	list($m, $d) = explode("-", $first);
+	$from = strtolower(date("M j", mktime(0, 0, 0, (int)$m, (int)$d, 2001)));
+	list($m, $d) = explode("-", $end);
+	$to = strtolower(date("M j", mktime(0, 0, 0, (int)$m, (int)$d - 1, 2001)));
+	return $from == $to ? $from : "$from to $to";
 }
 
 // queue the stylesheets of the page's occasions (offensive/occasions/

@@ -161,9 +161,9 @@ form.fieldform > [type="submit"] {
 	justify-self: start;
 }
 
-/* settings, tokens: one per row, the name and its facts on the left, the
-   revoke button on the right */
-#tokens {
+/* settings, tokens and occasions: one per row, the name and its facts on
+   the left, the revoke button or preview link on the right */
+:is(#tokens, #occasions) {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	gap: var(--spacing) var(--spacing-sm);
@@ -183,7 +183,7 @@ form.fieldform > [type="submit"] {
 			border-block-start: 1px solid var(--color-brand-medium);
 		}
 
-		> :not(form) {
+		> :not(form, a) {
 			grid-column: 1;
 			overflow-wrap: break-word;
 		}
@@ -208,7 +208,7 @@ form.fieldform > [type="submit"] {
 			}
 		}
 
-		> form {
+		> :is(form, a) {
 			grid-column: 2;
 			grid-row: 1 / span 2;
 		}
