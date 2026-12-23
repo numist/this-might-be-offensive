@@ -605,17 +605,64 @@ function occasions($day = null) {
 	return $on;
 }
 
-// attributes for the page's <html>: today's occasions as classes, unless
-// the viewer turned them off, and from the viewer's preferences, link
-// previews off on hover (theme.css) and which kinds of upload the viewer
-// filters out, for thumbImg()'s thumbnails.
+// the occasions this page wears, as class names: today's, unless the viewer
+// turned them off. an admin can preview any occasion on any day for the
+// rest of the session: ?occasion=<name> starts it, ?occasion=none shows no
+// occasion even one that is running, and ?occasion= (empty) goes back to
+// the calendar.
+function pageOccasions() {
+	static $on = null;
+	if($on !== null) return $on;
+	if(me() && me()->status() == "admin") {
+		if(isset($_GET['occasion'])) {
+			require("offensive/data/occasions.inc");
+			$preview = $_GET['occasion'];
+			if($preview === "") {
+				unset($_SESSION['occasion_preview']);
+			} else if($preview === "none" || array_key_exists($preview, $occasions)) {
+				$_SESSION['occasion_preview'] = $preview;
+			} else {
+				trigger_error("no occasion named \"".htmlEscape($preview)."\"", E_USER_WARNING);
+			}
+		}
+		if(isset($_SESSION['occasion_preview'])) {
+			$preview = $_SESSION['occasion_preview'];
+			return $on = $preview === "none" ? array() : array($preview);
+		}
+	}
+	if(me() && me()->getPref("occasions") == "0") return $on = array();
+	return $on = occasions();
+}
+
+// queue the stylesheets of the page's occasions (offensive/occasions/
+// <name>.css), after every other stylesheet so their colors win.
+function occasionStyles() {
+	foreach(pageOccasions() as $name) {
+		occasionAsset("CSS", "/offensive/occasions/$name.css");
+	}
+}
+
+// queue the scripts of the page's occasions (offensive/occasions/<name>.js).
+function occasionScripts() {
+	foreach(pageOccasions() as $name) {
+		occasionAsset("JS", "/offensive/occasions/$name.js");
+	}
+}
+
+function occasionAsset($manager, $file) {
+	if(file_exists(get_include_path().$file)) {
+		$manager::add($file);
+	}
+}
+
+// attributes for the page's <html>: the page's occasions as classes, and
+// from the viewer's preferences, link previews off on hover (theme.css) and
+// which kinds of upload the viewer filters out, for thumbImg()'s thumbnails.
 function rootAttrs() {
 	$attrs = "";
-	if(!me() || me()->getPref("occasions") != "0") {
-		$classes = occasions();
-		if($classes) {
-			$attrs .= ' class="'.implode(" ", $classes).'"';
-		}
+	$classes = pageOccasions();
+	if($classes) {
+		$attrs .= ' class="'.implode(" ", $classes).'"';
 	}
 	if(!me()) return $attrs;
 	if(me()->getPref("hover_link_previews") == 0) {

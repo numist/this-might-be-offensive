@@ -188,6 +188,7 @@
 	}
 	CSS::add("/styles/jquery-ui-1.8.17.custom.css");
 	CSS::add("/styles/pic.css");
+	occasionStyles();
 	CSS::emit();
 	JS::add("/offensive/js/jquery-1.7.1.min.js");
 	JS::add("/offensive/js/tmbolib.js");
@@ -201,6 +202,7 @@
 	JS::add("/offensive/js/swipenav.js");
 	JS::add("/offensive/js/drafts.js");
 	JS::add("/offensive/js/analytics.js");
+	occasionScripts();
 	JS::emit();
 ?>
 		<script type="text/javascript">

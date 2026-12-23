@@ -124,6 +124,8 @@ $timelimit = 10;
 		head();
 	}
 	JS::add("/offensive/js/analytics.js");
+	occasionStyles();
+	occasionScripts();
 	CSS::emit();
 	JS::emit();
 	if(function_exists('head_post_js')) {

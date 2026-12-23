@@ -1,0 +1,25 @@
+/* christmas lights strung along the heading of the page's main box, red and
+	green bulbs swapping places twice a second. the bulbs' tiles have their own
+	height, so they stay on the wire when the heading wraps to more lines. */
+.christmas #rightcol > .contentbox:first-child > .heading {
+	background-image:
+		radial-gradient(circle, red 2px, transparent 6px),
+		radial-gradient(circle, green 2px, transparent 6px),
+		linear-gradient(to bottom, yellow, transparent 3px);
+	background-size: 40px 14px, 40px 16px, 40px;
+	background-position-x: 0px, 20px, 0px;
+	background-position-y: 0px, 0px, -1px;
+	background-repeat: repeat-x;
+	animation: christmas 1s infinite steps(2, jump-start);
+	padding-top: 20px;
+}
+@keyframes christmas {
+	to {
+		background-position-x: 20px, 40px, 0px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.christmas #rightcol > .contentbox:first-child > .heading {
+		animation: none;
+	}
+}
