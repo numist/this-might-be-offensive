@@ -30,6 +30,8 @@
 
 	/* maybe trying to derive the palette from a single color isn't a good idea. */
 	--orange: #ff6600;
+	/* the "[ this might be offensive ]" title over the main column */
+	--title-color: #ccccff;
 	--link-accent: var(--orange);
 
 	/* Palette values carried over from styles/old/theme.css. They are defined
