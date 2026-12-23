@@ -4,9 +4,10 @@
 	frames the page instead of tinting everything in it. links are a darker,
 	stronger green than the frame, at least 5.7:1 on both row stripes. every
 	color is set outright, so browsers with and without relative colors
-	match. orange stays, which makes it the irish flag. */
+	match. the orange accents turn gold. */
 :root.st-patricks {
-	--color-brand: #25422c;
+	/* the page background, a touch lighter than #333366's lightness */
+	--color-brand: #335039;
 	--color-brand-medium: #59745e;
 	/* #000033 at the same lightness reads as black; a little lighter keeps
 		the headings green */
@@ -23,6 +24,12 @@
 	--purple-muted: #6a856e;
 	--purple-soft: #8ca791;
 	--text-muted: #8a8a78;
+	--orange: #f0bb3b;
+}
+
+/* the phone bars' underlines are the orange keyword, not --orange */
+.st-patricks :is(.menuButton, #picMenuButton) {
+	border-bottom-color: var(--orange);
 }
 
 /* heading text is --color-brand-light, cream today; pale green instead */
