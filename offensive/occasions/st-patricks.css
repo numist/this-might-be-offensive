@@ -1,28 +1,29 @@
 /* st. patrick's day: every blue turns green. each color keeps its oklch
-	lightness and chroma at a green hue (150), so text contrast is what it is
-	the rest of the year. browsers that derive the light colors and links
+	lightness at a green hue (150), so text contrast is what it is the rest
+	of the year, at 60% of its chroma, since full-strength green swamped the
+	page. links keep full chroma. browsers that derive the light colors and links
 	from --color-brand (the @supports block at the top of theme.css) follow
 	it on their own; the rest get the same colors worked out below. orange
 	stays, which makes it the irish flag. */
 :root.st-patricks {
-	--color-brand: #0c4620;
-	--color-brand-medium: #497953;
+	--color-brand: #25422c;
+	--color-brand-medium: #59745e;
 	/* #000033 at the same lightness is #000f03, which reads as black; a
 		little lighter keeps the headings green */
 	--color-brand-dark: #001d07;
-	--purple-dark: #0c4620;
-	--purple-muted: #5b8a65;
-	--purple-soft: #7eac87;
-	--text-muted: #7eac87;
+	--purple-dark: #25422c;
+	--purple-muted: #6a856e;
+	--purple-soft: #8ca791;
+	--text-muted: #8ca791;
 }
 @supports not (color: oklch(from red l c h)) {
 	:root.st-patricks {
-		--color-brand-dark-tab: #5b8a65;
-		--color-brand-light-alt: #a0cea9;
-		--color-brand-light: #b1dfba;
+		--color-brand-dark-tab: #6a856e;
+		--color-brand-light-alt: #aec9b2;
+		--color-brand-light: #bfdac3;
 		--color-link: #003b16;
-		--color-brand-lighter: #e5f4e8;
-		--color-link-visited: #3f5343;
+		--color-brand-lighter: #e9f2eb;
+		--color-link-visited: #455147;
 	}
 }
 
