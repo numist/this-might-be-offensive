@@ -389,6 +389,40 @@
 		<?php } ?>
 	</div>
 
+	<?php
+		// admins can try any occasion on any day (pageOccasions())
+		if(me()->status() == "admin") {
+			$preview = occasionPreview();
+			$running = occasions();
+			$here = Link::content("settings")."&amp;occasion=";
+	?>
+	<div class="heading">occasions:</div>
+	<div class="bluebox">
+		<p>only admins see this. a preview shows on every page for the rest of your session, whatever the date or your seasonal flourishes setting.</p>
+		<ul id="occasions">
+			<?php foreach(occasionList() as $name => $range) {
+				$facts = array(occasionDays($range));
+				if(in_array($name, $running)) $facts[] = "running today";
+				if($preview === $name) $facts[] = "previewing";
+			?>
+			<li>
+				<strong><?= htmlEscape($name) ?></strong>
+				<small><span><?= implode("</span> · <span>", array_map("htmlEscape", $facts)) ?></span></small>
+				<?php if($preview !== $name) { ?>
+				<a href="<?= $here.rawurlencode($name) ?>">preview</a>
+				<?php } ?>
+			</li>
+			<?php } ?>
+		</ul>
+		<?php
+			$links = array();
+			if($preview !== "none") $links[] = '<a href="'.$here.'none">preview no occasion</a>';
+			if($preview !== null) $links[] = '<a href="'.$here.'">stop previewing</a>';
+		?>
+		<p><?= implode(" · ", $links) ?></p>
+	</div>
+	<?php } ?>
+
 </div>
 <?php
 	}
