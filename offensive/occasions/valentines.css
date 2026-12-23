@@ -21,6 +21,12 @@
 	--orange: #f471aa;
 }
 
+/* the page background is bubble gum. only the body's own background:
+	--color-brand also colors text on the pink boxes, which needs the red */
+.valentines body:not(#pic) {
+	background: #f8a5c8;
+}
+
 /* the phone bars' underlines are the orange keyword, not --orange */
 .valentines :is(.menuButton, #pic #picMenuButton) {
 	border-bottom-color: var(--orange);
@@ -34,7 +40,7 @@
 
 /* the "[ this might be offensive ]" title is a lavender gif */
 .valentines #offensive {
-	filter: hue-rotate(110deg);
+	filter: hue-rotate(110deg) brightness(0.4) saturate(2);
 }
 
 /* the pic page doesn't load oldskool.css, so its links keep the browser's
@@ -51,5 +57,21 @@
 @media (width >= 800px) {
 	.valentines #picMenu form.favorite button {
 		color: var(--color-link);
+	}
+}
+
+/* the footer's muted text sits on the page background, now light */
+.valentines :is(.textlinks, .textlinks a) {
+	color: var(--color-brand);
+}
+
+/* so does the wide-screen "you were here" label beside the list */
+@media (width >= 1080px) {
+	.valentines .imagelist li:is([data-pickup], [data-pickup-device]) {
+		--pickup-color: var(--color-brand);
+
+		&::after {
+			color: var(--color-brand);
+		}
 	}
 }
