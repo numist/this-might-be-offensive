@@ -39,9 +39,9 @@
 	color: #ecd78a;
 }
 
-/* the "[ this might be offensive ]" title is a lavender gif */
-.st-patricks #offensive {
-	filter: hue-rotate(220deg);
+/* the "[ this might be offensive ]" title, pale green */
+:root.st-patricks {
+	--title-color: #bfdac3;
 }
 
 /* the pic page doesn't load oldskool.css, so its links keep the browser's

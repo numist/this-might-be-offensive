@@ -489,6 +489,12 @@ form.fieldform > span label {
 	text-align: right;
 	margin-bottom: calc(var(--spacing-lg) * -1);
 
+	/* the title is an inline svg (offensive/graphics/offensive.svg) drawn
+	   in currentColor, so an occasion can recolor it with --title-color */
+	a {
+		color: var(--title-color);
+	}
+
 	@media (width < 800px) {
 		display: none;
 	}

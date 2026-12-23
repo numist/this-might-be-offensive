@@ -170,7 +170,7 @@ $timelimit = 10;
 
 	<div id="content">
 	
-		<div id="titleimg"><a href="<?= Link::mainpage() ?>"><img src="graphics/offensive.gif" alt="[ this might be offensive ]" id="offensive" width="285" height="37" border="0"></a></div>
+		<div id="titleimg"><a href="<?= Link::mainpage() ?>"><?php readfile("offensive/graphics/offensive.svg", true) ?></a></div>
 
 	
 		<div id="leftcol">

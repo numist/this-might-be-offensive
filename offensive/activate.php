@@ -85,7 +85,7 @@
 
 <div id="content">
 
-	<div id="titleimg"><a href="./"><img src="graphics/offensive.gif" alt="[ this might be offensive ]" id="this_might_be_offensive" width="285" height="37" border="0"></a></div>
+	<div id="titleimg"><a href="./"><?php readfile("offensive/graphics/offensive.svg", true) ?></a></div>
 
 
 	<div id="leftcol">
