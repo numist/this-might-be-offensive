@@ -32,10 +32,11 @@
 	border-bottom-color: var(--orange);
 }
 
-/* heading text is --color-brand-light, cream today; gold like the
-	accents instead */
+/* heading text is --color-brand-light, cream today; a pale gold instead,
+	lighter and yellower than the accent gold so links in a heading still
+	stand out */
 .st-patricks .contentbox .heading {
-	color: var(--orange);
+	color: #ecd78a;
 }
 
 /* the "[ this might be offensive ]" title is a lavender gif */
