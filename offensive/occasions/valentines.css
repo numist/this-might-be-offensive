@@ -1,0 +1,55 @@
+/* valentine's day: built like st. patrick's day (st-patricks.css). the
+	frame (page, headings, tabs) goes red, the content boxes pale pink, and
+	the orange accents hot pink. links are a deep red, 8:1 and 7.1:1 on the
+	two row stripes. every color is set outright, so browsers with and
+	without relative colors match. */
+:root.valentines {
+	--color-brand: #742d36;
+	--color-brand-medium: #905b5f;
+	--color-brand-dark: #2f040b;
+	--color-brand-dark-tab: #98696c;
+	--color-brand-light: #fbebef;
+	--color-brand-light-alt: #f5dbe2;
+	/* button and code fill: a stronger pink than the boxes they sit on */
+	--color-brand-lighter: #f4cbd9;
+	--color-link: #930027;
+	--color-link-visited: #6e4a4c;
+	--purple-dark: #742d36;
+	--purple-muted: #9d6f71;
+	--purple-soft: #c19092;
+	--text-muted: #9b8283;
+	--orange: #f471aa;
+}
+
+/* the phone bars' underlines are the orange keyword, not --orange */
+.valentines :is(.menuButton, #pic #picMenuButton) {
+	border-bottom-color: var(--orange);
+}
+
+/* heading text is --color-brand-light, near white today; pale pink
+	instead, lighter than the accent pink so links in a heading stand out */
+.valentines .contentbox .heading {
+	color: #f9c8d9;
+}
+
+/* the "[ this might be offensive ]" title is a lavender gif */
+.valentines #offensive {
+	filter: hue-rotate(110deg);
+}
+
+/* the pic page doesn't load oldskool.css, so its links keep the browser's
+	blue. :where() keeps these as weak as the browser's own rule, so the
+	phone bar's colors still win. */
+:where(.valentines #pic) {
+	a:link {
+		color: var(--color-link);
+	}
+	a:visited {
+		color: var(--color-link-visited);
+	}
+}
+@media (width >= 800px) {
+	.valentines #picMenu form.favorite button {
+		color: var(--color-link);
+	}
+}
