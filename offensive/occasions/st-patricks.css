@@ -1,0 +1,62 @@
+/* st. patrick's day: the site's blues turn green, but only the frame. the
+	page, headings and tabs take the blues' oklch lightness at a green hue
+	(150) and 60% of their chroma; the content boxes go cream, so the green
+	frames the page instead of tinting everything in it. links are a darker,
+	stronger green than the frame, at least 5.7:1 on both row stripes. every
+	color is set outright, so browsers with and without relative colors
+	match. the orange accents turn gold. */
+:root.st-patricks {
+	/* the page background, a touch lighter than #333366's lightness */
+	--color-brand: #335039;
+	--color-brand-medium: #59745e;
+	/* #000033 at the same lightness reads as black; a little lighter keeps
+		the headings green */
+	--color-brand-dark: #001d07;
+	--color-brand-dark-tab: #628067;
+	--color-brand-light: #f5f2e7;
+	--color-brand-light-alt: #e8e5d6;
+	/* button and code fill: pale green, since cream would vanish on the
+		cream boxes */
+	--color-brand-lighter: #dde9dc;
+	--color-link: #005e28;
+	--color-link-visited: #465c4a;
+	--purple-dark: #25422c;
+	--purple-muted: #6a856e;
+	--purple-soft: #8ca791;
+	--text-muted: #8a8a78;
+	--orange: #f0bb3b;
+}
+
+/* the phone bars' underlines are the orange keyword, not --orange */
+.st-patricks :is(.menuButton, #picMenuButton) {
+	border-bottom-color: var(--orange);
+}
+
+/* heading text is --color-brand-light, cream today; a pale gold instead,
+	lighter and yellower than the accent gold so links in a heading still
+	stand out */
+.st-patricks .contentbox .heading {
+	color: #ecd78a;
+}
+
+/* the "[ this might be offensive ]" title is a lavender gif */
+.st-patricks #offensive {
+	filter: hue-rotate(220deg);
+}
+
+/* the pic page doesn't load oldskool.css, so its links keep the browser's
+	blue. :where() keeps these as weak as the browser's own rule, so the
+	phone bar's colors still win. */
+:where(.st-patricks #pic) {
+	a:link {
+		color: var(--color-link);
+	}
+	a:visited {
+		color: var(--color-link-visited);
+	}
+}
+@media (width >= 800px) {
+	.st-patricks #picMenu form.favorite button {
+		color: var(--color-link);
+	}
+}

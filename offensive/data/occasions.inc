@@ -9,7 +9,8 @@
 	// never get one. admins can preview one any day with ?occasion=<name>
 	// (pageOccasions() in functions.inc).
 	$occasions = array(
-		"christmas" => array("12-23", "12-26")
+		"christmas" => array("12-23", "12-26"),
+		"st-patricks" => array("03-17", "03-18")
 	);
 
 ?>
