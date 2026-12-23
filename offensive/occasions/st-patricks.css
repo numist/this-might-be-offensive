@@ -1,30 +1,33 @@
-/* st. patrick's day: every blue turns green. each color keeps its oklch
-	lightness at a green hue (150), so text contrast is what it is the rest
-	of the year, at 60% of its chroma, since full-strength green swamped the
-	page. links keep full chroma. browsers that derive the light colors and
-	links from --color-brand (the @supports block at the top of theme.css)
-	follow it on their own; the rest get the same colors worked out below.
-	orange stays, which makes it the irish flag. */
+/* st. patrick's day: the site's blues turn green, but only the frame. the
+	page, headings and tabs take the blues' oklch lightness at a green hue
+	(150) and 60% of their chroma; the content boxes go cream, so the green
+	frames the page instead of tinting everything in it. links are a darker,
+	stronger green than the frame, at least 5.7:1 on both row stripes. every
+	color is set outright, so browsers with and without relative colors
+	match. orange stays, which makes it the irish flag. */
 :root.st-patricks {
 	--color-brand: #25422c;
 	--color-brand-medium: #59745e;
-	/* #000033 at the same lightness is #000f03, which reads as black; a
-		little lighter keeps the headings green */
+	/* #000033 at the same lightness reads as black; a little lighter keeps
+		the headings green */
 	--color-brand-dark: #001d07;
+	--color-brand-dark-tab: #628067;
+	--color-brand-light: #f5f2e7;
+	--color-brand-light-alt: #e8e5d6;
+	/* button and code fill: pale green, since cream would vanish on the
+		cream boxes */
+	--color-brand-lighter: #dde9dc;
+	--color-link: #005e28;
+	--color-link-visited: #465c4a;
 	--purple-dark: #25422c;
 	--purple-muted: #6a856e;
 	--purple-soft: #8ca791;
-	--text-muted: #8ca791;
+	--text-muted: #8a8a78;
 }
-@supports not (color: oklch(from red l c h)) {
-	:root.st-patricks {
-		--color-brand-dark-tab: #6a856e;
-		--color-brand-light-alt: #aec9b2;
-		--color-brand-light: #bfdac3;
-		--color-link: #003b16;
-		--color-brand-lighter: #e9f2eb;
-		--color-link-visited: #455147;
-	}
+
+/* heading text is --color-brand-light, cream today; pale green instead */
+.st-patricks .contentbox .heading {
+	color: #bfdac3;
 }
 
 /* the "[ this might be offensive ]" title is a lavender gif */
