@@ -38,9 +38,9 @@
 	color: #f9c8d9;
 }
 
-/* the "[ this might be offensive ]" title, deep red on the pink page */
+/* the "[ this might be offensive ]" title, light pink on the bubble gum */
 :root.valentines {
-	--title-color: #930027;
+	--title-color: #fde4ee;
 }
 
 /* the pic page doesn't load oldskool.css, so its links keep the browser's
