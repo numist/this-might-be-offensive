@@ -10,6 +10,7 @@
 	// (pageOccasions() in functions.inc).
 	$occasions = array(
 		"christmas" => array("12-23", "12-26"),
+		"valentines" => array("02-14", "02-15"),
 		"st-patricks" => array("03-17", "03-18")
 	);
 

@@ -1,0 +1,77 @@
+/* valentine's day: built like st. patrick's day (st-patricks.css). the
+	frame (page, headings, tabs) goes red, the content boxes pale pink, and
+	the orange accents hot pink. links are a deep red, 8:1 and 7.1:1 on the
+	two row stripes. every color is set outright, so browsers with and
+	without relative colors match. */
+:root.valentines {
+	--color-brand: #742d36;
+	--color-brand-medium: #905b5f;
+	--color-brand-dark: #2f040b;
+	--color-brand-dark-tab: #98696c;
+	--color-brand-light: #fbebef;
+	--color-brand-light-alt: #f5dbe2;
+	/* button and code fill: a stronger pink than the boxes they sit on */
+	--color-brand-lighter: #f4cbd9;
+	--color-link: #930027;
+	--color-link-visited: #6e4a4c;
+	--purple-dark: #742d36;
+	--purple-muted: #9d6f71;
+	--purple-soft: #c19092;
+	--text-muted: #9b8283;
+	--orange: #f471aa;
+}
+
+/* the page background is bubble gum. only the body's own background:
+	--color-brand also colors text on the pink boxes, which needs the red */
+.valentines body:not(#pic) {
+	background: #f8a5c8;
+}
+
+/* the phone bars' underlines are the orange keyword, not --orange */
+.valentines :is(.menuButton, #pic #picMenuButton) {
+	border-bottom-color: var(--orange);
+}
+
+/* heading text is --color-brand-light, near white today; pale pink
+	instead, lighter than the accent pink so links in a heading stand out */
+.valentines .contentbox .heading {
+	color: #f9c8d9;
+}
+
+/* the "[ this might be offensive ]" title, light pink on the bubble gum */
+:root.valentines {
+	--title-color: #fde4ee;
+}
+
+/* the pic page doesn't load oldskool.css, so its links keep the browser's
+	blue. :where() keeps these as weak as the browser's own rule, so the
+	phone bar's colors still win. */
+:where(.valentines #pic) {
+	a:link {
+		color: var(--color-link);
+	}
+	a:visited {
+		color: var(--color-link-visited);
+	}
+}
+@media (width >= 800px) {
+	.valentines #picMenu form.favorite button {
+		color: var(--color-link);
+	}
+}
+
+/* the footer's muted text sits on the page background, now light */
+.valentines :is(.textlinks, .textlinks a) {
+	color: var(--color-brand);
+}
+
+/* so does the wide-screen "you were here" label beside the list */
+@media (width >= 1080px) {
+	.valentines .imagelist li:is([data-pickup], [data-pickup-device]) {
+		--pickup-color: var(--color-brand);
+
+		&::after {
+			color: var(--color-brand);
+		}
+	}
+}
