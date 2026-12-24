@@ -595,9 +595,10 @@ function occasionList() {
 	return $occasions;
 }
 
-// the occasions running on $day ("mm-dd", default today), as class names.
+// the occasions running on $day ("mm-dd", default the viewer's today), as
+// class names.
 function occasions($day = null) {
-	if($day === null) $day = date("m-d");
+	if($day === null) $day = occasionToday();
 	$on = array();
 	foreach(occasionList() as $name => $range) {
 		list($first, $end) = $range;
@@ -635,6 +636,28 @@ function pageOccasions() {
 	}
 	if(me() && me()->getPref("occasions") == "0") return $on = array();
 	return $on = occasions();
+}
+
+// today as "mm-dd" in the viewer's time zone, which occasionClock() keeps in
+// the tz cookie, so occasions start and end at the viewer's midnight. until
+// the browser has set it (the first page a browser sees), the server's zone.
+function occasionToday() {
+	$zone = isset($_COOKIE['tz']) && is_string($_COOKIE['tz'])
+		&& in_array($_COOKIE['tz'], timezone_identifiers_list(), true)
+		? new DateTimeZone($_COOKIE['tz'])
+		: null;
+	return (new DateTime("now", $zone))->format("m-d");
+}
+
+// a script for the page's <head> that keeps the tz cookie in step with the
+// browser's time zone, for occasionToday().
+function occasionClock() {
+	return '<script>(() => {
+		const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		if(tz && !document.cookie.split("; ").includes("tz=" + encodeURIComponent(tz))) {
+			document.cookie = "tz=" + encodeURIComponent(tz) + "; path=/; max-age=31536000; samesite=lax; secure";
+		}
+	})();</script>';
 }
 
 // the occasion an admin is previewing ("none" for none at all), or null
