@@ -88,6 +88,7 @@
 <html<?= rootAttrs() ?>>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+		<?= occasionClock() ?>
 		<?php include 'includes/meta.inc'; ?>
 		<META NAME="ROBOTS" CONTENT="NOARCHIVE" />
 		<title>[<?= $upload->type() ?>] : <?= htmlEscape($upload->filename()) ?> </title>
