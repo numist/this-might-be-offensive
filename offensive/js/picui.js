@@ -88,7 +88,7 @@ function qc_dialog_init() {
 		}
 
 		// stretch the comment list down to the bottom of the dialog. the comment
-		// box above it fits itself (theme.css textarea width and field-sizing).
+		// box above it fits itself (theme.css textarea width, autogrow.js height).
 		function qc_fit(dialog) {
 			const commentRows = dialog.querySelector("#qc_commentrows");
 			if(!commentRows || commentRows.children.length == 0 || commentRows.getClientRects().length == 0) {

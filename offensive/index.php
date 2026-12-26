@@ -121,6 +121,7 @@ $timelimit = 10;
 	JS::add("/offensive/js/tmbolib.js");
 	JS::add("/offensive/js/unread.js");
 	JS::add("/offensive/js/drafts.js");
+	JS::add("/offensive/js/autogrow.js");
 	if(function_exists('head')) {
 		head();
 	}
