@@ -515,9 +515,9 @@ audio {
 }
 
 /* a map of an image that runs past the screen (a tall one down the page,
-	a wide one sideways in its box): the image as a solid bar and the screen
-	as a lighter box over it, in the bottom right corner (above the bar on
-	phones). it's all CSS. pic.php puts the image's size on #content, and
+	a wide one sideways in its box): a small copy of the image, with the
+	part off the screen dimmed and the screen outlined, in the bottom right
+	corner (above the bar on phones). it's all CSS. pic.php puts the image's size on #content, and
 	the sizes below work out how big #image is drawn, at the scale where
 	the screen is --map-screen wide. scroll-driven animations move the
 	screen box along the image, and a map longer than --map-max shows a
@@ -525,9 +525,7 @@ audio {
 	whole map from one end of the image to the other. browsers without
 	scroll-driven animations get a map that doesn't move, which imagemap.js
 	only shows when the page opens. imagemap.js shows it for a couple of
-	seconds then and again while scrolling (data-visible). solid brand
-	colors, since anything drawn from the image behind it (backdrop-filter)
-	got lost on black and white comics */
+	seconds then and again while scrolling (data-visible) */
 #imageMap {
 	--map-screen: 24px;
 	--map-max: 150px;
@@ -540,16 +538,17 @@ audio {
 	--fit-width: 100cqw;
 	--fit-height: var(--image-max-height);
 	--drawn-width: min(var(--image-width), var(--fit-width), var(--fit-height) / var(--image-ratio));
-	/* the image and the screen on the map. a side of the image shorter
-		than the screen is drawn as long as the screen: a pixel or two of
-		page margin would read as a misalignment, not information */
-	--screen-y: calc(100dvh * var(--map-scale));
-	--image-x: max(var(--drawn-width) * var(--map-scale), var(--map-screen));
-	--image-y: max(var(--drawn-width) * var(--image-ratio) * var(--map-scale), var(--screen-y));
+	/* the image and the screen on the map. along a side where the image
+		fits, the whole of it is on the screen, so the screen box takes the
+		image's edges there and the map is only the image */
+	--image-x: calc(var(--drawn-width) * var(--map-scale));
+	--image-y: calc(var(--drawn-width) * var(--image-ratio) * var(--map-scale));
+	--screen-x: min(var(--map-screen), var(--image-x));
+	--screen-y: min(100dvh * var(--map-scale), var(--image-y));
 	--window-x: min(var(--image-x), var(--map-max));
 	--window-y: min(var(--image-y), var(--map-max));
 	/* 1 when the image runs past the screen either way, 0 when it fits */
-	--runs: tan(atan2(clamp(0px, (var(--image-x) - var(--map-screen) + var(--image-y) - var(--screen-y)) * 1000, 1px), 1px));
+	--runs: tan(atan2(clamp(0px, (var(--image-x) - var(--screen-x) + var(--image-y) - var(--screen-y)) * 1000, 1px), 1px));
 
 	position: fixed;
 	bottom: var(--spacing-md);
@@ -560,6 +559,8 @@ audio {
 	overflow: hidden;
 	pointer-events: none;
 	scale: var(--runs);
+	/* the edge of the map, on any image behind it */
+	outline: 1px solid var(--color-brand-dark);
 
 	/* in the fixed bar: just above it */
 	@media (width < 800px) {
@@ -589,15 +590,23 @@ audio {
 		height: var(--image-y);
 		--slide-x: calc(var(--window-x) - var(--image-x));
 		--slide-y: calc(var(--window-y) - var(--image-y));
-		background: var(--color-brand);
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+		}
 	}
 
+	/* the shadow dims everything around the screen; the map clips it */
 	> :last-child {
-		width: var(--map-screen);
+		width: var(--screen-x);
 		height: var(--screen-y);
-		--slide-x: calc(var(--window-x) - var(--map-screen));
+		--slide-x: calc(var(--window-x) - var(--screen-x));
 		--slide-y: calc(var(--window-y) - var(--screen-y));
-		background: var(--color-brand-light);
+		outline: 1px solid var(--color-brand-light);
+		outline-offset: -1px;
+		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 50%);
 	}
 }
 

@@ -327,7 +327,7 @@
 		<div id="content"<?= $imageSize ?>>
 			<div id="heading" style="white-space:nowrap;">
 				<?php if($imageSize) { ?>
-					<div id="imageMap" aria-hidden="true"><div></div><div></div></div>
+					<div id="imageMap" aria-hidden="true"><div><img src="<?= $upload->URL() ?>" alt=""></div><div></div></div>
 				<?php } ?>
 				<span id="navigation_controls">
 				<?php
