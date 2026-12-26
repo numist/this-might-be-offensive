@@ -305,10 +305,30 @@
 			</div>
 		</div>
 
-		<div id="content">
+		<?php
+		// the image's own size, for pic.css: it keeps a tall image from
+		// shrinking to a sliver, and sizes the map of the image (#imageMap).
+		// an image more than 2.5 times taller than wide (a long comic, a page
+		// capture) or wider than tall (a panorama) can't usefully fit the
+		// screen, so pic.css fits its short side and lets the long side scroll
+		$imageSize = "";
+		$imageShape = "";
+		if(($upload->type() == "image" || $upload->type() == "avatar") && !$upload->filtered() && $upload->file() != "") {
+			$dimensions = $upload->dimensions();
+			if(is_int($dimensions[0]) && is_int($dimensions[1]) && $dimensions[0] > 0 && $dimensions[1] > 0) {
+				$imageSize = ' style="--image-width: '.$dimensions[0].'px; --image-ratio: '.round($dimensions[1] / $dimensions[0], 4).';"';
+				if(2 * $dimensions[1] > 5 * $dimensions[0]) {
+					$imageShape = ' data-shape="tall"';
+				} else if(2 * $dimensions[0] > 5 * $dimensions[1]) {
+					$imageShape = ' data-shape="wide"';
+				}
+			}
+		} ?>
+		<div id="content"<?= $imageSize ?>>
 			<div id="heading" style="white-space:nowrap;">
-				<div class="scroll-hint"><div class="scroll-hint-icon">↓</div></div>
-				<div class="scroll-hint" data-axis="inline"><div class="scroll-hint-icon">→</div></div>
+				<?php if($imageSize) { ?>
+					<div id="imageMap" aria-hidden="true"><div></div><div></div></div>
+				<?php } ?>
 				<span id="navigation_controls">
 				<?php
 				/*
@@ -566,24 +586,8 @@
 					?> ]</div><?php
 				} else { ?>
 					<div class="<?php echo $upload->is_nsfw() == 1 ? 'nsfw' : 'image' ?> u<?= $upload->uploader()->id() ?>">
-						<?php if($upload->file() != "") {
-							$dimensions = $upload->dimensions();
-							// the image's own size, for pic.css to keep a tall image from shrinking to a sliver
-							$size = "";
-							// an image more than 2.5 times taller than wide (a long comic, a
-							// page capture) or wider than tall (a panorama) can't usefully
-							// fit the screen, so pic.css fits its short side and lets the
-							// long side scroll
-							$shape = "";
-							if(is_int($dimensions[0]) && is_int($dimensions[1]) && $dimensions[0] > 0 && $dimensions[1] > 0) {
-								$size = " --image-width: ".$dimensions[0]."px; --image-ratio: ".round($dimensions[1] / $dimensions[0], 4).";";
-								if(2 * $dimensions[1] > 5 * $dimensions[0]) {
-									$shape = ' data-shape="tall"';
-								} else if(2 * $dimensions[0] > 5 * $dimensions[1]) {
-									$shape = ' data-shape="wide"';
-								}
-							} ?>
-							<a id="imageLink" href="<?= $upload->URL() ?>"><img src="<?= $upload->URL() ?>" style="border:none;<?= $size ?>" id="image"<?= $shape ?>
+						<?php if($upload->file() != "") { ?>
+							<a id="imageLink" href="<?= $upload->URL() ?>"><img src="<?= $upload->URL() ?>" style="border:none;" id="image"<?= $imageShape ?>
 								 max-width="<?= $dimensions[0] ?>px" max-height="<?= $dimensions[1] ?>px"/></a>
 						<?php } else { ?>
 							<div style="padding:128px;">[ got nothin' for ya ]</div>
