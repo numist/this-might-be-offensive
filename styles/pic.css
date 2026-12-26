@@ -529,6 +529,7 @@ audio {
 #imageMap {
 	--map-screen: 24px;
 	--map-max: 150px;
+	--map-tall: 40px;
 	/* map px per page px: one length over another, which calc() can't do,
 		so it goes through an angle */
 	--map-scale: tan(atan2(var(--map-screen), 100vw));
@@ -543,7 +544,7 @@ audio {
 		image's edges there and the map is only the image */
 	--image-x: calc(var(--drawn-width) * var(--map-scale));
 	--image-y: calc(var(--drawn-width) * var(--image-ratio) * var(--map-scale));
-	--screen-x: min(var(--map-screen), var(--image-x));
+	--screen-x: min(100vw * var(--map-scale), var(--image-x));
 	--screen-y: min(100dvh * var(--map-scale), var(--image-y));
 	--window-x: min(var(--image-x), var(--map-max));
 	--window-y: min(var(--image-y), var(--map-max));
@@ -613,6 +614,12 @@ audio {
 /* the sides that scroll aren't held to the screen */
 #content:has(#image[data-shape="tall"]) #imageMap {
 	--fit-height: 100000px;
+}
+
+/* a long comic is a sliver at the screen's scale: draw it --map-tall
+	wide instead, and the screen box at that scale */
+#content:has(#image[data-shape="tall"]:not([data-size="actual"])) #imageMap {
+	--map-scale: tan(atan2(var(--map-tall), var(--drawn-width)));
 }
 
 #content:has(#image[data-shape="wide"]) #imageMap {
