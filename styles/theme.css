@@ -130,12 +130,17 @@ small {
 
 /* comment boxes start a few lines tall and grow as you type, up to a limit
 	that leaves the rest of the page (or the quick comment window's comment
-	list) in view, then scroll. browsers without field-sizing keep the rows
-	attribute's fixed size. */
+	list) in view, then scroll. autogrow.js does the growing and marks the
+	boxes it handles; without it they keep the rows attribute's fixed size.
+	not field-sizing: content, which relays out the whole page on every
+	keystroke and makes typing lag in safari on long threads. */
 :is(#comment_form, #qc_form, .comment_editor, #newtopic_form) textarea {
-	field-sizing: content;
 	min-block-size: 5lh;
 	max-block-size: 50dvh;
+
+	&[data-autogrow] {
+		block-size: 5lh;
+	}
 }
 
 #qc_form textarea {

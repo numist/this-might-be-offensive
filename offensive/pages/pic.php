@@ -202,6 +202,7 @@
 	JS::add("/offensive/js/picui.js");
 	JS::add("/offensive/js/swipenav.js");
 	JS::add("/offensive/js/drafts.js");
+	JS::add("/offensive/js/autogrow.js");
 	JS::add("/offensive/js/analytics.js");
 	occasionScripts();
 	JS::emit();
