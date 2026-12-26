@@ -517,18 +517,21 @@ audio {
 /* a map of an image that runs past the screen (a tall one down the page,
 	a wide one sideways in its box): a small copy of the image, with the
 	part off the screen dimmed and the screen outlined, in the bottom right
-	corner (above the bar on phones). it's all CSS. pic.php puts the image's size on #content, and
-	the sizes below work out how big #image is drawn, at the scale where
-	the screen is --map-screen wide. scroll-driven animations move the
-	screen box along the image, and a map longer than --map-max shows a
-	window onto it that slides the same way, so the screen box travels the
-	whole map from one end of the image to the other. browsers without
-	scroll-driven animations get a map that doesn't move, which imagemap.js
-	only shows when the page opens. imagemap.js shows it for a couple of
-	seconds then and again while scrolling (data-visible) */
+	corner (above the bar on phones). it's all CSS. pic.php puts the
+	image's size on #content, and the sizes below work out how big #image
+	is drawn, at the scale where the screen is --map-screen wide.
+	scroll-driven animations move the screen box along the image, and a map
+	wider than --map-max-x or taller than --map-max-y shows a window onto
+	it that slides the same way, so the screen box travels the whole map
+	from one end of the image to the other. browsers without scroll-driven
+	animations get a map that doesn't move, which imagemap.js only shows
+	when the page opens. imagemap.js shows it for a couple of seconds then
+	and again while scrolling (data-visible) */
 #imageMap {
 	--map-screen: 24px;
-	--map-max: 150px;
+	--map-max-x: 150px;
+	/* taller, since most maps run down the page, but leaving room on a short screen */
+	--map-max-y: min(300px, 40dvh);
 	--map-tall: 40px;
 	/* map px per page px: one length over another, which calc() can't do,
 		so it goes through an angle */
@@ -546,8 +549,8 @@ audio {
 	--image-y: calc(var(--drawn-width) * var(--image-ratio) * var(--map-scale));
 	--screen-x: min(100vw * var(--map-scale), var(--image-x));
 	--screen-y: min(100dvh * var(--map-scale), var(--image-y));
-	--window-x: min(var(--image-x), var(--map-max));
-	--window-y: min(var(--image-y), var(--map-max));
+	--window-x: min(var(--image-x), var(--map-max-x));
+	--window-y: min(var(--image-y), var(--map-max-y));
 	/* 1 when the image runs past the screen either way, 0 when it fits */
 	--runs: tan(atan2(clamp(0px, (var(--image-x) - var(--screen-x) + var(--image-y) - var(--screen-y)) * 1000, 1px), 1px));
 
