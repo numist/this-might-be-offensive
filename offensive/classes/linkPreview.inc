@@ -122,10 +122,18 @@ class LinkPreview {
 			$img = '<img src="'.htmlEscape($preview["thumbnail"]).'"'.$size.' alt="" loading="lazy" referrerpolicy="no-referrer" />';
 		}
 		$duration = empty($preview["duration"]) ? "" : " · ".self::formatDuration($preview["duration"]);
-		$quote = isset($preview["quote"]) ? "<blockquote>".htmlEscape($preview["quote"])."</blockquote>" : "";
+		if(isset($preview["quote"])) {
+			// a linked comment leads with what it says, and its thread goes
+			// in the byline so it doesn't read as more of the comment.  its
+			// line breaks are <br />s, not newlines, because
+			// Comment::HTMLcomment() runs nl2br() over all of this after.
+			$body = "<blockquote>".str_replace("\n", "<br />", htmlEscape($preview["quote"]))."</blockquote>".
+			        "<small>".htmlEscape($preview["provider"])." in <cite>".htmlEscape($preview["title"])."</cite>";
+		} else {
+			$body = $img."<span>".htmlEscape($preview["title"])."</span><small>".htmlEscape($preview["provider"]).$duration;
+		}
 		return '<span><button type="button" popovertarget="'.$id.'" aria-label="preview"></button>'.$link.
-		       '<span id="'.$id.'" popover>'.$img.$quote."<span>".htmlEscape($preview["title"])."</span><small>".htmlEscape($preview["provider"]).$duration.
-		       ' <label for="link_previews">hide</label></small></span></span>';
+		       '<span id="'.$id.'" popover>'.$body.' <label for="link_previews">hide</label></small></span></span>';
 	}
 
 	/*
@@ -179,7 +187,11 @@ class LinkPreview {
 				$commenter = $comment->commenter();
 				if(me() && me()->squelched($commenter)) return false;
 
-				$quote = trim(preg_replace('/\s+/u', " ", $comment->text()));
+				// keep its line breaks but not blank lines, which would use
+				// up the few lines the preview shows
+				$quote = str_replace(array("\r\n", "\r"), "\n", $comment->text());
+				$quote = preg_replace('/[^\S\n]+/u', " ", $quote);
+				$quote = trim(preg_replace('/ ?\n[\n ]*/u', "\n", $quote));
 				if($quote == "" && $comment->vote()) $quote = "[ ".$comment->vote()." ]";
 				if(mb_strlen($quote) > self::QUOTE_LENGTH) {
 					$quote = rtrim(mb_substr($quote, 0, self::QUOTE_LENGTH - 1))."\u{2026}";

@@ -652,7 +652,7 @@ p:has(+ .comment_history) {
 			object-fit: contain;
 		}
 
-		/* a linked comment */
+		/* a linked comment. its thread is the <cite> in the byline below. */
 		blockquote {
 			display: -webkit-box;
 			-webkit-box-orient: vertical;
@@ -660,7 +660,11 @@ p:has(+ .comment_history) {
 			line-clamp: 4;
 			overflow: hidden;
 			margin: 0 0 var(--spacing-xs);
-			font-style: italic;
+		}
+
+		cite {
+			font-style: normal;
+			color: var(--color-brand-dark);
 		}
 
 		> span {
