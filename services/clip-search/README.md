@@ -17,7 +17,13 @@ not here). See `server.py` for their formats and DEPLOYING for installing it.
 
 `vectors.f16` and `ids.u32` are append-only. To add new images, append their
 rows to `vectors.f16`, then their ids to `ids.u32`, then `systemctl reload
-clip-search`; the service adds the new rows while it keeps answering. To turn
+clip-search`; the service adds the new rows while it keeps answering.
+`embed_new.py` does that for new uploads, run every 15 minutes by
+`clip-search-embed.timer`: it embeds images in recent upload folders whose ids
+aren't in `ids.u32` yet, using the image tower exported to `clip_image.onnx`
+with the same preprocessing and tiling as the batch embedding, and reloads the
+service. `embed_new.py --check 50` re-embeds known uploads and compares them
+with their stored rows. To turn
 an older `vectors.f16.npy` into `vectors.f16`, drop its header:
 
     python3 -c "import numpy as np; np.load('vectors.f16.npy').astype('<f2').tofile('vectors.f16')"

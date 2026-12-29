@@ -1,0 +1,12 @@
+# Runs clip-search-embed.service every 15 minutes.
+# Install: see "CLIP IMAGE SEARCH" in DEPLOYING.
+[Unit]
+Description=tmbo CLIP image search: embed new uploads every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+# catch up once after a reboot or a stopped timer
+Persistent=true
+
+[Install]
+WantedBy=timers.target
