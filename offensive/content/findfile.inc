@@ -43,7 +43,6 @@
 		$titlesAsked = isset($_REQUEST["images"]) && $_REQUEST["images"] === "0";
 
 		$result = null;
-		$noTitles = false;
 		if(!$images) {
 			$sql = "SELECT offensive_uploads.*,
 						users.username AS user_username,
@@ -61,32 +60,14 @@
 
 			if($tabs && !$titlesAsked && $page == 0 && mysqli_num_rows($result) == 0) {
 				$images = true;
-				$noTitles = true;
 			}
 		}
 
-		// the title tab shows how many names match, up to 100 ("100+"). a
-		// name search can't use an index, so an exact count would read every
-		// upload; capped, it stops at the 101st match. page 1 of the title
-		// tab already holds the answer.
-		$titleCount = null;
-		if($tabs) {
-			if($result !== null && $page == 0) {
-				$titleCount = mysqli_num_rows($result);
-			} else {
-				$countSql = "SELECT COUNT(*) FROM (SELECT 1
-						FROM offensive_uploads, users, offensive_count_cache
-						WHERE offensive_uploads.filename LIKE '%".sqlEscape($find)."%'
-						AND offensive_uploads.userid = users.userid
-						AND offensive_count_cache.threadid = offensive_uploads.id
-						AND offensive_uploads.status != 'pending'
-						LIMIT ".($numPerPage + 1).") AS matches";
-				$titleCount = (int)mysqli_fetch_row(tmbo_query($countSql, 5))[0];
-			}
-		}
-		$titleLabel = $titleCount === null ? "title matches"
-		            : ($titleCount >= $numPerPage ? "$numPerPage+" : $titleCount)
-		              .($titleCount == 1 ? " title match" : " title matches");
+		// the title tab says when no names matched. it only knows when this
+		// page ran the name search: counting for the image content tab would
+		// cost another search.
+		$titleLabel = $result !== null && $page == 0 && mysqli_num_rows($result) == 0
+		            ? "no title matches" : "title matches";
 
 		$query = array("findfile" => $find) + ($images ? array("images" => "1") : ($titlesAsked ? array("images" => "0") : array()));
 		$here = Link::content("findfile")."&".http_build_query($query);
