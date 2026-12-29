@@ -55,7 +55,7 @@ require_once("offensive/assets/functions.inc");
   https://thismight.be/offensive/activate.php?$hash_param_key=$hash
   
   Do not respond to this email. If you need to contact us,
-  email help@thismight.be
+  email hey@tmbo.wtf
 
 ";
 
