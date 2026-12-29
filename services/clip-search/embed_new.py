@@ -31,6 +31,7 @@ import fcntl
 import os
 import random
 import re
+import resource
 import subprocess
 import signal
 import sys
@@ -70,11 +71,13 @@ def log(msg):
 
 
 def tile(img):
-    """clip_search/embed.py's tile_image()."""
+    """clip_search/embed.py's tile_image(), but yielding one crop at a time,
+    so a long image never has all its tiles in memory at once."""
     w, h = img.size
     short, long_ = min(w, h), max(w, h)
     if short == 0 or long_ / short <= ASPECT_TILE_THRESHOLD:
-        return [img]
+        yield img
+        return
     step = max(int(short * (1 - TILE_OVERLAP)), 1)
     starts = list(range(0, long_ - short + 1, step))
     if starts[-1] != long_ - short:
@@ -82,9 +85,8 @@ def tile(img):
     if len(starts) > MAX_TILES:
         span = len(starts) - 1
         starts = [starts[round(i * span / (MAX_TILES - 1))] for i in range(MAX_TILES)]
-    if h > w:
-        return [img.crop((0, s, w, s + short)) for s in starts]
-    return [img.crop((s, 0, s + short, h)) for s in starts]
+    for s in starts:
+        yield img.crop((0, s, w, s + short) if h > w else (s, 0, s + short, h))
 
 
 def preprocess(img):
@@ -109,8 +111,17 @@ def preprocess(img):
 def load(path):
     """Preprocessed tiles of the image at path, or None if it can't be read."""
     try:
+        # Memory: the decoded image is the big cost (a 48MP phone photo is
+        # ~140 MB as RGB), so keep only one copy of it. convert() copies
+        # even an image that is already RGB, so skip it then, and crop tiles
+        # one at a time.
         with Image.open(path) as img:
-            return [preprocess(t) for t in tile(img.convert("RGB"))]
+            img.load()
+            if img.mode != "RGB":
+                rgb = img.convert("RGB")
+                img.close()  # frees the original's pixels now, not at the end of with
+                img = rgb
+            return [preprocess(t) for t in tile(img)]
     except Exception as e:
         log(f"can't read {path}: {e!r}")
         return None
@@ -122,6 +133,12 @@ def encode(session, tiles):
         batch = np.stack(tiles[i:i + BATCH]).astype(np.float32)
         out.append(session.run(None, {"pixel_values": batch})[0])
     return np.concatenate(out).astype(np.float32)
+
+
+def peak_mb():
+    """Peak resident memory of this process so far, in MB."""
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # KB; bytes on macOS
+    return round(peak / (1024 * 1024 if sys.platform == "darwin" else 1024))
 
 
 def read_u32(name):
@@ -153,6 +170,14 @@ def session():
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = THREADS
     opts.inter_op_num_threads = 1
+    # Memory, measured on x86 Linux with the pinned onnxruntime: by default
+    # loading the model alone takes ~670 MB, because it keeps a second,
+    # repacked copy of the weights for faster matrix multiplies (on the Mac,
+    # ~450 MB). That left too little of the unit's 800M for decoding a large
+    # upload. Without prepacking, and without the allocator arena that only
+    # grows, it is ~480 MB, and ~600 MB with a large photo decoded.
+    opts.add_session_config_entry("session.disable_prepacking", "1")
+    opts.enable_cpu_mem_arena = False
     return ort.InferenceSession(os.path.join(DATA, "clip_image.onnx"), opts,
                                 providers=["CPUExecutionProvider"])
 
@@ -196,16 +221,40 @@ def reload_service():
 
 def embed_new(days):
     repair()
-    known = set(read_u32("ids.u32").tolist()) | set(read_u32("embed_failed.u32").tolist())
-    todo = [(i, p) for i, p in candidates(days) if i not in known]
+    # .embed_current names the upload being embedded. If it's still there, the
+    # last run was killed on that upload, most likely by the unit's memory cap
+    # on an image too big to decode under it. Give up on that one, or every
+    # run would die on it. (A run stopped or timed out by hand loses its
+    # current upload the same way; rare, and it can be removed from
+    # embed_failed.u32.) The last run's appended rows weren't loaded either.
+    current = os.path.join(DATA, ".embed_current")
+    died_on = None
+    if os.path.exists(current):
+        with open(current) as f:
+            died_on = int(f.read().strip() or 0) or None
+        if died_on:
+            log(f"the last run died on upload {died_on}; not trying it again")
+            append(os.path.join(DATA, "embed_failed.u32"), np.array([died_on], dtype="<u4"))
+        os.remove(current)
+    # numpy, not a Python set: a set of ~450k ids costs ~40 MB, and the heap
+    # it leaves behind adds ~100 MB more to loading the model afterwards
+    found = candidates(days)
+    known = np.isin(np.array([i for i, _ in found], dtype="<u4"),
+                    np.concatenate([read_u32("ids.u32"), read_u32("embed_failed.u32")]))
+    todo = [c for c, k in zip(found, known) if not k]
     if not todo:
         log("nothing new")
+        if died_on:
+            reload_service()
         return
     log(f"{len(todo)} new uploads")
     sess = session()
+    log(f"model loaded, peak {peak_mb()} MB")
     rows = images = 0
     t0 = time.monotonic()
     for upload, path in todo:
+        with open(current, "w") as f:
+            f.write(str(upload))
         tiles = load(path)
         if tiles is None:
             append(os.path.join(DATA, "embed_failed.u32"), np.array([upload], dtype="<u4"))
@@ -217,8 +266,10 @@ def embed_new(days):
         append(os.path.join(DATA, "ids.u32"), np.full(len(vecs), upload, dtype="<u4"))
         rows += len(vecs)
         images += 1
+        log(f"{upload}: {len(vecs)} rows, peak {peak_mb()} MB")
+    os.remove(current)
     log(f"embedded {images} uploads as {rows} rows in {time.monotonic() - t0:.1f}s")
-    if rows:
+    if rows or died_on:
         reload_service()
 
 
