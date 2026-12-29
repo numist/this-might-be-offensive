@@ -790,9 +790,14 @@ run it once by hand with more days (same command as --check, with --days 60
 instead).
 
 Memory: the image model runs beside the search service, capped at 800M, for
-the few seconds a run takes. Images it can't read are listed in
-embed_failed.u32 and not tried again. If a run is killed between its two
-appends, the next one drops the half-written rows first.
+the few seconds a run takes. Measured on x86 Linux with the pinned packages: the
+model takes about 480 MB once loaded, and about 640 MB at peak while it embeds a
+48-megapixel phone photo. The journal logs the peak after each upload. Images it
+can't read are listed in embed_failed.u32 and not tried again. If a run is
+killed between its two appends, the next one drops the half-written rows first.
+If a run is killed in the middle of an upload (an image too big to decode under
+the cap, say), the next run adds that upload to embed_failed.u32 and says so in
+the journal, so one image can't stop every later run.
 
 To replace the data files outright (a rebuild, or rows removed), restart it
 instead; search is unavailable for those few seconds:
