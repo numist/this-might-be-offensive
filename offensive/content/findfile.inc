@@ -65,6 +65,29 @@
 			}
 		}
 
+		// the title tab shows how many names match, up to 100 ("100+"). a
+		// name search can't use an index, so an exact count would read every
+		// upload; capped, it stops at the 101st match. page 1 of the title
+		// tab already holds the answer.
+		$titleCount = null;
+		if($tabs) {
+			if($result !== null && $page == 0) {
+				$titleCount = mysqli_num_rows($result);
+			} else {
+				$countSql = "SELECT COUNT(*) FROM (SELECT 1
+						FROM offensive_uploads, users, offensive_count_cache
+						WHERE offensive_uploads.filename LIKE '%".sqlEscape($find)."%'
+						AND offensive_uploads.userid = users.userid
+						AND offensive_count_cache.threadid = offensive_uploads.id
+						AND offensive_uploads.status != 'pending'
+						LIMIT ".($numPerPage + 1).") AS matches";
+				$titleCount = (int)mysqli_fetch_row(tmbo_query($countSql, 5))[0];
+			}
+		}
+		$titleLabel = $titleCount === null ? "title matches"
+		            : ($titleCount >= $numPerPage ? "$numPerPage+" : $titleCount)
+		              .($titleCount == 1 ? " title match" : " title matches");
+
 		$query = array("findfile" => $find) + ($images ? array("images" => "1") : ($titlesAsked ? array("images" => "0") : array()));
 		$here = Link::content("findfile")."&".http_build_query($query);
 		$titlesLink = Link::content("findfile")."&".http_build_query(array("findfile" => $find, "images" => "0"));
@@ -86,7 +109,7 @@
 <?php if($tabs) { ?>
 	<div class="heading"><?= $images ? "best matches for" : "file and topic names containing" ?> "<?= htmlEscape($trimmed) ?>"</div>
 	<div class="tabs subtabs">
-		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>"><?= $noTitles ? "0 title matches" : "title matches" ?></a></div>
+		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>"><?= $titleLabel ?></a></div>
 		<div class="<?= $images ? "tabon" : "taboff" ?>"><a href="<?= htmlEscape($imagesLink) ?>" data-image-search>image content</a></div>
 	</div>
 <?php } ?>
