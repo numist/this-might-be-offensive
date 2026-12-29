@@ -1,0 +1,32 @@
+# Embeds new image uploads for clip-search; started by clip-search-embed.timer.
+# Install: see "CLIP IMAGE SEARCH" in DEPLOYING.
+[Unit]
+Description=tmbo CLIP image search: embed new uploads
+
+[Service]
+Type=oneshot
+User=thismightbe
+WorkingDirectory=/home/thismightbe/sites/tmbo/services/clip-search
+Environment=CLIP_SEARCH_DATA=/home/thismightbe/clip-search/data
+Environment=TMBO_UPLOADS=/home/thismightbe/sites/tmbo/offensive/uploads
+Environment=CLIP_SEARCH_THREADS=1
+# Don't send onnxruntime usage telemetry to Microsoft.
+Environment=ORT_DISABLE_TELEMETRY=1
+ExecStart=/home/thismightbe/clip-search/venv/bin/python embed_new.py
+# A few uploads a run take seconds. A run that finds many (after a long
+# outage, or with --days raised by hand) stops here and the next carries on.
+TimeoutStartSec=30min
+
+# The image model is ~300 MB; this runs beside the search service (~1.4 GB),
+# so keep it small and let the kernel kill it rather than squeeze the site.
+MemoryMax=800M
+MemorySwapMax=0
+CPUQuota=100%
+Nice=19
+IOSchedulingClass=idle
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/thismightbe/clip-search/data

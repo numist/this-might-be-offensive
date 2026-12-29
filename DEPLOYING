@@ -753,6 +753,47 @@ service to load them, without a restart and without a gap in search:
 
     sudo systemctl reload clip-search
 
+clip-search-embed.timer does that every 15 minutes. It runs embed_new.py, which
+looks through the last 14 days of upload folders for images whose id isn't in
+ids.u32 yet, embeds them with CLIP's image model, appends them, and reloads the
+service itself (it runs as the same user, so it needs no sudo). A run with
+nothing new takes well under a second; each new image should take a second or
+so on the production CPU (estimated; the first run's log says). It needs one more data file, the image model (~300 MB),
+exported on the Mac in the tmbo-clip-search repository:
+
+    uv run python serve/scripts/export_image_onnx.py
+    scp serve/clip_image.onnx thismightbe@<server>:clip-search/data/
+
+Install once, after updating the venv (requirements.txt now includes Pillow):
+
+    ~/clip-search/venv/bin/pip install -r ~/sites/tmbo/services/clip-search/requirements.txt
+    sudo cp ~/sites/tmbo/services/clip-search/clip-search-embed.{service,timer} /etc/systemd/system/
+    sudo systemctl daemon-reload
+
+Before turning the timer on, check that the server's preprocessing and model
+match the Mac's: this re-embeds 50 uploads that are already in the data files
+and compares. It should print "ok" (cosine min above 0.98, expected ~0.999):
+
+    cd ~/sites/tmbo/services/clip-search
+    CLIP_SEARCH_DATA=~/clip-search/data TMBO_UPLOADS=~/sites/tmbo/offensive/uploads \
+        ~/clip-search/venv/bin/python embed_new.py --check 50
+
+Then catch up on everything since the data files were built (upload 445446, 20
+December 2026) and start the timer:
+
+    sudo systemctl start clip-search-embed
+    journalctl -u clip-search-embed -n 20
+    sudo systemctl enable --now clip-search-embed.timer
+
+The first run only looks 14 days back. If the data files are older than that,
+run it once by hand with more days (same command as --check, with --days 60
+instead).
+
+Memory: the image model runs beside the search service, capped at 800M, for
+the few seconds a run takes. Images it can't read are listed in
+embed_failed.u32 and not tried again. If a run is killed between its two
+appends, the next one drops the half-written rows first.
+
 To replace the data files outright (a rebuild, or rows removed), restart it
 instead; search is unavailable for those few seconds:
 
@@ -789,10 +830,10 @@ In this order:
 1. Remove clip_search_url from admin/.config first, so the file search stops
    asking it.
 
-2. Stop it and remove the unit:
+2. Stop it and remove the units:
 
-       sudo systemctl disable --now clip-search
-       sudo rm /etc/systemd/system/clip-search.service
+       sudo systemctl disable --now clip-search-embed.timer clip-search
+       sudo rm /etc/systemd/system/clip-search{,-embed}.service /etc/systemd/system/clip-search-embed.timer
        sudo systemctl daemon-reload
 
 3. Roll the code back, as in ROLLING BACK, if wanted. Nothing else depends on it.
@@ -801,5 +842,5 @@ In this order:
 
        rm -rf ~/clip-search
 
-The unit file is copied, not linked, so a change to it in the repository does
-nothing until it is copied again and daemon-reload is run.
+The unit files are copied, not linked, so a change to them in the repository
+does nothing until they are copied again and daemon-reload is run.
