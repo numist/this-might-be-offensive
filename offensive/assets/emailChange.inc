@@ -165,7 +165,7 @@ The link works for at least 24 hours. If you did not ask for this, ignore this e
 
 If you did this, there's nothing else to do.
 
-If you didn't, someone else has your password. Contact us at https://thismight.be/contact/ to get the account back.
+If you didn't, someone else has your password. Email hey@tmbo.wtf to get the account back.
 ";
 			mail( $old, "your [this might be offensive] email address was changed", $message, "From: offensive@thismight.be (this might be offensive)" );
 		}

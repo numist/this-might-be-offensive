@@ -40,7 +40,7 @@ styles/             CSS (theme.css, oldskool.css, grid.css, pic.css, ...)
 admin/              admin tools, config loading, database/ (schema.sql and dated migrations)
 realtime/           Node.js Socket.IO service
 services/           Dockerfiles and config for nginx, php, db, cron, realtime
-b/, gis/, contact/  board-style views, map, contact form
+b/, gis/            board-style views, map
 ```
 
 ## Conventions

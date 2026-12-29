@@ -306,7 +306,7 @@ $timelimit = 10;
 
 	<div>portions &copy; 1997-<?= date("Y") ?>.
 		site development by
-		<a href="/contact/" onmouseover='window.status="[ connect ]"; return true' onmouseout='window.status=""'>ray hatfield</a>,
+		<a href="https://github.com/rayhatfield">ray hatfield</a>,
 		<a href="mailto:thismightbe@numist.net">scott perry</a>,
 		and <a href="https://github.com/numist/this-might-be-offensive/contributors">others</a>.</div>
 	<div style="margin: 1em;">Ingredients:
