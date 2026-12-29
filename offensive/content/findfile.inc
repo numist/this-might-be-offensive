@@ -34,13 +34,45 @@
 		$trimmed = trim($find);
 		// with image search on, sub-tabs switch between the name matches
 		// (the default) and the pictures that look like what was typed
-		// (images=1). only the shown tab's search runs.
+		// (images=1). only the shown tab's search runs, except that a search
+		// with no name matches goes on to the pictures. images=0 asks for the
+		// name matches even when there are none, which is where the "title
+		// matches" tab goes.
 		$tabs = imageSearchEnabled() && $trimmed !== "";
 		$images = $tabs && imageSearchWanted();
-		$query = array("findfile" => $find) + ($images ? array("images" => "1") : array());
+		$titlesAsked = isset($_REQUEST["images"]) && $_REQUEST["images"] === "0";
+
+		$result = null;
+		if(!$images) {
+			$sql = "SELECT offensive_uploads.*,
+						users.username AS user_username,
+						offensive_count_cache.good AS goods, offensive_count_cache.bad AS bads,
+						offensive_count_cache.tmbo AS tmbos, offensive_count_cache.comments
+						FROM offensive_uploads, users, offensive_count_cache
+						WHERE offensive_uploads.filename LIKE '%".sqlEscape($find)."%'
+						AND offensive_uploads.userid = users.userid
+						AND offensive_count_cache.threadid = offensive_uploads.id
+						AND offensive_uploads.status != 'pending'
+						ORDER BY offensive_uploads.timestamp DESC
+						LIMIT $start, $numPerPage;
+					";
+			$result = tmbo_query($sql, 5);
+
+			if($tabs && !$titlesAsked && $page == 0 && mysqli_num_rows($result) == 0) {
+				$images = true;
+			}
+		}
+
+		// the title tab says when no names matched. it only knows when this
+		// page ran the name search: counting for the image content tab would
+		// cost another search.
+		$titleLabel = $result !== null && $page == 0 && mysqli_num_rows($result) == 0
+		            ? "no title matches" : "title matches";
+
+		$query = array("findfile" => $find) + ($images ? array("images" => "1") : ($titlesAsked ? array("images" => "0") : array()));
 		$here = Link::content("findfile")."&".http_build_query($query);
-		$titlesLink = Link::content("findfile")."&".http_build_query(array("findfile" => $find));
-		$imagesLink = $titlesLink."&images=1";
+		$titlesLink = Link::content("findfile")."&".http_build_query(array("findfile" => $find, "images" => "0"));
+		$imagesLink = Link::content("findfile")."&".http_build_query(array("findfile" => $find, "images" => "1"));
 ?>
 <div class="contentbox">
 	<div class="heading"><?php
@@ -58,7 +90,7 @@
 <?php if($tabs) { ?>
 	<div class="heading"><?= $images ? "best matches for" : "file and topic names containing" ?> "<?= htmlEscape($trimmed) ?>"</div>
 	<div class="tabs subtabs">
-		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>">title matches</a></div>
+		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>"><?= $titleLabel ?></a></div>
 		<div class="<?= $images ? "tabon" : "taboff" ?>"><a href="<?= htmlEscape($imagesLink) ?>" data-image-search>image content</a></div>
 	</div>
 <?php } ?>
@@ -113,20 +145,6 @@
 			return;
 		}
 
-		$sql = "SELECT offensive_uploads.*,
-					users.username AS user_username,
-					offensive_count_cache.good AS goods, offensive_count_cache.bad AS bads,
-					offensive_count_cache.tmbo AS tmbos, offensive_count_cache.comments
-					FROM offensive_uploads, users, offensive_count_cache
-					WHERE offensive_uploads.filename LIKE '%".sqlEscape($find)."%'
-					AND offensive_uploads.userid = users.userid
-					AND offensive_count_cache.threadid = offensive_uploads.id
-					AND offensive_uploads.status != 'pending'
-					ORDER BY offensive_uploads.timestamp DESC
-					LIMIT $start, $numPerPage;
-				";
-
-		$result = tmbo_query($sql, 5);
 
 		if( mysqli_num_rows( $result ) == 0 ) {
 			?><p>No dice, but thanks for playing.</p><?php
