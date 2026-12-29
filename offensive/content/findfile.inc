@@ -86,7 +86,7 @@
 <?php if($tabs) { ?>
 	<div class="heading"><?= $images ? "best matches for" : "file and topic names containing" ?> "<?= htmlEscape($trimmed) ?>"</div>
 	<div class="tabs subtabs">
-		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>">title matches</a></div>
+		<div class="<?= $images ? "taboff" : "tabon" ?>"><a href="<?= htmlEscape($titlesLink) ?>"><?= $noTitles ? "0 title matches" : "title matches" ?></a></div>
 		<div class="<?= $images ? "tabon" : "taboff" ?>"><a href="<?= htmlEscape($imagesLink) ?>" data-image-search>image content</a></div>
 	</div>
 <?php } ?>
@@ -97,9 +97,6 @@
 <?php
 		if($images) {
 ?>
-<?php if($noTitles) { ?>
-		<p>No titles contain "<?= htmlEscape($trimmed) ?>", so here are pictures that look like it.</p>
-<?php } ?>
 		<p data-searching>searching image content…</p>
 <?php
 			// send the page so far, so the message above shows while the
