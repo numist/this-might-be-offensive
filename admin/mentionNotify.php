@@ -52,7 +52,11 @@ if(commentEditWindow() > 0) {
 		$settled .= " AND c.timestamp <= NOW() - INTERVAL ".(commentEditMaxAge() + commentEditSession())." SECOND";
 	}
 }
-$due = query("SELECT n.*, u.username, u.email AS address, u.timestamp AS last_visit
+// away is worked out by the database: this script doesn't load header.inc, so
+// PHP's timezone here is the CLI default, not the one the database's
+// timestamps are in, and PHP reading last_visit itself can be hours off.
+$due = query("SELECT n.*, u.username, u.email AS address, u.timestamp AS last_visit,
+                     TIMESTAMPDIFF(SECOND, u.timestamp, NOW()) AS away
               FROM offensive_mention_notify n
               JOIN users u ON u.userid = n.userid AND u.account_status IN ('normal', 'admin')
               WHERE (n.email = 1 OR n.unread = 1 OR n.topics = 1)
@@ -196,7 +200,7 @@ while($user = mysqli_fetch_assoc($due)) {
 		return count($rows) ? array(array_slice($rows, 0, MENTION_NOTIFY_LIST), count($rows)) : null;
 	};
 	if(!mentionSendEmail($address, $user["username"], $part($mentions), $part($unread), $part($topics),
-	                     array($user["last_visit"], $uploads, $comments), $userid)) {
+	                     array(date("Y-m-d H:i:s", time() - (int)$user["away"]), $uploads, $comments), $userid)) {
 		fwrite(STDERR, "mail() refused the notification email for user $userid\n");
 		// put it back so the next run tries again
 		$lastSent = $user["last_sent"] === null ? "NULL" : "'".sqlEscape($user["last_sent"])."'";
